@@ -305,7 +305,7 @@ class HUDSystem {
 
     if (this.el.startName) {
       this.el.startName.addEventListener('input', () => {
-        this.setCharacterName(this.menuCharacter, this.el.startName.value, false);
+        this.setCharacterName(this.menuCharacter, this.el.startName.value, true);
       });
       this.el.startName.addEventListener('change', () => {
         this.setCharacterName(this.menuCharacter, this.el.startName.value, true);

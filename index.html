@@ -566,7 +566,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-09T15:33:17.981Z — 23 source modules */
+/* Built 2026-12-09T15:45:24.734Z — 23 source modules */
 </style>
 <script type="importmap">
 {
@@ -9150,7 +9150,7 @@ class HUDSystem {
 
     if (this.el.startName) {
       this.el.startName.addEventListener('input', () => {
-        this.setCharacterName(this.menuCharacter, this.el.startName.value, false);
+        this.setCharacterName(this.menuCharacter, this.el.startName.value, true);
       });
       this.el.startName.addEventListener('change', () => {
         this.setCharacterName(this.menuCharacter, this.el.startName.value, true);

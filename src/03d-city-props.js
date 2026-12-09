@@ -11,6 +11,15 @@ Object.assign(CityBuilder.prototype, {
     const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x071016, roughness: 0.08, metalness: 0.6, clearcoat: 1, envMapIntensity: 1.4 });
     const headMat = new THREE.MeshBasicMaterial({ color: 0xffe5b0, toneMapped: false });
     const tailMat = new THREE.MeshBasicMaterial({ color: 0xff2734, toneMapped: false });
+    // مواد طلاء مشتركة بين السيارات — تسمح بدمج كل سيارة في رسم واحد لكل لون
+    const paintMats = carColors.map((color) => new THREE.MeshPhysicalMaterial({
+      color,
+      roughness: 0.28,
+      metalness: 0.72,
+      clearcoat: 1,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 1.0
+    }));
 
     const placed = [];
     let attempts = 0;
@@ -30,7 +39,7 @@ Object.assign(CityBuilder.prototype, {
       if (placed.some((p) => Math.hypot(p.x - x, p.z - z) < 8)) continue;
       placed.push({ x, z });
       const rot = vertical ? (chance(0.5) ? 0 : Math.PI) : (chance(0.5) ? Math.PI / 2 : -Math.PI / 2);
-      const car = this.makeCar(x, z, rot, choice(carColors), {
+      const car = this.makeCar(x, z, rot, choice(paintMats), {
         wheelGeo, wheelMat, rimMat, glassMat, headMat, tailMat,
         hazard: chance(0.24)
       });
@@ -40,18 +49,10 @@ Object.assign(CityBuilder.prototype, {
     }
   },
 
-  makeCar(x, z, rot, color, shared) {
+  makeCar(x, z, rot, paint, shared) {
     const group = new THREE.Group();
     group.position.set(x, 0, z);
     group.rotation.y = rot;
-    const paint = new THREE.MeshPhysicalMaterial({
-      color,
-      roughness: 0.28,
-      metalness: 0.72,
-      clearcoat: 1,
-      clearcoatRoughness: 0.12,
-      envMapIntensity: 1.0
-    });
     const body = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.52, 4.35), paint);
     body.position.y = 0.62;
     body.castShadow = true;

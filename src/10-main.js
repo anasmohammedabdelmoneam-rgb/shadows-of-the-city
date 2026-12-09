@@ -160,6 +160,7 @@ function applyQuality(quality, silent = false) {
     for (const building of GAME.city.buildings) {
       if (building.mesh) building.mesh.castShadow = q !== 'low';
     }
+    if (GAME.city.applyStaticShadowQuality) GAME.city.applyStaticShadowQuality(q);
   }
   if (GAME.characters) {
     for (const character of Object.values(GAME.characters)) {

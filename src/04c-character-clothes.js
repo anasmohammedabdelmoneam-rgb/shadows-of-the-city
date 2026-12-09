@@ -1,5 +1,5 @@
 /* =========================================================================
-   الملابس، الحزام، الحقيبة، السلاح، الهالة — تفاصيل الشخصية
+   الملابس، البندانة، الحزام، السلاح، الهالة — تفاصيل الشخصية
    ========================================================================= */
 
 Character.prototype.buildClothes = function () {
@@ -9,204 +9,238 @@ Character.prototype.buildClothes = function () {
   const hips = this.hips;
 
   /* ------------------------------- القميص الداخلي ------------------------------- */
-  const tankChest = new THREE.Mesh(new THREE.CapsuleGeometry(0.164, 0.264, 6, 18), this.mats.tank);
-  tankChest.scale.set(1.2, 1.02, 0.82);
-  tankChest.position.set(0, 0.135, 0.002);
+  const tankChest = new THREE.Mesh(new THREE.CapsuleGeometry(0.164, 0.06, 6, 18), this.mats.tank);
+  tankChest.scale.set(isFemale ? 1.04 : 1.1, 1.0, 0.8);
+  tankChest.position.set(0, 0.115, 0.002);
   chest.add(tankChest);
 
-  const tankAbdomen = new THREE.Mesh(new THREE.CapsuleGeometry(0.143, 0.16, 5, 16), this.mats.tank);
-  tankAbdomen.scale.set(1.16, 1, 0.82);
-  tankAbdomen.position.set(0, 0.13, 0.002);
+  const tankAbdomen = new THREE.Mesh(new THREE.CapsuleGeometry(0.143, 0.1, 5, 16), this.mats.tank);
+  tankAbdomen.scale.set(isFemale ? 1.16 : 1.25, 1, 0.88);
+  tankAbdomen.position.set(0, 0.1, 0.002);
   spine.add(tankAbdomen);
 
-  // ياقة القميص
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.014, 6, 20, Math.PI * 1.25), this.mats.tank);
-  collar.rotation.x = Math.PI / 2;
-  collar.rotation.z = Math.PI * 0.37;
-  collar.position.set(0, 0.3, 0.028);
-  chest.add(collar);
-
-  /* --------------------------------- السترة --------------------------------- */
-  const jacket = this.mats.jacket;
-
-  if (isFemale) {
-    // سترة جينز قصيرة
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.345, 0.33, 0.055), jacket);
-    back.position.set(0, 0.205, -0.135);
-    back.rotation.x = -0.04;
-    chest.add(back);
-
-    for (const side of [-1, 1]) {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.34, 0.045), jacket);
-      panel.position.set(side * 0.147, 0.2, 0.13);
-      panel.rotation.y = side * -0.18;
-      panel.rotation.z = side * 0.035;
-      chest.add(panel);
-      const hem = new THREE.Mesh(new THREE.BoxGeometry(0.128, 0.035, 0.05), this.mats.jeans);
-      hem.position.set(side * 0.147, 0.035, 0.132);
-      hem.rotation.y = side * -0.18;
-      chest.add(hem);
-
-      const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.16, 0.024), jacket);
-      lapel.position.set(side * 0.092, 0.33, 0.137);
-      lapel.rotation.z = side * 0.52;
-      lapel.rotation.y = side * -0.3;
-      chest.add(lapel);
-
-      const button = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.005, 8), this.mats.gold);
-      button.rotation.x = Math.PI / 2;
-      button.position.set(side * 0.1, 0.16 + side * 0.035, 0.158);
-      chest.add(button);
-
-      // جيب صدر
-      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.055, 0.008), this.mats.jeans);
-      pocket.position.set(side * 0.15, 0.27, 0.158);
-      pocket.rotation.y = side * -0.18;
-      chest.add(pocket);
-    }
-
-    // أكمام قصيرة مطوية
-    for (const name of ['R', 'L']) {
-      const arm = this.arms[name];
-      const side = name === 'R' ? -1 : 1;
-      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.069, 0.12, 4, 12), jacket);
-      sleeve.position.y = -0.105;
-      arm.shoulder.add(sleeve);
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.073, 0.069, 0.035, 12), this.mats.jeans);
-      cuff.position.y = -0.192;
-      arm.shoulder.add(cuff);
-      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.2, 0.005), this.mats.gold);
-      seam.position.set(side * 0.033, -0.11, 0.058);
-      arm.shoulder.add(seam);
-    }
-  } else {
-    // سترة جلدية مفتوحة
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.52, 0.06), jacket);
-    back.position.set(0, 0.115, -0.135);
-    back.rotation.x = -0.03;
-    chest.add(back);
-
-    for (const side of [-1, 1]) {
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.5, 0.05), jacket);
-      panel.position.set(side * 0.153, 0.13, 0.126);
-      panel.rotation.y = side * -0.16;
-      panel.rotation.z = side * 0.025;
-      chest.add(panel);
-
-      const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.205, 0.032), jacket);
-      lapel.position.set(side * 0.1, 0.31, 0.138);
-      lapel.rotation.z = side * 0.62;
-      lapel.rotation.y = side * -0.35;
-      chest.add(lapel);
-
-      const zip = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.48, 0.005), this.mats.darkMetal);
-      zip.position.set(side * 0.087, 0.125, 0.154);
-      chest.add(zip);
-    }
-
-    // ياقة مرفوعة
-    const collarBack = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.075, 0.03), jacket);
-    collarBack.position.set(0, 0.39, -0.04);
-    collarBack.rotation.x = -0.28;
-    chest.add(collarBack);
-    for (const side of [-1, 1]) {
-      const collarSide = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.15, 0.026), jacket);
-      collarSide.position.set(side * 0.145, 0.33, 0.055);
-      collarSide.rotation.z = side * 0.36;
-      collarSide.rotation.y = side * -0.25;
-      chest.add(collarSide);
-    }
-
-    // أكمام كاملة
-    for (const name of ['R', 'L']) {
-      const arm = this.arms[name];
-      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.067, 0.18, 4, 12), jacket);
-      upper.position.y = -0.14;
-      arm.shoulder.add(upper);
-      const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.18, 4, 12), jacket);
-      lower.position.y = -0.125;
-      arm.elbow.add(lower);
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.06, 0.034, 12), this.mats.leather);
-      cuff.position.y = -0.232;
-      arm.elbow.add(cuff);
-      const shoulderSeam = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.004, 4, 14), this.mats.leather);
-      shoulderSeam.rotation.x = Math.PI / 2;
-      shoulderSeam.position.y = -0.035;
-      arm.shoulder.add(shoulderSeam);
-    }
+  // حمالات القميص فوق الكتفين
+  for (const side of [-1, 1]) {
+    const strapCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * 0.065, 0.294, 0.11),
+      new THREE.Vector3(side * 0.15, 0.332, 0.012),
+      new THREE.Vector3(side * 0.142, 0.314, -0.088)
+    ]);
+    const strap = new THREE.Mesh(
+      new THREE.TubeGeometry(strapCurve, 8, isFemale ? 0.011 : 0.012, 6, false),
+      this.mats.tank
+    );
+    chest.add(strap);
   }
 
-  /* -------------------------------- الحزام -------------------------------- */
-  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.182, 0.185, 0.075, 18, 1, true), this.mats.leather);
+  // فتحة رقبة القميص
+  // (نترك فتحة الرقبة مفتوحة؛ لا نضيف طوقاً منفصلاً حتى لا يبدو كقلادة)
+
+  /* ------------------------------- الذيول/الثنيات ------------------------------- */
+  // لا نضيف خطوطاً فوق القميص حتى لا تبدو كعلامات حبر
+
+  const beltMat = this.mats.leather;
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.182, 0.185, 0.075, 18, 1, true), beltMat);
   belt.scale.set(1.03, 1, 0.82);
   belt.position.y = 0.055;
   hips.add(belt);
 
-  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.056, 0.014), this.mats.gold);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.056, 0.014), this.mats.metal);
   buckle.position.set(0, 0.055, 0.163);
   hips.add(buckle);
   const buckleIn = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.032, 0.008), this.mats.darkMetal);
   buckleIn.position.set(0, 0.055, 0.172);
   hips.add(buckleIn);
 
-  for (const loopX of [-0.12, 0.12]) {
-    const loop = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.085, 0.012), this.mats.leather);
-    loop.position.set(loopX, 0.058, 0.158);
-    hips.add(loop);
-  }
-
-  // جيوب خلفية/جانبية
-  for (const side of [-1, 1]) {
-    const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.09, 0.012), this.mats.jeans);
-    pocket.position.set(side * 0.09, 0.095, -0.122);
-    pocket.rotation.x = 0.06;
-    hips.add(pocket);
-  }
-
-  /* ------------------------------- حزام/حقيبة ------------------------------- */
   if (!isFemale) {
-    // حزام تكتيكي مائل + ذخيرة
-    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.57, 0.026), this.mats.leather);
-    strap.position.set(0.005, 0.115, 0.145);
-    strap.rotation.z = 0.6;
-    strap.rotation.x = 0.04;
-    chest.add(strap);
+    /* ============================== جيسون ============================== */
 
-    for (let i = 0; i < 4; i++) {
-      const bullet = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.037, 8), this.mats.gold);
-      bullet.position.set(0.005 + Math.sin(0.6) * (0.1 - i * 0.05), 0.115 + Math.cos(0.6) * (0.1 - i * 0.05), 0.165);
-      bullet.rotation.x = 0.1;
-      chest.add(bullet);
+    // قلادة معدنية فضية على الصدر
+    for (const side of [-1, 1]) {
+      const chainCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.052, 0.335, 0.062),
+        new THREE.Vector3(side * 0.04, 0.3, 0.11),
+        new THREE.Vector3(side * 0.014, 0.263, 0.139)
+      ]);
+      const chain = new THREE.Mesh(new THREE.TubeGeometry(chainCurve, 9, 0.0032, 5, false), this.mats.silver);
+      chest.add(chain);
+    }
+    for (let i = 0; i < 2; i++) {
+      const tagX = (i - 0.5) * 0.026;
+      const tag = new THREE.Mesh(new THREE.BoxGeometry(0.04 - i * 0.007, 0.052 - i * 0.009, 0.005), this.mats.silver);
+      tag.position.set(tagX, 0.231 - i * 0.028, 0.142);
+      tag.rotation.x = 0.07;
+      tag.rotation.z = (i - 0.5) * 0.2;
+      chest.add(tag);
+      const stamp = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.0032, 0.0016), this.mats.darkMetal);
+      stamp.position.set(tagX, tag.position.y + 0.004, 0.1455);
+      stamp.rotation.z = tag.rotation.z;
+      chest.add(stamp);
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.0035, 8), this.mats.darkMetal);
+      hole.position.set(tagX, tag.position.y + 0.019, 0.1455);
+      hole.rotation.z = tag.rotation.z;
+      chest.add(hole);
     }
 
-    // حقيبة فخذ
-    const holster = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.19, 0.07), this.mats.leather);
-    holster.position.set(-0.15, 0.0, 0.07);
-    holster.rotation.z = 0.1;
-    hips.add(holster);
-    const holsterStrap = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.22, 0.012), this.mats.leather);
-    holsterStrap.position.set(-0.14, 0.09, 0.095);
-    hips.add(holsterStrap);
+    // أربطة معصم حمراء/بيضاء
+    for (const name of ['R', 'L']) {
+      const arm = this.arms[name];
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.028, 10), this.mats.capRed);
+      band.position.y = -0.012;
+      arm.wrist.add(band);
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.009, 10), this.mats.capWhite);
+      stripe.position.y = 0.004;
+      arm.wrist.add(stripe);
+    }
 
-    // أقراط/لوحة معدنية على السترة
-    const patch = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.04, 0.006), this.mats.darkMetal);
-    patch.position.set(0.165, 0.28, 0.15);
-    patch.rotation.y = -0.18;
-    chest.add(patch);
+    // مشاركة/ياقة الشورت
+    const waistband = new THREE.Mesh(new THREE.CylinderGeometry(0.192, 0.196, 0.06, 14, 1, true), this.mats.camoDark);
+    waistband.scale.set(1.02, 1, 0.84);
+    waistband.position.y = 0.085;
+    hips.add(waistband);
+
+    for (const name of ['R', 'L']) {
+      const side = name === 'R' ? -1 : 1;
+      const leg = this.legs[name];
+      const shorts = new THREE.Mesh(new THREE.CylinderGeometry(0.126, 0.138, 0.29, 8), this.mats.camo);
+      shorts.position.set(side * 0.012, -0.16, 0.002);
+      shorts.rotation.z = side * 0.035;
+      leg.hip.add(shorts);
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.139, 0.142, 0.036, 8), this.mats.camoDark);
+      cuff.position.set(side * 0.012, -0.3, 0.002);
+      legsCuff(leg, cuff);
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.115, 0.13), this.mats.camo);
+      pocket.position.set(side * 0.13, -0.205, 0.015);
+      pocket.rotation.z = side * 0.06;
+      leg.hip.add(pocket);
+      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.026, 0.134), this.mats.camoDark);
+      flap.position.set(side * 0.13, -0.148, 0.015);
+      flap.rotation.z = side * 0.06;
+      leg.hip.add(flap);
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.26, 0.004), this.mats.camoDark);
+      seam.position.set(side * 0.012, -0.16, 0.132);
+      leg.hip.add(seam);
+    }
+
+    // جيوب خلفية
+    for (const side of [-1, 1]) {
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.085, 0.012), this.mats.camo);
+      pocket.position.set(side * 0.09, 0.095, -0.122);
+      pocket.rotation.x = 0.06;
+      hips.add(pocket);
+    }
+
+    // حقيبة فخذ صغيرة
+    const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.05), this.mats.leather);
+    pouch.position.set(-0.16, 0.0, 0.08);
+    pouch.rotation.z = 0.1;
+    hips.add(pouch);
   } else {
-    // قلادة وسلسلة
-    const chain = new THREE.Mesh(new THREE.TorusGeometry(0.063, 0.0032, 5, 26), this.mats.gold);
-    chain.rotation.x = Math.PI / 2;
-    chain.scale.z = 0.8;
-    chain.position.set(0, 0.285, 0.032);
-    chest.add(chain);
-    const pendant = new THREE.Mesh(new THREE.OctahedronGeometry(0.017, 0), this.mats.gold);
-    pendant.scale.set(0.8, 1.3, 0.45);
-    pendant.position.set(0, 0.235, 0.128);
-    chest.add(pendant);
-    const pendantChain = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.04, 0.003), this.mats.gold);
-    pendantChain.position.set(0, 0.262, 0.12);
-    chest.add(pendantChain);
+    /* ============================== لوسيا ============================== */
+
+    // بندانة حمراء بنقشة بيزلي حول الرقبة
+    const neckBand = new THREE.Mesh(new THREE.CylinderGeometry(0.073, 0.085, 0.07, 16, 1, true), this.mats.bandana);
+    neckBand.position.set(0, 0.33, 0.008);
+    neckBand.rotation.y = 0.18;
+    chest.add(neckBand);
+    const topFold = new THREE.Mesh(new THREE.TorusGeometry(0.074, 0.008, 6, 20), this.mats.bandana);
+    topFold.rotation.x = Math.PI / 2;
+    topFold.scale.z = 0.92;
+    topFold.position.set(0, 0.364, 0.008);
+    chest.add(topFold);
+    const bottomFold = new THREE.Mesh(new THREE.TorusGeometry(0.086, 0.009, 6, 20), this.mats.bandana);
+    bottomFold.rotation.x = Math.PI / 2;
+    bottomFold.scale.z = 0.92;
+    bottomFold.position.set(0, 0.297, 0.008);
+    chest.add(bottomFold);
+
+    // عقدة البندانة
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 10), this.mats.bandana);
+    knot.scale.set(1.15, 0.85, 0.8);
+    knot.position.set(0.056, 0.316, 0.09);
+    chest.add(knot);
+
+    // ذيلا البندانة على الصدر
+    const tailShape = (w, h) => {
+      const s = new THREE.Shape();
+      s.moveTo(-w * 0.5, 0);
+      s.quadraticCurveTo(w * 0.5, -h * 0.35, w * 0.2, -h);
+      s.quadraticCurveTo(-w * 0.1, -h * 0.82, -w * 0.62, -h * 0.96);
+      s.quadraticCurveTo(-w * 0.7, -h * 0.4, -w * 0.5, 0);
+      return new THREE.ShapeGeometry(s, 8);
+    };
+    const tailA = new THREE.Mesh(tailShape(0.045, 0.08), this.mats.bandana);
+    tailA.position.set(0.062, 0.31, 0.12);
+    tailA.rotation.z = -0.24;
+    tailA.rotation.x = -0.12;
+    chest.add(tailA);
+    const tailB = new THREE.Mesh(tailShape(0.032, 0.055), this.mats.bandana);
+    tailB.position.set(0.04, 0.308, 0.124);
+    tailB.rotation.z = 0.4;
+    tailB.rotation.x = -0.1;
+    chest.add(tailB);
+
+    // حزام خصر أسود مع إبزيم معدني
+    const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.182, 0.186, 0.06, 16, 1, true), this.mats.cargoBlack);
+    waist.scale.set(1.02, 1, 0.83);
+    waist.position.y = 0.085;
+    hips.add(waist);
+    const smallBuckle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.012), this.mats.gold);
+    smallBuckle.position.set(0, 0.075, 0.16);
+    hips.add(smallBuckle);
+    const smallBuckleIn = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.022, 0.007), this.mats.darkMetal);
+    smallBuckleIn.position.set(0, 0.075, 0.168);
+    hips.add(smallBuckleIn);
+
+    // جيوب كارجو على الفخذين
+    for (const name of ['R', 'L']) {
+      const side = name === 'R' ? -1 : 1;
+      const leg = this.legs[name];
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.11, 0.12), this.mats.cargoBlack);
+      pocket.position.set(side * 0.118, -0.19, 0.012);
+      pocket.rotation.z = side * 0.05;
+      leg.hip.add(pocket);
+      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.024, 0.124), this.mats.leather);
+      flap.position.set(side * 0.118, -0.135, 0.012);
+      flap.rotation.z = side * 0.05;
+      leg.hip.add(flap);
+      const snap = new THREE.Mesh(new THREE.SphereGeometry(0.006, 6, 5), this.mats.gold);
+      snap.position.set(side * 0.136, -0.14, 0.075);
+      leg.hip.add(snap);
+
+      // ساق كارجو كابري تنتهي تحت الركبة
+      const capri = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.08, 0.14, 8), this.mats.cargoBlack);
+      capri.position.set(0, -0.06, 0);
+      leg.knee.add(capri);
+      const capriCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.081, 0.082, 0.035, 8), this.mats.leather);
+      capriCuff.position.set(0, -0.125, 0);
+      leg.knee.add(capriCuff);
+      const capriSeam = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.23, 0.004), this.mats.clothDark);
+      capriSeam.position.set(side * 0.005, -0.14, 0.08);
+      leg.hip.add(capriSeam);
+      const kneePatch = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.012), this.mats.leather);
+      kneePatch.position.set(0, -0.17, 0.082);
+      leg.hip.add(kneePatch);
+    }
+
+    // جيوب خلفية سوداء
+    for (const side of [-1, 1]) {
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.08, 0.01), this.mats.cargoBlack);
+      pocket.position.set(side * 0.087, 0.095, -0.126);
+      hips.add(pocket);
+      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.018, 0.012), this.mats.leather);
+      flap.position.set(side * 0.087, 0.13, -0.124);
+      hips.add(flap);
+    }
+
+    // جيب صغير على الحزام
+    const hipPouch = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.09, 0.055), this.mats.cargoBlack);
+    hipPouch.position.set(0.16, 0.01, 0.03);
+    hipPouch.rotation.y = -0.25;
+    hips.add(hipPouch);
+    const hipFlap = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.02, 0.06), this.mats.leather);
+    hipFlap.position.set(0.16, 0.05, 0.03);
+    hips.add(hipFlap);
 
     // وشم على الذراع اليسرى
     const ink = new THREE.MeshBasicMaterial({ color: 0x162832, transparent: true, opacity: 0.62 });
@@ -219,96 +253,147 @@ Character.prototype.buildClothes = function () {
     }
     this.arms.L.shoulder.add(tattoo);
 
-    // رباط معصم
-    const wristBand = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.025, 10), this.mats.leather);
-    wristBand.position.y = -0.005;
+    // رباط معصم جلدي
+    const wristBand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.026, 10), this.mats.leather);
+    wristBand.position.y = -0.008;
     this.arms.R.wrist.add(wristBand);
   }
 
-  // خياطة الجينز
+  // خطوط جانبية للساق (خياطة)
   for (const name of ['R', 'L']) {
     const leg = this.legs[name];
-    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.47, 0.004), this.mats.leather);
+    if (isFemale) continue;
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.47, 0.004), this.mats.camoDark);
     seam.position.set(0, -0.24, 0.085);
     leg.hip.add(seam);
-    const kneePatch = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.14, 0.012), this.mats.jeans);
-    kneePatch.position.set(0, -0.2, 0.08);
-    kneePatch.rotation.x = 0.04;
-    leg.hip.add(kneePatch);
   }
-
 };
+
+function legsCuff(leg, mesh) {
+  leg.hip.add(mesh);
+}
 
 /* -------------------------------- السلاح -------------------------------- */
 Character.prototype.buildWeapon = function () {
   const wrist = this.arms.R.wrist;
   const gun = new THREE.Group();
-  gun.name = 'pistol';
-  gun.position.set(0, -0.085, 0.016);
+  gun.name = 'rifle';
+  gun.position.set(0, -0.065, 0.018);
   gun.rotation.x = Math.PI / 2;
+  gun.scale.setScalar(0.92);
   wrist.add(gun);
   this.gun = gun;
 
-  // المزلاج/الجسم
-  const slide = new THREE.Mesh(new THREE.BoxGeometry(0.043, 0.052, 0.235), this.mats.gun);
-  slide.position.set(0, 0.008, 0.055);
-  gun.add(slide);
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.037, 0.036, 0.17), this.mats.gunPolymer);
-  frame.position.set(0, -0.033, 0.03);
-  gun.add(frame);
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.06, 10), this.mats.darkMetal);
-  barrel.rotation.x = Math.PI / 2;
-  barrel.position.set(0, 0.012, 0.29);
-  gun.add(barrel);
-  const muzzleRing = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.003, 5, 12), this.mats.darkMetal);
-  muzzleRing.position.set(0, 0.012, 0.318);
-  gun.add(muzzleRing);
+  const metal = this.mats.darkMetal;
+  const polymer = this.mats.gunPolymer;
+  const body = this.mats.gun;
+  const tan = this.mats.rifleTan;
 
-  // القبضة
-  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.037, 0.13, 0.055), this.mats.gunPolymer);
-  grip.position.set(0, -0.095, -0.058);
-  grip.rotation.x = -0.22;
-  gun.add(grip);
-  for (let i = 0; i < 5; i++) {
-    const check = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.006, 0.003), this.mats.darkMetal);
-    check.position.set(0, -0.05 - i * 0.02, -0.035 - i * 0.004);
-    check.rotation.x = -0.22;
-    gun.add(check);
+  // جسم البندقية
+  const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.076, 0.28), body);
+  receiver.position.set(0, 0.02, 0.08);
+  gun.add(receiver);
+  const upper = new THREE.Mesh(new THREE.BoxGeometry(0.043, 0.038, 0.31), metal);
+  upper.position.set(0, 0.058, 0.09);
+  gun.add(upper);
+
+  // حاضن اليد
+  const handguard = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.054, 0.25), tan);
+  handguard.position.set(0, 0.034, 0.36);
+  gun.add(handguard);
+  for (let i = 0; i < 6; i++) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.008, 0.018), metal);
+    rail.position.set(0, 0.068, 0.27 + i * 0.038);
+    gun.add(rail);
   }
 
-  // واقي الزناد
-  const guard = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.005, 5, 12, Math.PI * 1.2), this.mats.darkMetal);
+  // السبطانة
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.31, 10), metal);
+  barrel.rotation.x = Math.PI / 2;
+  barrel.position.set(0, 0.034, 0.62);
+  gun.add(barrel);
+  const brake = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.065, 10), metal);
+  brake.rotation.x = Math.PI / 2;
+  brake.position.set(0, 0.034, 0.795);
+  gun.add(brake);
+  for (let i = 0; i < 2; i++) {
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.008, 0.012), polymer);
+    slot.position.set(0, 0.034, 0.78 + i * 0.024);
+    gun.add(slot);
+  }
+
+  // منظار أمامي وخلفي
+  const frontSight = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.042, 0.014), metal);
+  frontSight.position.set(0, 0.082, 0.475);
+  gun.add(frontSight);
+  const rearSight = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.014, 0.02), metal);
+  rearSight.position.set(0, 0.086, 0.16);
+  gun.add(rearSight);
+
+  // مخزن الذخيرة المنحني
+  const mag1 = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.13, 0.062), polymer);
+  mag1.position.set(0, -0.075, 0.12);
+  mag1.rotation.x = 0.14;
+  gun.add(mag1);
+  const mag2 = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.075, 0.058), polymer);
+  mag2.position.set(0, -0.146, 0.145);
+  mag2.rotation.x = 0.2;
+  gun.add(mag2);
+
+  // القبضة والزناد
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.115, 0.052), polymer);
+  grip.position.set(0, -0.058, -0.028);
+  grip.rotation.x = -0.26;
+  gun.add(grip);
+  const guard = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.005, 5, 12, Math.PI * 1.2), metal);
   guard.rotation.z = Math.PI * 0.9;
-  guard.position.set(0, -0.048, 0.022);
+  guard.position.set(0, -0.042, 0.038);
   gun.add(guard);
-  const trigger = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.023, 0.006), this.mats.darkMetal);
-  trigger.position.set(0, -0.045, 0.012);
+  const trigger = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.023, 0.006), metal);
+  trigger.position.set(0, -0.04, 0.028);
   trigger.rotation.x = 0.3;
   gun.add(trigger);
 
-  // شريط Picatinny + كشاف تكتيكي
-  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.012, 0.13), this.mats.darkMetal);
-  rail.position.set(0, -0.063, 0.12);
-  gun.add(rail);
-  const lightBody = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.075, 10), this.mats.darkMetal);
-  lightBody.rotation.x = Math.PI / 2;
-  lightBody.position.set(0, -0.082, 0.135);
-  gun.add(lightBody);
-  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.0135, 12), this.mats.gunLight);
-  lens.position.set(0, -0.082, 0.174);
-  gun.add(lens);
+  // الأخمص والكتف
+  const buffer = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 8), metal);
+  buffer.rotation.x = Math.PI / 2;
+  buffer.position.set(0, 0.045, -0.14);
+  gun.add(buffer);
+  const stock = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.092, 0.16), polymer);
+  stock.position.set(0, 0.018, -0.29);
+  gun.add(stock);
+  const stockPad = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.1, 0.02), this.mats.leather);
+  stockPad.position.set(0, 0.018, -0.372);
+  gun.add(stockPad);
+  const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.028, 0.12), polymer);
+  cheek.position.set(0, 0.068, -0.285);
+  gun.add(cheek);
 
-  // نقاط التصويب
-  for (const z of [0.02, 0.16]) {
-    const sight = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.011, 0.009), this.mats.darkMetal);
-    sight.position.set(0, 0.04, z);
-    gun.add(sight);
-  }
+  // منظار تكتيكي صغير
+  const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.021, 0.021, 0.11, 10), metal);
+  scope.rotation.x = Math.PI / 2;
+  scope.position.set(0, 0.105, 0.105);
+  gun.add(scope);
+  const scopeLens = new THREE.Mesh(new THREE.CircleGeometry(0.017, 12), this.mats.gunLight);
+  scopeLens.position.set(0, 0.105, 0.161);
+  gun.add(scopeLens);
+  const scopeMount = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.03, 0.06), polymer);
+  scopeMount.position.set(0, 0.082, 0.105);
+  gun.add(scopeMount);
+
+  // كشاف تكتيكي
+  const lightBody = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.07, 10), metal);
+  lightBody.rotation.x = Math.PI / 2;
+  lightBody.position.set(-0.036, 0.062, 0.32);
+  gun.add(lightBody);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.013, 12), this.mats.gunLight);
+  lens.position.set(-0.036, 0.062, 0.356);
+  gun.add(lens);
 
   // كشاف SpotLight حقيقي يسير مع السلاح
   const spot = new THREE.SpotLight(0xfff2d2, 90, 34, Math.PI / 7.5, 0.55, 1.25);
-  spot.position.set(0, -0.082, 0.16);
-  spot.target.position.set(0, -0.082, 12);
+  spot.position.set(-0.036, 0.062, 0.36);
+  spot.target.position.set(0, 0.062, 12);
   spot.castShadow = false;
   gun.add(spot);
   gun.add(spot.target);
@@ -323,13 +408,13 @@ Character.prototype.buildWeapon = function () {
     blending: THREE.AdditiveBlending,
     toneMapped: false
   }));
-  flashSprite.position.set(0, 0.012, 0.34);
-  flashSprite.scale.set(0.34, 0.34, 1);
+  flashSprite.position.set(0, 0.034, 0.84);
+  flashSprite.scale.set(0.38, 0.38, 1);
   flashSprite.visible = false;
   gun.add(flashSprite);
 
   const flashCone = new THREE.Mesh(
-    new THREE.ConeGeometry(0.045, 0.24, 8, 1, true),
+    new THREE.ConeGeometry(0.05, 0.28, 8, 1, true),
     new THREE.MeshBasicMaterial({
       color: 0xffdba0,
       transparent: true,
@@ -341,22 +426,20 @@ Character.prototype.buildWeapon = function () {
     })
   );
   flashCone.rotation.x = Math.PI / 2;
-  flashCone.position.set(0, 0.012, 0.45);
+  flashCone.position.set(0, 0.034, 0.96);
   flashCone.visible = false;
   gun.add(flashCone);
 
   this.muzzleFlashObjects = [flashSprite, flashCone];
 
   this.muzzlePoint = new THREE.Object3D();
-  this.muzzlePoint.position.set(0, 0.012, 0.34);
+  this.muzzlePoint.position.set(0, 0.034, 0.84);
   gun.add(this.muzzlePoint);
 
   this.muzzleLight = new THREE.PointLight(0xffd7a3, 0, 9, 2);
-  this.muzzleLight.position.set(0, 0.012, 0.36);
+  this.muzzleLight.position.set(0, 0.034, 0.86);
   this.muzzleLight.visible = false;
   gun.add(this.muzzleLight);
-
-  // استبدال السلاح بنموذج GLB ممكن هنا: أضف gltf.scene إلى this.gun بعد إفراغ محتواه.
 };
 
 Character.prototype.buildAura = function () {

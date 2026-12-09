@@ -190,6 +190,11 @@ class HoloStation {
     this.coreY = coreY;
     this.baseCoreY = coreY;
 
+    // دمج الأجزاء الثابتة (قاعدة، عمود، صندوق، شاشة) مع إبقاء النوى والحلقات المتحركة
+    const stationDynamic = new Set([this.core, this.coreWire, this.ringA, this.ringB, this.beam]);
+    if (this.distanceBeam) stationDynamic.add(this.distanceBeam);
+    mergeRigidMeshes(this.group, stationDynamic);
+
     // تفاعل
     this.interactable = {
       id: `station-${this.id}`,
@@ -304,13 +309,15 @@ class Trap {
     this.group.add(outer);
     this.outer = outer;
 
+    this.stripeMat = new THREE.MeshBasicMaterial({
+      color: 0xffb03e,
+      transparent: true,
+      opacity: 0.5,
+      toneMapped: false
+    });
+    const stripeGeo = new THREE.BoxGeometry(0.18, 0.012, 0.55);
     for (let i = 0; i < 8; i++) {
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.012, 0.55), new THREE.MeshBasicMaterial({
-        color: 0xffb03e,
-        transparent: true,
-        opacity: 0.5,
-        toneMapped: false
-      }));
+      const stripe = new THREE.Mesh(stripeGeo, this.stripeMat);
       const angle = (i / 8) * Math.PI * 2;
       stripe.position.set(Math.cos(angle) * 1.9, 0.07, Math.sin(angle) * 1.9);
       stripe.rotation.y = -angle;
@@ -335,6 +342,9 @@ class Trap {
     this.light = new THREE.PointLight(0xff4550, 24, 8, 2);
     this.light.position.y = 0.7;
     this.group.add(this.light);
+
+    // دمج الخطوط الثابتة حول المنصة؛ الحلقات والأقواس تبقى منفصلة لأنها متحركة
+    mergeRigidMeshes(this.group, new Set([this.inner, this.outer, this.arcs]));
 
     this.consoleStation = new HoloStation(system, {
       kind: 'trap',

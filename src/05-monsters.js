@@ -101,6 +101,7 @@ class Monster {
   build() {
     if (this.isSlasher) {
       this.buildSlasher();
+      this.optimizeRig();
       return;
     }
     const skinTex = makeMonsterSkinTexture(Math.floor(rand(1, 99999)));
@@ -285,6 +286,21 @@ class Monster {
         o.receiveShadow = true;
       }
     });
+    this.optimizeRig();
+  }
+
+  optimizeRig() {
+    const arms = this.arms;
+    const legs = this.legs;
+    mergeRigidMeshes(this.hips, new Set([this.chest, legs.R.hip, legs.L.hip]));
+    mergeRigidMeshes(this.chest, new Set([this.headGroup, arms.R.shoulder, arms.L.shoulder]));
+    mergeRigidMeshes(this.headGroup);
+    for (const name of ['R', 'L']) {
+      mergeRigidMeshes(arms[name].shoulder, new Set([arms[name].elbow]));
+      mergeRigidMeshes(arms[name].elbow);
+      mergeRigidMeshes(legs[name].hip, new Set([legs[name].knee]));
+      mergeRigidMeshes(legs[name].knee);
+    }
   }
 
   tag(mesh, head = false, multiplier = 1) {

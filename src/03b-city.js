@@ -274,6 +274,7 @@ class CityBuilder {
     this.createGate();
     this.createBoundaries();
     this.createDistantSkyline();
+    this.optimizeStaticScene();
     return this;
   }
 
@@ -498,8 +499,8 @@ class CityBuilder {
     const band = h < 15 ? 'low' : h < 30 ? 'mid' : 'tall';
     const mat = choice(this.facadeBands[band]);
     const geo = new THREE.BoxGeometry(w, h, d);
-    const materials = [mat, mat, this.materials.roof, this.materials.roof, mat, mat];
-    const mesh = new THREE.Mesh(geo, materials);
+    // مادة واحدة لكل واجهة: يسمح بدمج كل المباني في رسم واحد لكل نوع واجهة
+    const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(x, h / 2 + 0.08, z);
     mesh.castShadow = SETTINGS.quality !== 'low';
     mesh.receiveShadow = true;

@@ -19,7 +19,6 @@ function createRenderer() {
     canvas,
     antialias: true,
     powerPreference: 'high-performance',
-    preserveDrawingBuffer: true,
     stencil: false
   });
   const maxRatio = SETTINGS.quality === 'low' ? 1 : SETTINGS.quality === 'high' ? 1.4 : 1.15;

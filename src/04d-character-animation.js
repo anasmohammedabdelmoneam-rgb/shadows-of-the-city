@@ -232,7 +232,7 @@ Character.prototype.update = function (dt, time) {
 };
 
 /* صورة بروفايل واقعية مشتقة من نموذج الشخصية نفسه */
-Character.prototype.capturePortrait = function (width = 360, height = 460) {
+Character.prototype.capturePortrait = function (width = 360, height = 460, yaw = 0, fullBody = false) {
   try {
     if (!GAME.portraitRenderer) {
       GAME.portraitRenderer = new THREE.WebGLRenderer({
@@ -252,8 +252,13 @@ Character.prototype.capturePortrait = function (width = 360, height = 460) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.05, 12);
-    camera.position.set(0.06, 1.63, 1.6);
-    camera.lookAt(0, 1.47, 0.02);
+    if (fullBody) {
+      camera.position.set(0.08, 1.12, 3.15);
+      camera.lookAt(0, 0.94, 0.02);
+    } else {
+      camera.position.set(0.06, 1.63, 1.6);
+      camera.lookAt(0, 1.47, 0.02);
+    }
 
     const hemi = new THREE.HemisphereLight(0x9fc4e8, 0x120a08, 0.9);
     scene.add(hemi);
@@ -270,7 +275,7 @@ Character.prototype.capturePortrait = function (width = 360, height = 460) {
     const clone = this.root.clone(true);
     clone.visible = true;
     clone.position.set(0, 0, 0);
-    clone.rotation.set(0, 0, 0);
+    clone.rotation.set(0, yaw, 0);
     clone.scale.setScalar(this.baseScale);
     clone.traverse((o) => {
       if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; }

@@ -193,7 +193,7 @@ class HUDSystem {
     for (const stage of GRADE_STAGES) {
       const option = document.createElement('option');
       option.value = String(stage.age);
-      option.textContent = `${stage.age} سنوات`;
+      option.textContent = `${stage.age} ${stage.age <= 10 ? 'سنوات' : 'سنة'}`;
       this.el.startAge.appendChild(option);
     }
     this.el.startAge.value = String(state.age);
@@ -202,7 +202,7 @@ class HUDSystem {
   syncStageUI() {
     const stage = stageForGrade(state.grade);
     if (this.el.startGrade) this.el.startGrade.textContent = stage.label;
-    if (this.el.startStageAge) this.el.startStageAge.textContent = `عمر ${stage.age} سنة`;
+    if (this.el.startStageAge) this.el.startStageAge.textContent = `عمر ${stage.age} ${stage.age <= 10 ? 'سنوات' : 'سنة'}`;
     if (this.el.startAge && this.el.startAge.value !== String(stage.age)) {
       this.el.startAge.value = String(stage.age);
     }

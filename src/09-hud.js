@@ -763,9 +763,9 @@ class HUDSystem {
     const block = CITY_BLOCK * scale;
     for (const info of GAME.city.blockInfo) {
       if (Math.abs(info.x - playerPos.x) > range + 30 || Math.abs(info.z - playerPos.z) > range + 30) continue;
-      ctx.fillStyle = info.type === 'plaza' ? '#0b161c' : '#0c1720';
+      ctx.fillStyle = info.type === 'villa' ? '#12261a' : info.type === 'plaza' ? '#0b161c' : '#0c1720';
       ctx.fillRect(info.x * scale - block / 2, info.z * scale - block / 2, block, block);
-      ctx.strokeStyle = 'rgba(90,150,180,.10)';
+      ctx.strokeStyle = info.type === 'villa' ? 'rgba(255,180,105,.22)' : 'rgba(90,150,180,.10)';
       ctx.lineWidth = 1;
       ctx.strokeRect(info.x * scale - block / 2, info.z * scale - block / 2, block, block);
     }
@@ -775,6 +775,23 @@ class HUDSystem {
     for (const b of GAME.city.buildings) {
       if (Math.abs(b.x - playerPos.x) > range + 20 || Math.abs(b.z - playerPos.z) > range + 20) continue;
       ctx.fillRect(b.x * scale - (b.w * scale) / 2, b.z * scale - (b.d * scale) / 2, b.w * scale, b.d * scale);
+    }
+
+    // فيلا الظلال
+    const villa = GAME.city.villa;
+    if (villa && Math.abs(villa.x - playerPos.x) < range + 20 && Math.abs(villa.z - playerPos.z) < range + 20) {
+      const hc = villa.houseCenter || villa;
+      const vx = hc.x * scale;
+      const vz = hc.z * scale;
+      ctx.fillStyle = villa.bossSpawned ? '#3a2a21' : '#2c4c34';
+      ctx.fillRect(vx - 4.2 * scale, vz - 6.8 * scale, 8.4 * scale, 13.6 * scale);
+      ctx.strokeStyle = 'rgba(255,190,120,.55)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(vx - 4.2 * scale, vz - 6.8 * scale, 8.4 * scale, 13.6 * scale);
+      ctx.fillStyle = '#ffc078';
+      ctx.beginPath();
+      ctx.arc(vx, vz, 2.4, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // المحطات

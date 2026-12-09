@@ -9,6 +9,8 @@ const CITY_PERIOD = CITY_BLOCK + CITY_STREET;
 const CITY_ORIGIN = -(CITY_GRID * CITY_PERIOD) / 2;
 const CITY_EXTENT = 132;
 const CITY_LINES = Array.from({ length: CITY_GRID + 1 }, (_, i) => CITY_ORIGIN + i * CITY_PERIOD);
+/* بلوك مخصص لفيلا الظلال — يقع قرب بداية اللاعب وعلى واجهة الشارع الرئيسي */
+const VILLA_BLOCK = { i: 3, j: 4 };
 
 function createFacadeTextures(seed, band) {
   const rnd = mulberry32(seed);
@@ -423,6 +425,12 @@ class CityBuilder {
 
     const info = { x: cx, z: cz, i, j, buildings: [], type: 'built' };
     this.blockInfo.push(info);
+
+    if (i === VILLA_BLOCK.i && j === VILLA_BLOCK.j) {
+      info.type = 'villa';
+      this.createVilla(cx, cz, info);
+      return;
+    }
 
     if (this.r() < 0.12) {
       info.type = 'plaza';

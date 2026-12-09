@@ -57,12 +57,16 @@ class Monster {
     this.nav = system.nav;
     this.variant = variant;
     this.isBrute = variant === 'brute';
-    this.scale = this.isBrute ? rand(1.16, 1.28) : rand(0.94, 1.05);
-    this.maxHealth = this.isBrute ? 155 : 68;
+    this.isSlasher = variant === 'slasher';
+    this.isBoss = this.isSlasher;
+    this.scale = this.isSlasher ? 1.12 : this.isBrute ? rand(1.16, 1.28) : rand(0.94, 1.05);
+    this.maxHealth = this.isSlasher ? 320 : this.isBrute ? 155 : 68;
     this.health = this.maxHealth;
-    this.speed = this.isBrute ? 3.15 : rand(3.75, 4.35);
-    this.damage = this.isBrute ? 24 : 13;
-    this.sightRange = this.isBrute ? 21 : 25;
+    this.speed = this.isSlasher ? 2.85 : this.isBrute ? 3.15 : rand(3.75, 4.35);
+    this.damage = this.isSlasher ? 31 : this.isBrute ? 24 : 13;
+    this.sightRange = this.isSlasher ? 29 : this.isBrute ? 21 : 25;
+    this.attackRange = this.isSlasher ? 2.75 : 2.15;
+    this.attackReach = this.isSlasher ? 3.15 : 2.6;
     this.state = 'wander';
     this.dead = false;
     this.deathT = 0;
@@ -95,6 +99,10 @@ class Monster {
   }
 
   build() {
+    if (this.isSlasher) {
+      this.buildSlasher();
+      return;
+    }
     const skinTex = makeMonsterSkinTexture(Math.floor(rand(1, 99999)));
     const skin = new THREE.MeshStandardMaterial({
       map: skinTex,
@@ -375,7 +383,7 @@ class Monster {
       if (!this.attackHitDone && this.attackAnim < 0.3) {
         this.attackHitDone = true;
         const dist = this.group.position.distanceTo(playerPos);
-        if (dist < 2.6 && typeof damagePlayer === 'function') {
+        if (dist < this.attackReach && typeof damagePlayer === 'function') {
           damagePlayer(this.damage, this.group.position);
           if (GAME.audio) GAME.audio.monsterScream(0, 0.2);
         }
@@ -480,8 +488,8 @@ class Monster {
     }
 
     // هجوم
-    if (this.state === 'chase' && dist < 2.15 && this.attackCd <= 0) {
-      this.attackCd = this.isBrute ? 1.9 : 1.45;
+    if (this.state === 'chase' && dist < this.attackRange && this.attackCd <= 0) {
+      this.attackCd = this.isSlasher ? 1.55 : this.isBrute ? 1.9 : 1.45;
       this.attackAnim = 0.55;
       this.attackHitDone = false;
       if (GAME.audio) GAME.audio.monsterScream(this.panToPlayer(playerPos), 0.35);
@@ -507,6 +515,10 @@ class Monster {
   }
 
   animate(dt, time, speed) {
+    if (this.isSlasher) {
+      this.animateSlasher(dt, time, speed);
+      return;
+    }
     this.walkPhase += dt * (speed > 0.1 ? 2.1 + speed * 1.4 : 0.5);
     const s = Math.sin(this.walkPhase);
     const amp = speed > 0.1 ? clamp(speed / 4.2, 0.3, 1.2) : 0.12;
@@ -650,11 +662,19 @@ class MonsterSystem {
   onKill(monster) {
     this.totalKills++;
     state.kills++;
-    const points = monster.isBrute ? 120 : 55;
+    const points = monster.isSlasher ? 350 : monster.isBrute ? 120 : 55;
     state.points += points;
     if (GAME.hud) GAME.hud.showHitmarker(true);
-    if (GAME.fx) GAME.fx.ring(monster.group.position, 0xff2f48, 1.6, 0.5);
-    toast(monster.killedByHeadshot ? 'إصابة رأس! +' + points + ' نقطة' : 'تم القضاء على الكائن +' + points + ' نقطة', 'success');
+    if (GAME.fx) GAME.fx.ring(monster.group.position, monster.isSlasher ? 0xffa04a : 0xff2f48, monster.isSlasher ? 3.2 : 1.6, 0.5);
+    if (monster.isSlasher) {
+      toast('سقط جلاد فيلا 13! +' + points + ' نقطة', 'success');
+      if (typeof spawnPickup === 'function') {
+        spawnPickup('health', monster.group.position.clone().add(new THREE.Vector3(0.8, 0, 0.6)));
+        spawnPickup('ammo', monster.group.position.clone().add(new THREE.Vector3(-0.8, 0, 0.6)));
+      }
+    } else {
+      toast(monster.killedByHeadshot ? 'إصابة رأس! +' + points + ' نقطة' : 'تم القضاء على الكائن +' + points + ' نقطة', 'success');
+    }
     if (GAME.audio) GAME.audio.pickup();
   }
 

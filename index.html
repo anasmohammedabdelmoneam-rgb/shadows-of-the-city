@@ -566,7 +566,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-09T15:45:24.734Z — 23 source modules */
+/* Built 2026-12-09T16:51:19.033Z — 25 source modules */
 </style>
 <script type="importmap">
 {
@@ -3026,6 +3026,8 @@ const CITY_PERIOD = CITY_BLOCK + CITY_STREET;
 const CITY_ORIGIN = -(CITY_GRID * CITY_PERIOD) / 2;
 const CITY_EXTENT = 132;
 const CITY_LINES = Array.from({ length: CITY_GRID + 1 }, (_, i) => CITY_ORIGIN + i * CITY_PERIOD);
+/* بلوك مخصص لفيلا الظلال — يقع قرب بداية اللاعب وعلى واجهة الشارع الرئيسي */
+const VILLA_BLOCK = { i: 3, j: 4 };
 
 function createFacadeTextures(seed, band) {
   const rnd = mulberry32(seed);
@@ -3440,6 +3442,12 @@ class CityBuilder {
 
     const info = { x: cx, z: cz, i, j, buildings: [], type: 'built' };
     this.blockInfo.push(info);
+
+    if (i === VILLA_BLOCK.i && j === VILLA_BLOCK.j) {
+      info.type = 'villa';
+      this.createVilla(cx, cz, info);
+      return;
+    }
 
     if (this.r() < 0.12) {
       info.type = 'plaza';
@@ -4781,6 +4789,719 @@ class NavGrid {
     return new THREE.Vector3(0, 0, 0);
   }
 }
+
+
+/* ==================== 03f-villa.js ==================== */
+/* =========================================================================
+   فيلا الظلال — منزل حديث من طابقين مستوحى من المرجع
+   واجهة غربية على الشارع الرئيسي: حجر، خشب، شرفة زجاجية، حديقة ليلية
+   ========================================================================= */
+
+function makeVillaPlasterTexture(seed, base = '#d6d3ca') {
+  const rnd = mulberry32(seed);
+  return makeCanvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4200; i++) {
+      const light = rnd() < 0.5;
+      const v = light ? 255 : 30;
+      ctx.fillStyle = `rgba(${v},${v},${v},${rnd() * 0.035})`;
+      ctx.fillRect(rnd() * w, rnd() * h, rnd() * 2 + 0.4, rnd() * 2 + 0.4);
+    }
+    for (let i = 0; i < 26; i++) {
+      const x = rnd() * w;
+      const g = ctx.createLinearGradient(x, 0, x, h);
+      g.addColorStop(0, 'rgba(40,44,48,0)');
+      g.addColorStop(0.7, `rgba(30,34,38,${rnd() * 0.05})`);
+      g.addColorStop(1, 'rgba(20,24,28,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, 0, rnd() * 3 + 0.6, h);
+    }
+    ctx.strokeStyle = 'rgba(90,92,96,.16)';
+    ctx.lineWidth = 1;
+    for (let y = 0; y <= h; y += 64) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+  }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, repeat: [2, 2] });
+}
+
+function makeVillaWoodTexture(seed) {
+  const rnd = mulberry32(seed);
+  return makeCanvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#3b2a1e';
+    ctx.fillRect(0, 0, w, h);
+    const plank = 32;
+    for (let x = 0; x < w; x += plank) {
+      const shade = Math.floor(42 + rnd() * 26);
+      ctx.fillStyle = `rgb(${shade + 16},${shade + 1},${Math.max(12, shade - 14)})`;
+      ctx.fillRect(x, 0, plank - 2, h);
+      for (let i = 0; i < 24; i++) {
+        ctx.strokeStyle = rnd() < 0.5
+          ? `rgba(15,8,4,${0.08 + rnd() * 0.14})`
+          : `rgba(150,110,72,${0.04 + rnd() * 0.1})`;
+        ctx.lineWidth = 0.6 + rnd() * 0.8;
+        const gx = x + 3 + rnd() * (plank - 8);
+        ctx.beginPath();
+        ctx.moveTo(gx, rnd() * h);
+        ctx.bezierCurveTo(gx + rnd() * 4 - 2, h * 0.33, gx + rnd() * 4 - 2, h * 0.66, gx + rnd() * 3 - 1.5, h);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(6,3,2,.6)';
+      ctx.fillRect(x + plank - 2, 0, 2, h);
+      ctx.fillStyle = 'rgba(190,145,96,.055)';
+      ctx.fillRect(x + 1, 0, 1.2, h);
+    }
+    for (let i = 0; i < 9; i++) {
+      ctx.fillStyle = `rgba(12,7,4,${rnd() * 0.11})`;
+      ctx.fillRect(rnd() * w, rnd() * h, rnd() * 30 + 5, rnd() * 2 + 0.5);
+    }
+  }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, repeat: [1.4, 1] });
+}
+
+function makeVillaStoneTexture(seed) {
+  const rnd = mulberry32(seed);
+  return makeCanvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#242422';
+    ctx.fillRect(0, 0, w, h);
+    let y = 0;
+    while (y < h) {
+      const rowH = 22 + rnd() * 16;
+      let x = -rnd() * 32;
+      while (x < w) {
+        const stoneW = 30 + rnd() * 48;
+        const g = Math.floor(92 + rnd() * 70);
+        ctx.fillStyle = `rgb(${g + 8},${g + 5},${g - 1})`;
+        ctx.fillRect(x + 2, y + 2, stoneW - 4, rowH - 4);
+        ctx.fillStyle = `rgba(255,255,255,${rnd() * 0.055})`;
+        ctx.fillRect(x + 4, y + 4, stoneW - 8, 2);
+        ctx.fillStyle = `rgba(0,0,0,${rnd() * 0.13})`;
+        ctx.fillRect(x + 4, y + rowH - 6, stoneW - 8, 2);
+        for (let i = 0; i < 12; i++) {
+          const v = rnd() < 0.5 ? 18 : 210;
+          ctx.fillStyle = `rgba(${v},${v},${v},${rnd() * 0.07})`;
+          ctx.fillRect(x + rnd() * stoneW, y + rnd() * rowH, rnd() * 4, rnd() * 2);
+        }
+        x += stoneW;
+      }
+      y += rowH;
+    }
+  }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, repeat: [1.8, 1.4] });
+}
+
+function makeVillaLawnTexture(seed) {
+  const rnd = mulberry32(seed);
+  return makeCanvasTexture(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#0d1b11';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 7000; i++) {
+      const v = 20 + rnd() * 55;
+      ctx.strokeStyle = `rgba(${Math.floor(v * 0.55)},${Math.floor(v + 24)},${Math.floor(v * 0.6)},${0.08 + rnd() * 0.22})`;
+      ctx.lineWidth = 0.6 + rnd() * 0.8;
+      const x = rnd() * w;
+      const y = rnd() * h;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + rnd() * 3 - 1.5, y - 2 - rnd() * 5);
+      ctx.stroke();
+    }
+    for (let i = 0; i < 22; i++) {
+      const cx = rnd() * w;
+      const cy = rnd() * h;
+      const r = 6 + rnd() * 22;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, `rgba(6,12,7,${0.14 + rnd() * 0.18})`);
+      g.addColorStop(1, 'rgba(6,12,7,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, repeat: [6, 6] });
+}
+
+function makeVillaWindowTexture(seed, tone = 'warm') {
+  const rnd = mulberry32(seed);
+  return makeCanvasTexture(160, 320, (ctx, w, h) => {
+    const warm = tone === 'warm';
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    if (warm) {
+      g.addColorStop(0, '#f4c987');
+      g.addColorStop(0.42, '#c98e51');
+      g.addColorStop(0.72, '#8f5b31');
+      g.addColorStop(1, '#3d2417');
+    } else {
+      g.addColorStop(0, '#a8cfe0');
+      g.addColorStop(0.55, '#5d8ea6');
+      g.addColorStop(1, '#22333e');
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    // ستائر جانبية
+    ctx.fillStyle = warm ? 'rgba(58,30,16,.68)' : 'rgba(18,31,42,.68)';
+    ctx.fillRect(0, 0, w * 0.18, h);
+    ctx.fillRect(w * 0.82, 0, w * 0.18, h);
+    // شرائح ستارة / أثاث
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = warm ? `rgba(255,224,168,${0.04 + rnd() * 0.07})` : `rgba(210,240,255,${0.04 + rnd() * 0.07})`;
+      ctx.fillRect(w * (0.2 + rnd() * 0.55), h * (0.16 + rnd() * 0.64), 1 + rnd() * 4, h * (0.15 + rnd() * 0.5));
+    }
+    // ظل إطار داخلي
+    ctx.strokeStyle = 'rgba(25,18,12,.55)';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(4, 4, w - 8, h - 8);
+    // انعكاس ليلي
+    ctx.strokeStyle = 'rgba(210,235,255,.16)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.16, h * 0.9);
+    ctx.lineTo(w * 0.55, h * 0.12);
+    ctx.stroke();
+    // ضوء داخلي ساطع
+    const glow = ctx.createRadialGradient(w * 0.62, h * 0.35, 2, w * 0.62, h * 0.35, w * 0.5);
+    glow.addColorStop(0, warm ? 'rgba(255,240,205,.34)' : 'rgba(220,245,255,.3)');
+    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+  });
+}
+
+Object.assign(CityBuilder.prototype, {
+  createVillaMaterials() {
+    if (this.villaMaterials) return this.villaMaterials;
+    const plasterMap = makeVillaPlasterTexture(1301);
+    const plasterCoolMap = makeVillaPlasterTexture(1302, '#c3c5c2');
+    const woodMap = makeVillaWoodTexture(2321);
+    const stoneMap = makeVillaStoneTexture(3411);
+    const lawnMap = makeVillaLawnTexture(4517);
+    const warmWindow = makeVillaWindowTexture(5511, 'warm');
+    const coolWindow = makeVillaWindowTexture(5512, 'cool');
+
+    this.villaMaterials = {
+      plaster: new THREE.MeshStandardMaterial({ map: plasterMap, color: 0xffffff, roughness: 0.82, metalness: 0.04, envMapIntensity: 0.45 }),
+      plasterCool: new THREE.MeshStandardMaterial({ map: plasterCoolMap, color: 0xffffff, roughness: 0.86, metalness: 0.03, envMapIntensity: 0.4 }),
+      wood: new THREE.MeshStandardMaterial({ map: woodMap, color: 0xffffff, roughness: 0.72, metalness: 0.03, envMapIntensity: 0.35 }),
+      stone: new THREE.MeshStandardMaterial({ map: stoneMap, color: 0xffffff, roughness: 0.92, metalness: 0.02, envMapIntensity: 0.28 }),
+      lawn: new THREE.MeshStandardMaterial({ map: lawnMap, color: 0x8da58c, roughness: 1, metalness: 0, envMapIntensity: 0.15 }),
+      gravel: new THREE.MeshStandardMaterial({ color: 0x1c241c, roughness: 1, metalness: 0 }),
+      paver: new THREE.MeshStandardMaterial({ color: 0x626861, roughness: 0.94, metalness: 0.03 }),
+      path: new THREE.MeshStandardMaterial({ color: 0x585c55, roughness: 0.9, metalness: 0.03 }),
+      roof: new THREE.MeshStandardMaterial({ color: 0x17191a, roughness: 0.78, metalness: 0.22 }),
+      darkTrim: new THREE.MeshStandardMaterial({ color: 0x141617, roughness: 0.58, metalness: 0.42 }),
+      metal: new THREE.MeshStandardMaterial({ color: 0x24282a, roughness: 0.38, metalness: 0.8, envMapIntensity: 0.8 }),
+      glass: new THREE.MeshPhysicalMaterial({
+        color: 0x8fb9b8,
+        roughness: 0.06,
+        metalness: 0.12,
+        transparent: true,
+        opacity: 0.26,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        envMapIntensity: 1.3
+      }),
+      warmWindow: new THREE.MeshBasicMaterial({ map: warmWindow, toneMapped: false }),
+      coolWindow: new THREE.MeshBasicMaterial({ map: coolWindow, toneMapped: false }),
+      warmGlow: new THREE.MeshBasicMaterial({ color: 0xffbb73, toneMapped: false }),
+      coolGlow: new THREE.MeshBasicMaterial({ color: 0x9bd8ff, toneMapped: false }),
+      leaf: new THREE.MeshStandardMaterial({ color: 0x24452b, roughness: 0.94, metalness: 0.02, side: THREE.DoubleSide }),
+      leafDark: new THREE.MeshStandardMaterial({ color: 0x16301c, roughness: 0.96, metalness: 0.01, side: THREE.DoubleSide }),
+      hedge: new THREE.MeshStandardMaterial({ color: 0x1a3521, roughness: 0.98, metalness: 0 }),
+      trunk: new THREE.MeshStandardMaterial({ color: 0x3b2c20, roughness: 0.92, metalness: 0.04 }),
+      pot: new THREE.MeshStandardMaterial({ color: 0x3b3630, roughness: 0.82, metalness: 0.05 }),
+      soil: new THREE.MeshStandardMaterial({ color: 0x1a130d, roughness: 1, metalness: 0 })
+    };
+    return this.villaMaterials;
+  },
+
+  createVilla(cx, cz, info) {
+    const M = this.createVillaMaterials();
+    const group = new THREE.Group();
+    group.name = 'villa-13';
+    group.position.set(cx, 0.08, cz);
+    group.rotation.y = -Math.PI / 2;
+    this.scene.add(group);
+    this.villaGroup = group;
+
+    const box = (w, h, d, x, y, z, mat, cast = true, receive = true) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = cast && SETTINGS.quality !== 'low';
+      mesh.receiveShadow = receive;
+      group.add(mesh);
+      return mesh;
+    };
+    const cylinder = (rt, rb, h, seg, x, y, z, mat, cast = true) => {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = cast && SETTINGS.quality !== 'low';
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      return mesh;
+    };
+    const plane = (w, h, x, y, z, mat, ry = 0) => {
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = ry;
+      group.add(mesh);
+      return mesh;
+    };
+    const addLocalCollider = (x, y, z, w, h, d) => {
+      group.updateMatrixWorld(true);
+      const p = group.localToWorld(new THREE.Vector3(x, y, z));
+      this.addStaticBox(p.x, p.y, p.z, d, h, w);
+    };
+    const addVillaLamp = (x, y, z, color = 0xffb36a, intensity = 26, distance = 9) => {
+      group.updateMatrixWorld(true);
+      const p = group.localToWorld(new THREE.Vector3(x, y, z));
+      this.lampCandidates.push({
+        position: p,
+        color,
+        intensity,
+        distance
+      });
+    };
+
+    /* ------------------------------- الأرض والحديقة ------------------------------- */
+    const lawn = new THREE.Mesh(new THREE.PlaneGeometry(26, 27), M.lawn);
+    lawn.rotation.x = -Math.PI / 2;
+    lawn.position.set(0, 0.012, -0.5);
+    lawn.receiveShadow = true;
+    group.add(lawn);
+
+    box(3.7, 0.035, 11.4, -3.5, 0.02, 7.4, M.gravel, false, true);
+
+    // ممر الحصى/البلاط أمام الباب
+    plane(2.0, 2.3, -2.9, 0.032, 3.7, M.path).rotation.x = -Math.PI / 2;
+    box(3.0, 0.12, 1.6, -2.7, 0.06, 2.9, M.path, false, true);
+    box(2.6, 0.12, 1.0, -2.7, 0.18, 2.4, M.path, false, true);
+
+    // بلاط عشبي للسيارة (Grass pavers)
+    const paverGeo = new THREE.BoxGeometry(0.62, 0.055, 0.62);
+    const paverCols = 4;
+    const paverRows = 13;
+    const pavers = new THREE.InstancedMesh(paverGeo, M.paver, paverCols * paverRows);
+    const dummy = new THREE.Object3D();
+    let pi = 0;
+    for (let row = 0; row < paverRows; row++) {
+      for (let col = 0; col < paverCols; col++) {
+        dummy.position.set(-5.08 + col * 0.78, 0.035, 2.55 + row * 0.8);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        pavers.setMatrixAt(pi++, dummy.matrix);
+      }
+    }
+    pavers.instanceMatrix.needsUpdate = true;
+    pavers.receiveShadow = true;
+    pavers.castShadow = false;
+    group.add(pavers);
+
+    // حواف الممر
+    box(0.12, 0.1, 11.2, -5.35, 0.05, 7.3, M.stone, false, true);
+    box(0.12, 0.1, 11.2, -1.65, 0.05, 7.3, M.stone, false, true);
+
+    /* --------------------------------- الهيكل --------------------------------- */
+    box(13.8, 0.32, 8.5, 0, 0.16, -2.0, M.stone, false, true);
+    box(13.2, 3.0, 8.0, 0, 1.8, -2.0, M.plaster, true, true);
+    box(7.8, 2.9, 7.4, -2.65, 4.75, -2.3, M.plasterCool, true, true);
+    box(5.2, 3.2, 7.8, 3.8, 4.9, -2.0, M.plasterCool, true, true);
+
+    // إفريز داكن يفصل الطابقين
+    box(13.34, 0.14, 8.12, 0, 3.31, -2.0, M.darkTrim, false, true);
+
+    // أسقف مسطحة ومدادات
+    box(8.7, 0.28, 8.3, -2.65, 6.34, -2.4, M.roof, true, true);
+    box(5.9, 0.32, 8.6, 3.8, 6.66, -2.0, M.roof, true, true);
+    box(13.10, 0.26, 8.0, 0, 6.18, -2.4, M.roof, true, true);
+    box(4.9, 0.24, 2.9, -3.1, 3.36, 3.15, M.roof, true, true);
+
+    // حافة معدنية رفيعة تحت الأسقف
+    box(12.9, 0.045, 0.08, 0, 6.02, 1.72, M.warmGlow, false, false);
+    box(8.4, 0.04, 0.06, -2.65, 6.11, 1.58, M.warmGlow, false, false);
+
+    // مروحة خشبية فوق النافذة الكبيرة
+    for (let i = 0; i < 7; i++) {
+      box(0.15, 0.1, 1.9, 1.25 + i * 0.78, 3.18, 2.95, M.wood, false, true);
+    }
+
+    /* -------------------------------- الواجهة -------------------------------- */
+    // كسوة خشبية لبرج الطابق العلوي
+    box(5.2, 3.16, 0.14, 3.8, 4.9, 1.86, M.wood, false, true);
+    box(0.14, 3.16, 7.8, 6.42, 4.9, -2.0, M.wood, false, true);
+    // شرائح خشبية بارزة على جانبي نافذة البرج
+    for (const sx of [1.5, 1.68, 1.86, 5.74, 5.92, 6.10]) {
+      box(0.065, 2.9, 0.12, sx, 4.9, 1.97, M.wood, false, true);
+    }
+
+    // نوافذ وأبواب
+    const addWindow = (x, y, z, w, h, options = {}) => {
+      const warm = options.cool ? M.coolWindow : M.warmWindow;
+      const frame = options.frameMat || M.darkTrim;
+      const border = options.border ?? 0.07;
+      const mullions = options.mullions ?? 2;
+      const facing = options.ry || 0;
+      const planeMesh = plane(w, h, x, y, z, warm, facing);
+      planeMesh.renderOrder = 1;
+      const fx = facing === 0 ? x : x;
+      const fz = facing === 0 ? z + 0.026 : z;
+      const bx = facing === 0 ? x : x + 0.026;
+      const depth = 0.06;
+      const horiz = (ww, yy, zz, xx) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(ww, border, depth), frame);
+        b.position.set(xx, yy, zz);
+        b.rotation.y = facing;
+        b.castShadow = false;
+        group.add(b);
+      };
+      const vert = (hh, xx, yy, zz) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(border, hh, depth), frame);
+        b.position.set(xx, yy, zz);
+        b.rotation.y = facing;
+        b.castShadow = false;
+        group.add(b);
+      };
+      if (facing === 0) {
+        horiz(w + border * 2, y + h / 2 + border / 2, fz, x);
+        horiz(w + border * 2, y - h / 2 - border / 2, fz, x);
+        vert(h + border * 2, x - w / 2 - border / 2, y, fz);
+        vert(h + border * 2, x + w / 2 + border / 2, y, fz);
+        for (let i = 1; i <= mullions; i++) {
+          vert(h, x - w / 2 + (w / (mullions + 1)) * i, y, fz + 0.005);
+        }
+        horiz(w + 0.22, y - h / 2 - 0.1, fz + 0.04, x);
+      } else {
+        horiz(w + border * 2, y + h / 2 + border / 2, z, bx);
+        horiz(w + border * 2, y - h / 2 - border / 2, z, bx);
+        vert(h + border * 2, bx, y, z - w / 2 - border / 2);
+        vert(h + border * 2, bx, y, z + w / 2 + border / 2);
+        for (let i = 1; i <= mullions; i++) {
+          vert(h, bx + 0.005, y, z - w / 2 + (w / (mullions + 1)) * i);
+        }
+      }
+      return planeMesh;
+    };
+
+    // أبواب الشرفة العلوية (واجهة زجاجية دافئة)
+    addWindow(-2.75, 4.72, 1.42, 6.75, 2.35, { mullions: 3 });
+    // النافذة الكبيرة في البرج الخشبي
+    addWindow(3.8, 4.88, 1.96, 3.65, 2.3, { mullions: 2 });
+    // نافذة جانبية للبرج — تظهر من الشارع
+    addWindow(6.505, 4.8, -1.1, 1.5, 2.1, { ry: Math.PI / 2, mullions: 1, cool: true });
+
+    // واجهة الطابق الأرضي: النافذة الكبيرة
+    addWindow(3.6, 1.75, 2.03, 4.35, 2.35, { mullions: 3 });
+    // نافذة صغيرة وسط الحجر
+    addWindow(-5.35, 1.75, 2.03, 0.72, 1.35, { mullions: 0, cool: true });
+    // نافذة جانبية للطابق الأرضي
+    addWindow(6.49, 1.8, 0.2, 1.65, 1.55, { ry: Math.PI / 2, mullions: 1 });
+
+    // كسوة حجرية حول الباب
+    box(3.0, 3.0, 0.1, -4.9, 1.8, 2.04, M.stone, false, true);
+    box(2.0, 3.0, 0.1, -1.0, 1.8, 2.04, M.stone, false, true);
+    box(1.4, 0.55, 0.1, -2.7, 2.88, 2.04, M.stone, false, true);
+
+    // الباب الخشبي
+    const door = box(1.22, 2.34, 0.1, -2.7, 1.47, 2.09, M.wood, false, true);
+    box(0.16, 1.95, 0.04, -2.4, 1.5, 2.16, M.warmGlow, false, false);
+    box(0.06, 0.5, 0.06, -2.2, 1.4, 2.19, M.metal, false, false);
+    box(1.42, 0.08, 0.12, -2.7, 2.69, 2.13, M.darkTrim, false, false);
+    box(0.1, 2.5, 0.12, -3.36, 1.47, 2.08, M.darkTrim, false, false);
+    box(0.1, 2.5, 0.12, -2.04, 1.47, 2.08, M.darkTrim, false, false);
+
+    // لوحة رقم الفيلا المضيئة
+    const plaqueTex = makeTextTexture('13', {
+      w: 160, h: 160, size: 108, color: '#ffe0b0', glow: '#ff9d4d', stroke: 'rgba(255,140,70,.6)'
+    });
+    const plaque = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.34, 0.34),
+      new THREE.MeshBasicMaterial({ map: plaqueTex, transparent: true, toneMapped: false, depthWrite: false })
+    );
+    plaque.position.set(-1.86, 1.86, 2.16);
+    group.add(plaque);
+
+    /* ------------------------------- الشرفة ------------------------------- */
+    // أرضية خشبية بارزة
+    box(7.6, 0.22, 2.9, -2.65, 3.4, 2.75, M.wood, true, true);
+    box(7.55, 0.03, 2.85, -2.65, 3.52, 2.75, M.wood, false, true);
+    // درابزين زجاجي
+    const railZ = 4.18;
+    for (let i = 0; i < 3; i++) {
+      box(2.35, 0.92, 0.035, -5.15 + i * 2.42, 3.94, railZ, M.glass, false, false);
+    }
+    box(7.5, 0.06, 0.08, -2.65, 4.42, railZ, M.metal, false, false);
+    box(7.5, 0.04, 0.06, -2.65, 3.5, railZ, M.metal, false, false);
+    for (const px of [-6.35, -3.7, -1.05, 0.95]) {
+      box(0.06, 1.0, 0.06, px, 3.94, railZ, M.metal, false, false);
+    }
+    // جوانب الدرابزين
+    box(0.035, 0.92, 2.75, -6.33, 3.94, 2.8, M.glass, false, false);
+    box(0.035, 0.92, 2.75, 1.03, 3.94, 2.8, M.glass, false, false);
+    box(0.06, 0.06, 2.8, -6.33, 4.42, 2.8, M.metal, false, false);
+    box(0.06, 0.06, 2.8, 1.03, 4.42, 2.8, M.metal, false, false);
+
+    // نباتات الشرفة
+    const addPottedPlant = (x, z, scale = 1) => {
+      cylinder(0.19 * scale, 0.15 * scale, 0.32 * scale, 9, x, 3.71 + 0.16 * scale, z, M.pot, false);
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(0.3 * scale, 10, 8), M.hedge);
+      bush.scale.set(1, 0.85, 1);
+      bush.position.set(x, 4.15 + 0.14 * scale, z);
+      bush.castShadow = SETTINGS.quality !== 'low';
+      group.add(bush);
+      for (let i = 0; i < 3; i++) {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.12 * scale, 7, 5), M.leaf);
+        leaf.scale.set(1.4, 0.5, 0.7);
+        leaf.position.set(x + (i - 1) * 0.17 * scale, 4.1 + 0.09 * scale, z + 0.12 * scale);
+        leaf.rotation.z = (i - 1) * 0.4;
+        group.add(leaf);
+      }
+    };
+    addPottedPlant(-5.5, 3.3, 1.0);
+    addPottedPlant(0.2, 3.35, 0.9);
+
+    /* -------------------------- المدخل والمنحدرات -------------------------- */
+    // مظلة المدخل وأعمدة رفيعة
+    for (const px of [-5.15, -1.15]) {
+      cylinder(0.07, 0.08, 3.18, 8, px, 1.59, 4.25, M.darkTrim, true);
+    }
+    // إضاءة soffit
+    for (const lx of [-4.7, -2.7, -0.7]) {
+      const d = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.035, 10), M.warmGlow);
+      d.position.set(lx, 3.25, 3.4);
+      group.add(d);
+    }
+    for (const lx of [-5.1, -2.65, -0.2]) {
+      const d = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.03, 10), M.warmGlow);
+      d.position.set(lx, 6.18, 3.1);
+      group.add(d);
+    }
+
+    // مصابيح جدارية
+    const addSconce = (x, y, z, ry = 0) => {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = ry;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.09), M.darkTrim);
+      body.castShadow = false;
+      const glow = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.21, 0.022), M.warmGlow);
+      glow.position.set(0, 0, 0.058);
+      g.add(body, glow);
+      group.add(g);
+    };
+    addSconce(-6.05, 2.55, 2.12);
+    addSconce(0.35, 2.55, 2.12);
+    addSconce(-6.49, 2.65, -4.2, Math.PI / 2);
+
+    // ممرات مرصوفة أمام النافذة الكبيرة
+    box(5.0, 0.3, 1.35, 3.62, 0.15, 3.25, M.stone, false, true);
+    box(4.8, 0.06, 1.15, 3.62, 0.32, 3.25, M.soil, false, true);
+
+    /* ------------------------------ السور والبوابة ------------------------------ */
+    const fenceMat = M.plasterCool;
+    const addFence = (w, d, x, z) => {
+      box(w, 0.62, d, x, 0.31, z, fenceMat, false, true);
+      box(w + 0.08, 0.07, d + 0.08, x, 0.655, z, M.stone, false, true);
+      addLocalCollider(x, 0.32, z, w, 0.64, d);
+    };
+    // فتحة بوابة عريضة (5م) تضمن ممراً واضحاً لشبكة تنقل الكائنات
+    addFence(3.9, 0.26, -8.15, 13.15);
+    addFence(7.5, 0.26, 2.55, 13.15);
+    addFence(0.26, 10.0, -10.0, 8.15);
+    addFence(0.26, 10.0, 10.0, 8.15);
+
+    const pillarPositions = [
+      [-10.0, 13.15], [-6.2, 13.15], [-1.2, 13.15], [6.4, 13.15], [10.0, 13.15],
+      [-10.0, 5.0], [10.0, 5.0]
+    ];
+    for (const [px, pz] of pillarPositions) {
+      box(0.42, 1.15, 0.42, px, 0.575, pz, M.stone, true, true);
+      box(0.52, 0.1, 0.52, px, 1.18, pz, M.darkTrim, false, true);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.13, 0.22), M.warmGlow);
+      lamp.position.set(px, 1.24, pz);
+      group.add(lamp);
+      addLocalCollider(px, 0.58, pz, 0.42, 1.15, 0.42);
+    }
+
+    // بوابة منزلقة مفتوحة
+    const gate = new THREE.Group();
+    gate.position.set(-1.2, 0.12, 13.28);
+    const gateW = 4.9;
+    box(0.06, 0.08, 0.06, 0, 0, 0, M.metal, false, false);
+    const gateFrameTop = new THREE.Mesh(new THREE.BoxGeometry(gateW, 0.07, 0.07), M.metal);
+    gateFrameTop.position.set(gateW / 2, 1.28, 0);
+    const gateFrameBottom = new THREE.Mesh(new THREE.BoxGeometry(gateW, 0.06, 0.06), M.metal);
+    gateFrameBottom.position.set(gateW / 2, 0.12, 0);
+    gate.add(gateFrameTop, gateFrameBottom);
+    for (let i = 0; i < 15; i++) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.15, 0.035), M.metal);
+      bar.position.set(0.22 + i * 0.31, 0.69, 0);
+      gate.add(bar);
+    }
+    gate.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+    group.add(gate);
+
+    // مصابيح الأرضية على الممر
+    const addBollard = (x, z) => {
+      cylinder(0.055, 0.07, 0.42, 8, x, 0.21, z, M.darkTrim, false);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 8), M.warmGlow);
+      cap.position.set(x, 0.46, z);
+      group.add(cap);
+    };
+    addBollard(-5.75, 5.1);
+    addBollard(-5.75, 9.4);
+    addBollard(-1.25, 6.6);
+    addBollard(-1.25, 10.6);
+
+    /* ------------------------------- النباتات ------------------------------- */
+    const leafShape = new THREE.Shape();
+    leafShape.moveTo(0, 0);
+    leafShape.quadraticCurveTo(0.075, 0.2, 0.012, 0.52);
+    leafShape.quadraticCurveTo(-0.075, 0.2, 0, 0);
+    const leafGeo = new THREE.ShapeGeometry(leafShape, 5);
+
+    const addBroadPlant = (x, z, scale = 1) => {
+      const plant = new THREE.Group();
+      plant.position.set(x, 0.08, z);
+      plant.scale.setScalar(scale);
+      for (let i = 0; i < 7; i++) {
+        const holder = new THREE.Group();
+        holder.rotation.y = (i / 7) * Math.PI * 2 + rand(-0.22, 0.22);
+        const leaf = new THREE.Mesh(leafGeo, i % 3 === 0 ? M.leafDark : M.leaf);
+        leaf.rotation.x = 0.72 + rand(0, 0.36);
+        leaf.scale.set(0.8 + rand(0, 0.4), 0.75 + rand(0, 0.5), 1);
+        leaf.position.y = 0.05;
+        holder.add(leaf);
+        plant.add(holder);
+      }
+      plant.traverse((o) => { if (o.isMesh) { o.castShadow = SETTINGS.quality !== 'low'; o.receiveShadow = true; } });
+      group.add(plant);
+    };
+
+    for (let i = 0; i < 7; i++) {
+      addBroadPlant(1.65 + i * 0.64, 3.35 + rand(-0.14, 0.14), 0.8 + rand(0, 0.35));
+    }
+    addBroadPlant(-8.7, 11.2, 1.25);
+    addBroadPlant(8.8, 11.6, 1.05);
+    addBroadPlant(9.1, 4.4, 0.95);
+
+    // شجيرات قصيرة على طول السور
+    const addHedge = (x, z, sx = 1) => {
+      const h = new THREE.Mesh(new THREE.SphereGeometry(0.58, 9, 7), M.hedge);
+      h.scale.set(1.35 * sx, 0.72, 0.86);
+      h.position.set(x, 0.48, z);
+      h.castShadow = SETTINGS.quality !== 'low';
+      h.receiveShadow = true;
+      group.add(h);
+      const h2 = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), M.leafDark);
+      h2.scale.set(1.15, 0.8, 1.0);
+      h2.position.set(x + 0.42 * sx, 0.42, z + 0.2);
+      group.add(h2);
+    };
+    for (let i = 0; i < 4; i++) addHedge(2.3 + i * 1.7, 12.3, 0.9);
+    addHedge(-8.2, 8.7, 1.1);
+    addHedge(-8.2, 5.3, 0.9);
+    addHedge(8.5, 7.4, 1.0);
+
+    // نخلة أمامية
+    const addPalm = (x, z, scale = 1) => {
+      const palm = new THREE.Group();
+      palm.position.set(x, 0.05, z);
+      palm.scale.setScalar(scale);
+      for (let i = 0; i < 4; i++) {
+        const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.12 - i * 0.014, 0.16 - i * 0.014, 0.85, 7), M.trunk);
+        seg.position.set(Math.sin(i * 0.22) * 0.12, 0.4 + i * 0.78, Math.cos(i * 0.22) * 0.08);
+        seg.rotation.z = Math.sin(i * 0.22) * 0.08;
+        seg.castShadow = SETTINGS.quality !== 'low';
+        palm.add(seg);
+      }
+      const crown = new THREE.Group();
+      crown.position.set(0.2, 3.35, 0.15);
+      const frondShape = new THREE.Shape();
+      frondShape.moveTo(0, 0);
+      frondShape.quadraticCurveTo(0.11, 0.42, 0.035, 1.35);
+      frondShape.quadraticCurveTo(-0.09, 0.5, 0, 0);
+      const frondGeo = new THREE.ShapeGeometry(frondShape, 6);
+      for (let i = 0; i < 9; i++) {
+        const holder = new THREE.Group();
+        holder.rotation.y = (i / 9) * Math.PI * 2;
+        const f = new THREE.Mesh(frondGeo, i % 2 ? M.leaf : M.leafDark);
+        f.rotation.x = 1.02 + (i % 3) * 0.16;
+        f.rotation.z = (i % 2 ? 1 : -1) * 0.12;
+        f.position.y = 0.02;
+        holder.add(f);
+        crown.add(holder);
+      }
+      palm.add(crown);
+      palm.traverse((o) => { if (o.isMesh) { o.castShadow = SETTINGS.quality !== 'low'; o.receiveShadow = true; } });
+      group.add(palm);
+    };
+    addPalm(-8.35, 9.85, 1.0);
+    addPalm(8.6, 9.3, 0.78);
+
+    // صخور صغيرة
+    for (let i = 0; i < 7; i++) {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12 + rand(0, 0.16), 0), M.stone);
+      rock.position.set(rand(-9, 9), 0.1, rand(4.2, 12.4));
+      rock.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+      rock.scale.y = 0.55;
+      rock.castShadow = false;
+      rock.receiveShadow = true;
+      group.add(rock);
+    }
+
+    /* ------------------------------- الإضاءة ------------------------------- */
+    addVillaLamp(-2.7, 3.2, 3.5, 0xffb36a, 45, 10);
+    addVillaLamp(-3.3, 2.6, 2.6, 0xffb36a, 28, 8);
+    addVillaLamp(-2.65, 5.4, 2.6, 0xffc07a, 30, 9);
+    addVillaLamp(3.8, 5.2, 2.6, 0xffc07a, 30, 9);
+    addVillaLamp(-8.2, 1.3, 11.4, 0xffb36a, 20, 8);
+    addVillaLamp(-1.55, 1.2, 13.4, 0xffb36a, 22, 8);
+
+    // ضوء ثابت خفيف عند المدخل ليبقى المنزل مرئياً من بعيد
+    group.updateMatrixWorld(true);
+    const porch = group.localToWorld(new THREE.Vector3(-2.7, 2.45, 3.6));
+    this.villaPorchLight = new THREE.PointLight(0xffb066, 42, 15, 2);
+    this.villaPorchLight.position.copy(porch);
+    this.villaPorchLight.castShadow = false;
+    this.scene.add(this.villaPorchLight);
+
+    /* ------------------------------ الاصطدامات ------------------------------ */
+    // جسم المنزل الرئيسي (المحاور مبدلة بسبب دوران المجموعة)
+    addLocalCollider(0, 3.25, -2.0, 13.4, 6.5, 8.2);
+    // حوض النباتات تحت النافذة
+    addLocalCollider(3.62, 0.18, 3.25, 5.0, 0.36, 1.35);
+    // أعمدة المدخل
+    addLocalCollider(-5.15, 1.6, 4.25, 0.16, 3.2, 0.16);
+    addLocalCollider(-1.15, 1.6, 4.25, 0.16, 3.2, 0.16);
+
+    group.updateMatrixWorld(true);
+    const triggerPoint = group.localToWorld(new THREE.Vector3(-3.4, 0, 12.4));
+    triggerPoint.y = 0;
+    const bossPoint = group.localToWorld(new THREE.Vector3(4.2, 0, 6.2));
+    bossPoint.y = 0;
+    const frontPoint = group.localToWorld(new THREE.Vector3(-3.4, 0, 2.8));
+    frontPoint.y = 0;
+    const houseCenter = group.localToWorld(new THREE.Vector3(0, 0, -2.0));
+    houseCenter.y = 0;
+
+    info.buildings.push({
+      x: cx, z: cz, w: 13.4, d: 8.2, h: 6.8, mesh: null, isVilla: true
+    });
+
+    this.villa = {
+      x: cx,
+      z: cz,
+      group,
+      trigger: triggerPoint,
+      bossSpawn: bossPoint,
+      front: frontPoint,
+      houseCenter,
+      name: 'فيلا 13',
+      bossSpawned: false
+    };
+  }
+});
 
 
 /* ==================== 04a-character-core.js ==================== */
@@ -6410,12 +7131,16 @@ class Monster {
     this.nav = system.nav;
     this.variant = variant;
     this.isBrute = variant === 'brute';
-    this.scale = this.isBrute ? rand(1.16, 1.28) : rand(0.94, 1.05);
-    this.maxHealth = this.isBrute ? 155 : 68;
+    this.isSlasher = variant === 'slasher';
+    this.isBoss = this.isSlasher;
+    this.scale = this.isSlasher ? 1.12 : this.isBrute ? rand(1.16, 1.28) : rand(0.94, 1.05);
+    this.maxHealth = this.isSlasher ? 320 : this.isBrute ? 155 : 68;
     this.health = this.maxHealth;
-    this.speed = this.isBrute ? 3.15 : rand(3.75, 4.35);
-    this.damage = this.isBrute ? 24 : 13;
-    this.sightRange = this.isBrute ? 21 : 25;
+    this.speed = this.isSlasher ? 2.85 : this.isBrute ? 3.15 : rand(3.75, 4.35);
+    this.damage = this.isSlasher ? 31 : this.isBrute ? 24 : 13;
+    this.sightRange = this.isSlasher ? 29 : this.isBrute ? 21 : 25;
+    this.attackRange = this.isSlasher ? 2.75 : 2.15;
+    this.attackReach = this.isSlasher ? 3.15 : 2.6;
     this.state = 'wander';
     this.dead = false;
     this.deathT = 0;
@@ -6448,6 +7173,10 @@ class Monster {
   }
 
   build() {
+    if (this.isSlasher) {
+      this.buildSlasher();
+      return;
+    }
     const skinTex = makeMonsterSkinTexture(Math.floor(rand(1, 99999)));
     const skin = new THREE.MeshStandardMaterial({
       map: skinTex,
@@ -6728,7 +7457,7 @@ class Monster {
       if (!this.attackHitDone && this.attackAnim < 0.3) {
         this.attackHitDone = true;
         const dist = this.group.position.distanceTo(playerPos);
-        if (dist < 2.6 && typeof damagePlayer === 'function') {
+        if (dist < this.attackReach && typeof damagePlayer === 'function') {
           damagePlayer(this.damage, this.group.position);
           if (GAME.audio) GAME.audio.monsterScream(0, 0.2);
         }
@@ -6833,8 +7562,8 @@ class Monster {
     }
 
     // هجوم
-    if (this.state === 'chase' && dist < 2.15 && this.attackCd <= 0) {
-      this.attackCd = this.isBrute ? 1.9 : 1.45;
+    if (this.state === 'chase' && dist < this.attackRange && this.attackCd <= 0) {
+      this.attackCd = this.isSlasher ? 1.55 : this.isBrute ? 1.9 : 1.45;
       this.attackAnim = 0.55;
       this.attackHitDone = false;
       if (GAME.audio) GAME.audio.monsterScream(this.panToPlayer(playerPos), 0.35);
@@ -6860,6 +7589,10 @@ class Monster {
   }
 
   animate(dt, time, speed) {
+    if (this.isSlasher) {
+      this.animateSlasher(dt, time, speed);
+      return;
+    }
     this.walkPhase += dt * (speed > 0.1 ? 2.1 + speed * 1.4 : 0.5);
     const s = Math.sin(this.walkPhase);
     const amp = speed > 0.1 ? clamp(speed / 4.2, 0.3, 1.2) : 0.12;
@@ -7003,11 +7736,19 @@ class MonsterSystem {
   onKill(monster) {
     this.totalKills++;
     state.kills++;
-    const points = monster.isBrute ? 120 : 55;
+    const points = monster.isSlasher ? 350 : monster.isBrute ? 120 : 55;
     state.points += points;
     if (GAME.hud) GAME.hud.showHitmarker(true);
-    if (GAME.fx) GAME.fx.ring(monster.group.position, 0xff2f48, 1.6, 0.5);
-    toast(monster.killedByHeadshot ? 'إصابة رأس! +' + points + ' نقطة' : 'تم القضاء على الكائن +' + points + ' نقطة', 'success');
+    if (GAME.fx) GAME.fx.ring(monster.group.position, monster.isSlasher ? 0xffa04a : 0xff2f48, monster.isSlasher ? 3.2 : 1.6, 0.5);
+    if (monster.isSlasher) {
+      toast('سقط جلاد فيلا 13! +' + points + ' نقطة', 'success');
+      if (typeof spawnPickup === 'function') {
+        spawnPickup('health', monster.group.position.clone().add(new THREE.Vector3(0.8, 0, 0.6)));
+        spawnPickup('ammo', monster.group.position.clone().add(new THREE.Vector3(-0.8, 0, 0.6)));
+      }
+    } else {
+      toast(monster.killedByHeadshot ? 'إصابة رأس! +' + points + ' نقطة' : 'تم القضاء على الكائن +' + points + ' نقطة', 'success');
+    }
     if (GAME.audio) GAME.audio.pickup();
   }
 
@@ -7028,6 +7769,683 @@ class MonsterSystem {
     }
   }
 }
+
+
+/* ==================== 05b-slasher.js ==================== */
+/* =========================================================================
+   الجلاد — كائن نخبة مستوحى من قناع الهوكي والملابس الممزقة والساطور
+   يظهر كزعيم داخل فيلا الظلال
+   ========================================================================= */
+
+function makeSlasherSkinTexture(seed) {
+  const rnd = mulberry32(seed);
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#9c8578';
+  ctx.fillRect(0, 0, 256, 256);
+  // بشرة متحللة: بقع رمادية وبنفسجية
+  for (let i = 0; i < 4200; i++) {
+    const pick = rnd();
+    ctx.fillStyle = pick < 0.36
+      ? `rgba(60,52,48,${rnd() * 0.09})`
+      : pick < 0.68
+        ? `rgba(184,154,142,${rnd() * 0.08})`
+        : `rgba(92,52,64,${rnd() * 0.075})`;
+    ctx.fillRect(rnd() * 256, rnd() * 256, rnd() * 2.4 + 0.4, rnd() * 2.4 + 0.4);
+  }
+  // كدمات وتلف
+  for (let i = 0; i < 22; i++) {
+    const x = rnd() * 256;
+    const y = rnd() * 256;
+    const r = 5 + rnd() * 22;
+    const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+    const red = rnd() < 0.5;
+    g.addColorStop(0, red ? `rgba(96,34,44,${0.24 + rnd() * 0.3})` : `rgba(52,42,58,${0.2 + rnd() * 0.26})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // عروق وعضلات مكشوفة
+  for (let i = 0; i < 30; i++) {
+    ctx.strokeStyle = rnd() < 0.55
+      ? `rgba(72,49,62,${0.16 + rnd() * 0.22})`
+      : `rgba(126,66,66,${0.12 + rnd() * 0.2})`;
+    ctx.lineWidth = 0.6 + rnd() * 1.2;
+    let x = rnd() * 256;
+    let y = rnd() * 256;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let k = 0; k < 4; k++) {
+      x += rnd() * 26 - 13;
+      y += rnd() * 26 - 13;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  // شقوق وجروح قديمة
+  for (let i = 0; i < 13; i++) {
+    const x = rnd() * 256;
+    const y = rnd() * 256;
+    ctx.strokeStyle = `rgba(48,22,24,${0.3 + rnd() * 0.35})`;
+    ctx.lineWidth = 0.8 + rnd() * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + rnd() * 18 - 9, y + 6, x + rnd() * 26 - 13, y + 16 + rnd() * 12);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(166,112,100,${rnd() * 0.18})`;
+    ctx.beginPath();
+    ctx.moveTo(x + 1, y + 1);
+    ctx.quadraticCurveTo(x + rnd() * 16 - 8, y + 7, x + rnd() * 22 - 11, y + 16);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1.4, 1.4);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function makeTatteredClothTexture(seed, base = '#4b503f', holeCount = 24, ripCount = 4) {
+  const rnd = mulberry32(seed);
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 5200; i++) {
+    const light = rnd() < 0.45;
+    ctx.fillStyle = light
+      ? `rgba(160,158,128,${rnd() * 0.055})`
+      : `rgba(8,10,7,${rnd() * 0.09})`;
+    ctx.fillRect(rnd() * 256, rnd() * 256, rnd() * 2 + 0.3, rnd() * 2 + 0.3);
+  }
+  // خطوط نسيج
+  ctx.strokeStyle = 'rgba(18,20,14,.14)';
+  ctx.lineWidth = 1;
+  for (let y = 0; y < 256; y += 4) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(256, y + rnd() * 2);
+    ctx.stroke();
+  }
+  // بقع داكنة وبقايا دم جاف
+  for (let i = 0; i < 16; i++) {
+    const x = rnd() * 256;
+    const y = rnd() * 256;
+    const r = 3 + rnd() * 16;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rnd() < 0.28 ? `rgba(70,24,18,${0.2 + rnd() * 0.25})` : `rgba(10,12,8,${0.2 + rnd() * 0.22})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // تمزيقات شفافة
+  ctx.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < holeCount; i++) {
+    const x = rnd() * 256;
+    const y = rnd() * 256;
+    const r = 2.5 + rnd() * 11;
+    const points = 14;
+    ctx.beginPath();
+    for (let k = 0; k < points; k++) {
+      const a = (k / points) * Math.PI * 2;
+      const rr = r * (0.45 + rnd() * 0.75);
+      const px = x + Math.cos(a) * rr;
+      const py = y + Math.sin(a) * rr;
+      if (k === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  for (let i = 0; i < ripCount; i++) {
+    const y = rnd() * 256;
+    const x = rnd() * 150;
+    const w = 45 + rnd() * 110;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let k = 1; k <= 8; k++) {
+      ctx.lineTo(x + (w / 8) * k, y + Math.sin(k * 1.7 + i) * 3 + rnd() * 3 - 1.5);
+    }
+    for (let k = 8; k >= 0; k--) {
+      ctx.lineTo(x + (w / 8) * k, y + 2 + rnd() * 6);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1.4, 1.6);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function createHockeyMaskGroup(materials) {
+  const group = new THREE.Group();
+
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0.16);
+  shape.bezierCurveTo(0.06, 0.16, 0.095, 0.14, 0.105, 0.09);
+  shape.bezierCurveTo(0.115, 0.02, 0.105, -0.03, 0.085, -0.075);
+  shape.bezierCurveTo(0.067, -0.12, 0.04, -0.16, 0, -0.172);
+  shape.bezierCurveTo(-0.04, -0.16, -0.067, -0.12, -0.085, -0.075);
+  shape.bezierCurveTo(-0.105, -0.03, -0.115, 0.02, -0.105, 0.09);
+  shape.bezierCurveTo(-0.095, 0.14, -0.06, 0.16, 0, 0.16);
+
+  const maskGeo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.03,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.006,
+    bevelSegments: 2,
+    curveSegments: 12
+  });
+  const mask = new THREE.Mesh(maskGeo, materials.mask);
+  mask.castShadow = true;
+  mask.receiveShadow = true;
+  group.add(mask);
+
+  const frontZ = 0.04;
+  const holeMat = materials.maskHole;
+  // فتحات العينين
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.CircleGeometry(0.0165, 18), holeMat);
+    eye.scale.set(1.25, 0.82, 1);
+    eye.position.set(side * 0.044, 0.028, frontZ);
+    group.add(eye);
+    // لمعة حمراء خافتة داخل القناع
+    const glint = new THREE.Mesh(new THREE.CircleGeometry(0.0038, 8), materials.eyeGlow);
+    glint.position.set(side * 0.044, 0.027, frontZ + 0.002);
+    group.add(glint);
+  }
+  // فتحات التهوية
+  const ventPositions = [
+    [-0.065, 0.055], [0.065, 0.055], [-0.03, 0.075], [0.03, 0.075], [0, 0.085],
+    [-0.056, -0.028], [0.056, -0.028], [-0.07, -0.052], [0.07, -0.052],
+    [-0.04, -0.075], [0.04, -0.075], [0, -0.09], [-0.028, -0.108], [0.028, -0.108],
+    [-0.052, -0.115], [0.052, -0.115]
+  ];
+  for (const [x, y] of ventPositions) {
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.0042, 8), holeMat);
+    hole.position.set(x, y, frontZ);
+    group.add(hole);
+  }
+  // أنف مرتفع
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.04, 4), materials.mask);
+  nose.rotation.x = Math.PI / 2;
+  nose.position.set(0, -0.005, frontZ + 0.012);
+  group.add(nose);
+
+  // علامات حمراء
+  const redMat = materials.maskRed;
+  const makeTriangle = (pts, x, y, z, rot = 0, scale = 1) => {
+    const s = new THREE.Shape();
+    s.moveTo(pts[0][0], pts[0][1]);
+    s.lineTo(pts[1][0], pts[1][1]);
+    s.lineTo(pts[2][0], pts[2][1]);
+    s.closePath();
+    const tri = new THREE.Mesh(new THREE.ShapeGeometry(s), redMat);
+    tri.position.set(x, y, z);
+    tri.rotation.z = rot;
+    tri.scale.setScalar(scale);
+    group.add(tri);
+  };
+  makeTriangle([[0, 0.022], [0.022, -0.01], [-0.018, -0.012]], -0.026, 0.082, frontZ + 0.001, 0.2);
+  makeTriangle([[0, 0.018], [0.02, -0.008], [-0.016, -0.01]], 0.052, 0.07, frontZ + 0.001, -0.25);
+  makeTriangle([[0, 0.018], [0.018, -0.006], [-0.014, -0.008]], -0.065, -0.058, frontZ + 0.001, 0.55);
+
+  // شقوق
+  for (const [x1, y1, x2, y2] of [
+    [-0.02, 0.11, -0.045, 0.01],
+    [0.046, 0.09, 0.065, 0.0],
+    [-0.06, -0.02, -0.035, -0.09]
+  ]) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    const crack = new THREE.Mesh(new THREE.BoxGeometry(0.0035, len, 0.002), holeMat);
+    crack.position.set((x1 + x2) / 2, (y1 + y2) / 2, frontZ + 0.0015);
+    crack.rotation.z = Math.atan2(dx, dy);
+    group.add(crack);
+  }
+
+  // بقع أوساخ
+  for (let i = 0; i < 5; i++) {
+    const dirt = new THREE.Mesh(
+      new THREE.CircleGeometry(0.012 + i * 0.003, 10),
+      new THREE.MeshBasicMaterial({ color: 0x4d4031, transparent: true, opacity: 0.22, depthWrite: false })
+    );
+    dirt.position.set(-0.055 + (i % 3) * 0.045, 0.06 - i * 0.035, frontZ + 0.0008);
+    dirt.scale.set(1.4, 0.8, 1);
+    group.add(dirt);
+  }
+
+  // شريط معدني علوي
+  const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.045, 0.016), materials.rust);
+  bracket.position.set(0, 0.158, frontZ - 0.01);
+  group.add(bracket);
+  for (const side of [-1, 1]) {
+    const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.005, 6, 5), materials.maskHole);
+    rivet.position.set(side * 0.015, 0.158, frontZ + 0.002);
+    group.add(rivet);
+  }
+
+  // أحزمة حول الرأس
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.116, 0.012, 5, 22), materials.strap);
+  strap.rotation.x = Math.PI / 2;
+  strap.position.set(0, 0.028, -0.015);
+  group.add(strap);
+  group.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = SETTINGS.quality !== 'low';
+      o.receiveShadow = true;
+    }
+  });
+  return group;
+}
+
+Object.assign(Monster.prototype, {
+  buildSlasher() {
+    const skinTex = makeSlasherSkinTexture(Math.floor(rand(1, 99999)));
+    const shirtTex = makeTatteredClothTexture(8831, '#575c46', 26, 5);
+    const pantsTex = makeTatteredClothTexture(8832, '#3d4235', 12, 2);
+
+    const skin = new THREE.MeshStandardMaterial({
+      map: skinTex,
+      color: 0xffffff,
+      roughness: 0.78,
+      metalness: 0.02,
+      envMapIntensity: 0.3
+    });
+    const skinDark = new THREE.MeshStandardMaterial({
+      color: 0x5b443e,
+      roughness: 0.9,
+      metalness: 0.01
+    });
+    const shirt = new THREE.MeshStandardMaterial({
+      map: shirtTex,
+      color: 0xffffff,
+      roughness: 0.96,
+      metalness: 0,
+      alphaTest: 0.45,
+      side: THREE.DoubleSide,
+      envMapIntensity: 0.18
+    });
+    const pants = new THREE.MeshStandardMaterial({
+      map: pantsTex,
+      color: 0xffffff,
+      roughness: 0.95,
+      metalness: 0,
+      alphaTest: 0.45,
+      side: THREE.DoubleSide,
+      envMapIntensity: 0.16
+    });
+    const clothPlain = new THREE.MeshStandardMaterial({ color: 0x525744, roughness: 0.96, metalness: 0, side: THREE.DoubleSide });
+    const boot = new THREE.MeshStandardMaterial({ color: 0x17120e, roughness: 0.72, metalness: 0.12 });
+    const strap = new THREE.MeshStandardMaterial({ color: 0x201b16, roughness: 0.68, metalness: 0.3 });
+    const rust = new THREE.MeshStandardMaterial({ color: 0x6c5b4b, roughness: 0.64, metalness: 0.62, envMapIntensity: 0.5 });
+    const maskMat = new THREE.MeshStandardMaterial({ color: 0xd9d0b6, roughness: 0.56, metalness: 0.04, envMapIntensity: 0.36, emissive: 0x17120e, emissiveIntensity: 1 });
+    const maskHole = new THREE.MeshStandardMaterial({ color: 0x080706, roughness: 0.9, metalness: 0 });
+    const maskRed = new THREE.MeshStandardMaterial({ color: 0xa32a22, roughness: 0.7, metalness: 0.02 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0xb0b6b7, roughness: 0.24, metalness: 0.94, envMapIntensity: 1.5 });
+    const bladeDark = new THREE.MeshStandardMaterial({ color: 0x4a5255, roughness: 0.34, metalness: 0.9 });
+    const blood = new THREE.MeshStandardMaterial({ color: 0x5c0c0c, roughness: 0.52, metalness: 0.12, transparent: true, opacity: 0.9 });
+    const eyeGlow = new THREE.MeshBasicMaterial({ color: 0xff2d1c, toneMapped: false });
+    this.materials.push(skin, skinDark, shirt, pants, clothPlain, boot, strap, rust, maskMat, maskHole, maskRed, steel, bladeDark, blood, eyeGlow);
+    this.skinMat = skin;
+    this.eyeMat = eyeGlow;
+    this.maskMat = maskMat;
+
+    /* --------------------------------- الحوض --------------------------------- */
+    this.hips = new THREE.Group();
+    this.hips.position.y = 1.0;
+    this.group.add(this.hips);
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.185, 12, 10), pants);
+    pelvis.scale.set(1.16, 0.72, 0.78);
+    this.hips.add(pelvis);
+    this.tag(pelvis, false, 0.9);
+
+    /* --------------------------------- الجذع --------------------------------- */
+    this.chest = new THREE.Group();
+    this.chest.position.y = 0.35;
+    this.hips.add(this.chest);
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.205, 0.36, 6, 14), skin);
+    torso.scale.set(1.18, 1, 0.72);
+    torso.position.y = 0.07;
+    this.chest.add(torso);
+    this.tag(torso, false, 1);
+
+    // قميص ممزق يغطي الجذع
+    const shirtTorso = new THREE.Mesh(new THREE.CapsuleGeometry(0.215, 0.35, 6, 16), shirt);
+    shirtTorso.scale.set(1.19, 1.02, 0.75);
+    shirtTorso.position.y = 0.07;
+    this.chest.add(shirtTorso);
+    this.tag(shirtTorso, false, 1);
+
+    // ذيل قميص ممزق حول الحوض
+    const shirtSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.24, 0.5, 14, 1, true), shirt);
+    shirtSkirt.position.y = 0.19;
+    this.hips.add(shirtSkirt);
+    this.tag(shirtSkirt, false, 0.75);
+    for (let i = 0; i < 9; i++) {
+      const stripShape = new THREE.Shape();
+      const w = 0.045 + rand(0, 0.03);
+      stripShape.moveTo(-w, 0);
+      stripShape.lineTo(w, 0);
+      stripShape.lineTo(w * 0.55, -0.2 - rand(0, 0.2));
+      stripShape.lineTo(0, -0.12 - rand(0, 0.2));
+      stripShape.lineTo(-w * 0.6, -0.16 - rand(0, 0.18));
+      stripShape.closePath();
+      const strip = new THREE.Mesh(new THREE.ShapeGeometry(stripShape), i % 3 ? shirt : clothPlain);
+      const a = (i / 9) * Math.PI * 2 + rand(-0.18, 0.18);
+      strip.position.set(Math.sin(a) * 0.22, 0.02, Math.cos(a) * 0.16);
+      strip.rotation.y = a;
+      strip.rotation.x = 0.08;
+      this.hips.add(strip);
+    }
+
+    // ياقة/كتف ممزق
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 5, 16, Math.PI * 1.4), clothPlain);
+    collar.rotation.x = Math.PI / 2;
+    collar.rotation.z = Math.PI * 0.3;
+    collar.position.set(0, 0.43, 0.015);
+    this.chest.add(collar);
+
+    /* --------------------------------- الرأس --------------------------------- */
+    this.headGroup = new THREE.Group();
+    this.headGroup.position.set(0, 0.63, 0.04);
+    this.chest.add(this.headGroup);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.18, 9), skin);
+    neck.position.y = -0.05;
+    this.headGroup.add(neck);
+
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.128, 24, 18), skin);
+    skull.scale.set(0.88, 1.1, 1.0);
+    skull.position.set(0, 0.1, -0.002);
+    this.headGroup.add(skull);
+    this.tag(skull, true, 2.3);
+
+    const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.087, 18, 12), skin);
+    jaw.scale.set(0.92, 0.82, 0.9);
+    jaw.position.set(0, 0.01, 0.03);
+    this.headGroup.add(jaw);
+    this.tag(jaw, true, 1.7);
+
+    // أذنان متآكلتان
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), skin);
+      ear.scale.set(0.32, 0.66, 0.48);
+      ear.position.set(side * 0.112, 0.1, 0.0);
+      this.headGroup.add(ear);
+    }
+
+    // قناع الهوكي
+    const mask = createHockeyMaskGroup({ mask: maskMat, maskHole, maskRed, rust, strap, eyeGlow });
+    mask.position.set(0, 0.09, 0.105);
+    mask.rotation.x = -0.04;
+    this.headGroup.add(mask);
+    mask.traverse((o) => {
+      if (o.isMesh) this.tag(o, true, 2.1);
+    });
+
+    // ندوب على الجمجمة الخلفية والجانبية
+    for (const side of [-1, 1]) {
+      const scar = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.055 + rand(0, 0.03), 0.008), skinDark);
+      scar.position.set(side * 0.095, 0.17 + rand(-0.02, 0.03), -0.045);
+      scar.rotation.z = side * (0.25 + rand(0, 0.3));
+      this.headGroup.add(scar);
+      const bruise = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), skinDark);
+      bruise.scale.set(1, 0.6, 0.5);
+      bruise.position.set(side * 0.075, 0.15, -0.085);
+      this.headGroup.add(bruise);
+    }
+    // خصلات شعر متفرقة
+    for (let i = 0; i < 7; i++) {
+      const hair = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.006, 0.075 + rand(0, 0.05), 4), this.maskMat);
+      hair.material = new THREE.MeshStandardMaterial({ color: 0x1d1712, roughness: 0.92 });
+      hair.position.set(rand(-0.075, 0.075), 0.19 + rand(0, 0.03), -0.08 + rand(-0.02, 0.02));
+      hair.rotation.z = rand(-0.5, 0.5);
+      hair.rotation.x = -0.6 - rand(0, 0.4);
+      this.headGroup.add(hair);
+      this.materials.push(hair.material);
+    }
+
+    /* --------------------------------- الذراعان --------------------------------- */
+    this.arms = {};
+    for (const side of [-1, 1]) {
+      const name = side < 0 ? 'R' : 'L';
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side * 0.335, 0.24, 0);
+      this.chest.add(shoulder);
+      const shoulderBall = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), skin);
+      shoulderBall.scale.set(1.05, 0.95, 1.05);
+      shoulder.add(shoulderBall);
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.32, 4, 10), skin);
+      upper.position.y = -0.235;
+      shoulder.add(upper);
+      this.tag(upper, false, 0.55);
+      // كم قميص ممزق
+      const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.071, 0.24, 4, 10), shirt);
+      sleeve.position.y = -0.18;
+      shoulder.add(sleeve);
+      this.tag(sleeve, false, 0.6);
+      const elbow = new THREE.Group();
+      elbow.position.y = -0.47;
+      shoulder.add(elbow);
+      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.31, 4, 10), skin);
+      forearm.position.y = -0.18;
+      elbow.add(forearm);
+      this.tag(forearm, false, 0.55);
+      const wrist = new THREE.Group();
+      wrist.position.y = -0.38;
+      elbow.add(wrist);
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.055, 9, 7), skin);
+      palm.scale.set(0.82, 1.15, 0.55);
+      palm.position.y = -0.02;
+      wrist.add(palm);
+      for (let f = 0; f < 4; f++) {
+        const finger = new THREE.Mesh(new THREE.CapsuleGeometry(0.0085, 0.045, 3, 6), skin);
+        finger.position.set((f - 1.5) * 0.018, -0.09, 0.012);
+        finger.rotation.x = 0.3;
+        wrist.add(finger);
+      }
+      this.arms[name] = { shoulder, elbow, wrist };
+    }
+
+    // سلسلة ثقيلة حول الرقبة والصدر
+    const chainPoints = [];
+    for (let i = 0; i <= 18; i++) {
+      const t = i / 18;
+      chainPoints.push(new THREE.Vector3(
+        lerp(-0.205, 0.205, t),
+        0.38 - Math.sin(t * Math.PI) * 0.24,
+        0.175 + Math.sin(t * Math.PI) * 0.055
+      ));
+    }
+    for (let i = 0; i < chainPoints.length; i++) {
+      const link = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0062, 5, 9), rust);
+      link.position.copy(chainPoints[i]);
+      link.rotation.z = (i % 2 ? Math.PI / 2 : 0) + rand(-0.18, 0.18);
+      link.rotation.y = i % 2 ? 0.42 : 0;
+      link.castShadow = SETTINGS.quality !== 'low';
+      this.chest.add(link);
+    }
+    // سلسلة متدلية في المنتصف
+    for (let i = 0; i < 5; i++) {
+      const link = new THREE.Mesh(new THREE.TorusGeometry(0.019, 0.0056, 5, 9), rust);
+      link.position.set(0, 0.13 - i * 0.035, 0.212);
+      link.rotation.z = i % 2 ? Math.PI / 2 : 0;
+      link.rotation.x = 0.22;
+      this.chest.add(link);
+    }
+    // لوحة معدنية صغيرة في نهاية السلسلة
+    const pendant = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.06, 0.008), rust);
+    pendant.position.set(0, -0.055, 0.228);
+    pendant.rotation.x = 0.16;
+    pendant.rotation.z = 0.08;
+    pendant.castShadow = SETTINGS.quality !== 'low';
+    this.chest.add(pendant);
+
+    /* --------------------------------- الساقان --------------------------------- */
+    this.legs = {};
+    for (const side of [-1, 1]) {
+      const name = side < 0 ? 'R' : 'L';
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.135, -0.03, 0);
+      this.hips.add(hip);
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.34, 4, 9), pants);
+      thigh.position.y = -0.23;
+      hip.add(thigh);
+      this.tag(thigh, false, 0.5);
+      const knee = new THREE.Group();
+      knee.position.y = -0.48;
+      hip.add(knee);
+      const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.063, 0.34, 4, 9), pants);
+      shin.position.y = -0.2;
+      knee.add(shin);
+      this.tag(shin, false, 0.5);
+      // رقبة/كاحل
+      const ankle = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.12, 8), boot);
+      ankle.position.y = -0.4;
+      knee.add(ankle);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.27), boot);
+      foot.position.set(0, -0.47, 0.08);
+      knee.add(foot);
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.03, 0.29), strap);
+      sole.position.set(0, -0.52, 0.085);
+      knee.add(sole);
+      this.legs[name] = { hip, knee };
+    }
+
+    /* --------------------------------- الساطور --------------------------------- */
+    const machete = new THREE.Group();
+    machete.position.set(0, -0.045, 0.02);
+    machete.rotation.x = 0.08;
+    machete.rotation.z = -0.08;
+    this.arms.R.wrist.add(machete);
+
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.025, 0.17, 8), strap);
+    handle.position.y = 0.015;
+    machete.add(handle);
+    for (let i = 0; i < 3; i++) {
+      const pin = new THREE.Mesh(new THREE.SphereGeometry(0.006, 6, 5), rust);
+      pin.position.set(0.022, 0.05 - i * 0.045, 0.0);
+      machete.add(pin);
+    }
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.016, 0.03), bladeDark);
+    guard.position.y = -0.075;
+    machete.add(guard);
+
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(-0.032, 0);
+    bladeShape.lineTo(0.058, 0.012);
+    bladeShape.lineTo(0.075, -0.34);
+    bladeShape.quadraticCurveTo(0.06, -0.46, 0.018, -0.53);
+    bladeShape.lineTo(-0.012, -0.5);
+    bladeShape.lineTo(-0.034, -0.12);
+    bladeShape.closePath();
+    const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(bladeShape, {
+      depth: 0.012,
+      bevelEnabled: true,
+      bevelThickness: 0.002,
+      bevelSize: 0.002,
+      bevelSegments: 1,
+      curveSegments: 6
+    }), steel);
+    blade.position.set(0, -0.08, -0.006);
+    blade.scale.set(1.15, 1.06, 1);
+    blade.castShadow = SETTINGS.quality !== 'low';
+    machete.add(blade);
+
+    // بقع دم على النصل
+    for (let i = 0; i < 4; i++) {
+      const stain = new THREE.Mesh(new THREE.CircleGeometry(0.018 + rand(0, 0.02), 8), blood);
+      stain.scale.set(1.4, 0.45, 1);
+      stain.position.set(rand(-0.01, 0.04), -0.22 - i * 0.07, 0.007);
+      stain.rotation.z = rand(0, Math.PI);
+      machete.add(stain);
+    }
+    this.machete = machete;
+
+    // حواف ممزقة على البنطال
+    for (const name of ['R', 'L']) {
+      const leg = this.legs[name];
+      for (let i = 0; i < 2; i++) {
+        const tear = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.02, 0.005), skinDark);
+        tear.position.set(0, -0.36 + i * 0.12, 0.068);
+        leg.knee.add(tear);
+      }
+    }
+
+    this.group.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = SETTINGS.quality !== 'low';
+        o.receiveShadow = true;
+      }
+    });
+  },
+
+  animateSlasher(dt, time, speed) {
+    this.walkPhase += dt * (speed > 0.1 ? 1.8 + speed * 1.25 : 0.42);
+    const s = Math.sin(this.walkPhase);
+    const amp = speed > 0.1 ? clamp(speed / 3.2, 0.35, 1.05) : 0.1;
+    const chase = this.state === 'chase';
+    const attackProgress = this.attackAnim > 0 ? 1 - this.attackAnim / 0.55 : 0;
+
+    for (const name of ['R', 'L']) {
+      const dir = name === 'R' ? 1 : -1;
+      const leg = this.legs[name];
+      leg.hip.rotation.x = s * dir * 0.46 * amp;
+      leg.knee.rotation.x = Math.max(0, -s * dir) * 0.8 * amp + 0.1;
+    }
+
+    const R = this.arms.R;
+    const L = this.arms.L;
+    if (this.attackAnim > 0) {
+      const wind = clamp(attackProgress / 0.35, 0, 1);
+      const slash = clamp((attackProgress - 0.33) / 0.4, 0, 1);
+      R.shoulder.rotation.x = -0.25 - wind * 2.35 + slash * 3.25;
+      R.shoulder.rotation.z = -0.15 - wind * 0.18 + slash * 0.1;
+      R.shoulder.rotation.y = wind * 0.18 - slash * 0.12;
+      R.elbow.rotation.x = -0.22 - wind * 0.55 + slash * 0.36;
+      L.shoulder.rotation.x = -0.2 + wind * 0.5;
+      L.shoulder.rotation.z = 0.22 + wind * 0.2;
+      L.elbow.rotation.x = -0.35 - wind * 0.25;
+      this.chest.rotation.y = -wind * 0.18 + slash * 0.28;
+    } else {
+      R.shoulder.rotation.x = -s * 0.3 * amp - (chase ? 0.42 : 0.18);
+      R.shoulder.rotation.z = -0.13;
+      R.shoulder.rotation.y = 0.03;
+      R.elbow.rotation.x = -0.38 - (chase ? 0.16 : 0.04);
+      L.shoulder.rotation.x = s * 0.34 * amp - (chase ? 0.28 : 0.08);
+      L.shoulder.rotation.z = 0.12;
+      L.shoulder.rotation.y = -0.03;
+      L.elbow.rotation.x = -0.3 - Math.max(0, s) * 0.24 * amp;
+      this.chest.rotation.y = s * 0.05 * amp;
+    }
+
+    this.chest.rotation.x = 0.06 + (chase ? 0.17 : 0.03) + Math.sin(this.walkPhase * 2) * 0.018;
+    this.chest.rotation.z = Math.sin(this.walkPhase) * 0.04 * amp;
+    this.headGroup.rotation.x = -0.12 + (chase ? -0.06 : 0) + Math.sin(time * 0.7) * 0.03;
+    this.headGroup.rotation.y = Math.sin(time * 0.47) * 0.1;
+    this.headGroup.rotation.z = Math.sin(time * 0.33) * 0.02;
+    this.hips.position.y = 1.0 + Math.abs(Math.cos(this.walkPhase)) * 0.028 * amp;
+    this.eyeMat.color.setHSL(0.01, 1, 0.44 + Math.sin(time * 3.4) * 0.08);
+  }
+});
 
 
 /* ==================== 06a-fx.js ==================== */
@@ -9608,9 +11026,9 @@ class HUDSystem {
     const block = CITY_BLOCK * scale;
     for (const info of GAME.city.blockInfo) {
       if (Math.abs(info.x - playerPos.x) > range + 30 || Math.abs(info.z - playerPos.z) > range + 30) continue;
-      ctx.fillStyle = info.type === 'plaza' ? '#0b161c' : '#0c1720';
+      ctx.fillStyle = info.type === 'villa' ? '#12261a' : info.type === 'plaza' ? '#0b161c' : '#0c1720';
       ctx.fillRect(info.x * scale - block / 2, info.z * scale - block / 2, block, block);
-      ctx.strokeStyle = 'rgba(90,150,180,.10)';
+      ctx.strokeStyle = info.type === 'villa' ? 'rgba(255,180,105,.22)' : 'rgba(90,150,180,.10)';
       ctx.lineWidth = 1;
       ctx.strokeRect(info.x * scale - block / 2, info.z * scale - block / 2, block, block);
     }
@@ -9620,6 +11038,23 @@ class HUDSystem {
     for (const b of GAME.city.buildings) {
       if (Math.abs(b.x - playerPos.x) > range + 20 || Math.abs(b.z - playerPos.z) > range + 20) continue;
       ctx.fillRect(b.x * scale - (b.w * scale) / 2, b.z * scale - (b.d * scale) / 2, b.w * scale, b.d * scale);
+    }
+
+    // فيلا الظلال
+    const villa = GAME.city.villa;
+    if (villa && Math.abs(villa.x - playerPos.x) < range + 20 && Math.abs(villa.z - playerPos.z) < range + 20) {
+      const hc = villa.houseCenter || villa;
+      const vx = hc.x * scale;
+      const vz = hc.z * scale;
+      ctx.fillStyle = villa.bossSpawned ? '#3a2a21' : '#2c4c34';
+      ctx.fillRect(vx - 4.2 * scale, vz - 6.8 * scale, 8.4 * scale, 13.6 * scale);
+      ctx.strokeStyle = 'rgba(255,190,120,.55)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(vx - 4.2 * scale, vz - 6.8 * scale, 8.4 * scale, 13.6 * scale);
+      ctx.fillStyle = '#ffc078';
+      ctx.beginPath();
+      ctx.arc(vx, vz, 2.4, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // المحطات
@@ -10180,6 +11615,23 @@ function updateMenuCamera(dt) {
   if (GAME.moonLight) updateMoon(MENU_FOCUS);
 }
 
+function updateVillaEncounter() {
+  const villa = GAME.city && GAME.city.villa;
+  if (!villa || villa.bossSpawned || state.phase !== 'playing') return;
+  if (!GAME.player || !GAME.monsterSystem) return;
+  if (GAME.player.position.distanceTo(villa.trigger) > 5.6) return;
+  villa.bossSpawned = true;
+  const boss = GAME.monsterSystem.spawn(villa.bossSpawn, 'slasher');
+  if (!boss) return;
+  boss.alert(GAME.player.position);
+  if (GAME.audio) GAME.audio.monsterScream(0, 0.55);
+  if (GAME.fx) {
+    GAME.fx.ring(villa.bossSpawn.clone().setY(0.2), 0xff7a3c, 3.4, 0.7);
+    GAME.fx.ring(villa.trigger.clone().setY(0.15), 0xff354e, 2.2, 0.55);
+  }
+  toast('اقتربت من فيلا 13... الجلاد استيقظ!', 'danger');
+}
+
 function updatePlaying(dt) {
   const player = GAME.player;
   if (!player) return;
@@ -10201,6 +11653,7 @@ function updatePlaying(dt) {
 
   if (GAME.stationSystem) GAME.stationSystem.update(dt, GAME.time, player.position);
   if (GAME.city) GAME.city.update(dt, GAME.time);
+  updateVillaEncounter();
   if (GAME.fx) GAME.fx.update(dt);
   updatePickups(dt, player.position);
 

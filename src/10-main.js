@@ -200,6 +200,23 @@ function updateMenuCamera(dt) {
   if (GAME.moonLight) updateMoon(MENU_FOCUS);
 }
 
+function updateVillaEncounter() {
+  const villa = GAME.city && GAME.city.villa;
+  if (!villa || villa.bossSpawned || state.phase !== 'playing') return;
+  if (!GAME.player || !GAME.monsterSystem) return;
+  if (GAME.player.position.distanceTo(villa.trigger) > 5.6) return;
+  villa.bossSpawned = true;
+  const boss = GAME.monsterSystem.spawn(villa.bossSpawn, 'slasher');
+  if (!boss) return;
+  boss.alert(GAME.player.position);
+  if (GAME.audio) GAME.audio.monsterScream(0, 0.55);
+  if (GAME.fx) {
+    GAME.fx.ring(villa.bossSpawn.clone().setY(0.2), 0xff7a3c, 3.4, 0.7);
+    GAME.fx.ring(villa.trigger.clone().setY(0.15), 0xff354e, 2.2, 0.55);
+  }
+  toast('اقتربت من فيلا 13... الجلاد استيقظ!', 'danger');
+}
+
 function updatePlaying(dt) {
   const player = GAME.player;
   if (!player) return;
@@ -221,6 +238,7 @@ function updatePlaying(dt) {
 
   if (GAME.stationSystem) GAME.stationSystem.update(dt, GAME.time, player.position);
   if (GAME.city) GAME.city.update(dt, GAME.time);
+  updateVillaEncounter();
   if (GAME.fx) GAME.fx.update(dt);
   updatePickups(dt, player.position);
 

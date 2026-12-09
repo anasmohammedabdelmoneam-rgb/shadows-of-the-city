@@ -1,0 +1,1003 @@
+/* =========================================================================
+   الواجهة — القائمة، HUD، الخريطة المصغرة، الإيقاف، اختيار المادة، النتائج
+   ========================================================================= */
+
+class HUDSystem {
+  constructor() {
+    this.el = {
+      start: $('start-screen'),
+      startBtn: $('start-btn'),
+      startSubjectGrid: $('start-subject-grid'),
+      startSubjectButtons: $$('#start-subject-grid .subject-chip'),
+      charCards: $$('#start-screen .char-card'),
+      photos: { male: $('photo-male'), female: $('photo-female') },
+      menuClock: $('menu-clock'),
+
+      hud: $('hud'),
+      avatar: $('hud-avatar'),
+      level: $('hud-level'),
+      charName: $('hud-char-name'),
+      charRole: $('hud-char-role'),
+      charTag: $('hud-char-tag'),
+      healthFill: $('health-fill'),
+      healthText: $('health-text'),
+      armorFill: $('armor-fill'),
+      armorText: $('armor-text'),
+      staminaFill: $('stamina-fill'),
+      staminaText: $('stamina-text'),
+      objective: $('objective-text'),
+      objectiveCount: $('objective-count'),
+      objectiveDist: $('objective-dist'),
+      shardTrack: $('shard-track'),
+      shardSegments: $$('#shard-track span'),
+      minimap: $('minimap'),
+      mapCoords: $('map-coords'),
+      hudSubject: $('hud-subject'),
+      hudPoints: $('hud-points'),
+      hudStreak: $('hud-streak'),
+      subjectPill: $('subject-pill-name'),
+
+      switchCard: $('switch-card'),
+      switchPortrait: $('switch-portrait'),
+      switchName: $('switch-name'),
+      switchHealth: $('switch-health-fill'),
+      abilityCard: $('ability-card'),
+      abilityEmblem: $('ability-emblem'),
+      abilityOwner: $('ability-owner'),
+      abilityName: $('ability-name'),
+      abilityDesc: $('ability-desc'),
+      abilityRing: $('ability-ring'),
+      abilityRingLabel: $('ability-ring') ? $('ability-ring').querySelector('span') : null,
+
+      weaponCard: document.querySelector('.weapon-card'),
+      ammoMag: $('ammo-mag'),
+      ammoReserve: $('ammo-reserve'),
+      reloadTrack: $('reload-track') ? $('reload-track').querySelector('i') : null,
+      reloadHint: $('reload-hint'),
+
+      crosshair: $('crosshair'),
+      hitmarker: $('hitmarker'),
+      interaction: $('interaction-prompt'),
+      interactionLabel: $('interaction-label'),
+      help: $('hud-help'),
+      muteBtn: $('mute-btn'),
+      damageFlash: $('damage-flash'),
+      lowHealth: $('low-health'),
+      healFlash: $('heal-flash'),
+      switchFlash: $('switch-flash'),
+
+      pause: $('pause-overlay'),
+      pauseClock: $('pause-clock'),
+      resumeBtn: $('resume-btn'),
+      pauseSubjectBtn: $('pause-subject-btn'),
+      restartBtn: $('restart-btn'),
+
+      subject: $('subject-overlay'),
+      subjectGrid: $('modal-subject-grid'),
+      subjectClose: $('subject-close'),
+      subjectConfirm: $('subject-confirm'),
+
+      result: $('result-overlay'),
+      resultPanel: document.querySelector('.result-panel'),
+      resultKicker: $('result-kicker'),
+      resultTitle: $('result-title'),
+      resultDesc: $('result-desc'),
+      resultStats: $('result-stats'),
+      resultQuote: $('result-quote'),
+      retryBtn: $('retry-btn'),
+      resultSubjectBtn: $('result-subject-btn'),
+
+      sensRange: $('sens-range'),
+      volRange: $('vol-range'),
+      qualitySelect: $('quality-select'),
+      shakeToggle: $('shake-toggle')
+    };
+
+    this.minimapCtx = this.el.minimap ? this.el.minimap.getContext('2d') : null;
+    this.portraits = {};
+    this.menuCharacter = 'male';
+    this.pendingSubject = 'mixed';
+    this.subjectOpen = false;
+    this.subjectReturn = 'play';
+    this.started = false;
+    this._hitTimer = 0;
+    this._switchTimer = 0;
+    this._damageTimer = 0;
+    this._healTimer = 0;
+    this._lockHintAt = -99;
+    this._minimapAt = 0;
+    this._helpTimer = 0;
+    this._lastCoords = '';
+    this._lastClock = '';
+    this._mapPos = new THREE.Vector3();
+    this._mapTmp = new THREE.Vector3();
+
+    this.buildModalSubjects();
+    this.restoreSelections();
+    this.bindEvents();
+    this.bindSettings();
+    this.syncSettingsControls();
+    this.updateClock();
+    setInterval(() => this.updateClock(), 20000);
+    this.refreshCharacterUI();
+  }
+
+  /* ------------------------------- إعداد القائمة ------------------------------- */
+  buildModalSubjects() {
+    const grid = this.el.subjectGrid;
+    if (!grid) return;
+    grid.innerHTML = '';
+    for (const [key, meta] of Object.entries(SUBJECT_META)) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `subject-chip${key === 'mixed' ? ' all-subject' : ''}`;
+      btn.dataset.subject = key;
+      const icon = document.createElement('i');
+      icon.textContent = meta.icon;
+      const name = document.createElement('b');
+      name.textContent = meta.name;
+      const en = document.createElement('small');
+      en.textContent = meta.en;
+      btn.appendChild(icon);
+      btn.appendChild(name);
+      btn.appendChild(en);
+      grid.appendChild(btn);
+    }
+  }
+
+  restoreSelections() {
+    try {
+      const savedChar = sessionStorage.getItem('shadows-city-character');
+      if (savedChar === 'male' || savedChar === 'female') this.menuCharacter = savedChar;
+      const savedSubject = sessionStorage.getItem('shadows-city-subject');
+      if (savedSubject && SUBJECT_META[savedSubject]) this.pendingSubject = savedSubject;
+    } catch (err) { /* التخزين قد يكون محظوراً */ }
+
+    state.selectedCharacter = this.menuCharacter;
+    state.subject = this.pendingSubject;
+    this.markCharacter(this.menuCharacter);
+    this.markSubject(this.el.startSubjectGrid, this.pendingSubject);
+    this.markSubject(this.el.subjectGrid, this.pendingSubject);
+  }
+
+  markCharacter(key) {
+    for (const card of this.el.charCards) {
+      card.classList.toggle('selected', card.dataset.char === key);
+    }
+  }
+
+  markSubject(root, key) {
+    if (!root) return;
+    for (const chip of root.querySelectorAll('[data-subject]')) {
+      chip.classList.toggle('selected', chip.dataset.subject === key);
+    }
+  }
+
+  setStartCharacter(key, persist = true) {
+    if (!CHARACTER_DEFS[key]) return;
+    this.menuCharacter = key;
+    state.selectedCharacter = key;
+    this.markCharacter(key);
+    if (persist) {
+      try { sessionStorage.setItem('shadows-city-character', key); } catch (err) { /* ignore */ }
+    }
+  }
+
+  setSubject(key, persist = true) {
+    if (!SUBJECT_META[key]) return;
+    state.subject = key;
+    this.pendingSubject = key;
+    this.markSubject(this.el.startSubjectGrid, key);
+    this.markSubject(this.el.subjectGrid, key);
+    if (persist) {
+      try { sessionStorage.setItem('shadows-city-subject', key); } catch (err) { /* ignore */ }
+    }
+    this.refreshCharacterUI();
+  }
+
+  /* ------------------------------- الأحداث ------------------------------- */
+  bindEvents() {
+    for (const card of this.el.charCards) {
+      card.addEventListener('click', () => {
+        this.setStartCharacter(card.dataset.char);
+        if (GAME.audio) GAME.audio.uiClick();
+      });
+    }
+
+    if (this.el.startSubjectGrid) {
+      this.el.startSubjectGrid.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-subject]');
+        if (!chip) return;
+        this.setSubject(chip.dataset.subject);
+        if (GAME.audio) GAME.audio.uiClick();
+      });
+    }
+
+    if (this.el.subjectGrid) {
+      this.el.subjectGrid.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-subject]');
+        if (!chip) return;
+        this.pendingSubject = chip.dataset.subject;
+        this.markSubject(this.el.subjectGrid, this.pendingSubject);
+        if (GAME.audio) GAME.audio.uiClick();
+      });
+    }
+
+    if (this.el.startBtn) {
+      this.el.startBtn.addEventListener('click', () => this.beginMission());
+    }
+
+    if (this.el.muteBtn) {
+      this.el.muteBtn.addEventListener('click', () => {
+        if (!GAME.audio) return;
+        GAME.audio.init();
+        const muted = GAME.audio.toggleMute();
+        this.el.muteBtn.classList.toggle('muted', muted);
+        this.el.muteBtn.textContent = muted ? '⊗' : '◉';
+        this.el.muteBtn.title = muted ? 'إعادة الصوت' : 'كتم الصوت';
+      });
+    }
+
+    if (this.el.resumeBtn) this.el.resumeBtn.addEventListener('click', () => this.resumeGame());
+    if (this.el.pauseSubjectBtn) this.el.pauseSubjectBtn.addEventListener('click', () => this.openSubjectPicker());
+    if (this.el.restartBtn) this.el.restartBtn.addEventListener('click', () => {
+      if (GAME.audio) GAME.audio.uiClick();
+      if (GAME.restartGame) GAME.restartGame();
+    });
+
+    if (this.el.subjectClose) this.el.subjectClose.addEventListener('click', () => this.closeSubjectPicker(false));
+    if (this.el.subjectConfirm) this.el.subjectConfirm.addEventListener('click', () => this.confirmSubject());
+
+    if (this.el.subject) {
+      this.el.subject.addEventListener('mousedown', (e) => {
+        if (e.target === this.el.subject) this.closeSubjectPicker(false);
+      });
+    }
+
+    if (this.el.retryBtn) this.el.retryBtn.addEventListener('click', () => {
+      if (GAME.audio) GAME.audio.uiClick();
+      if (GAME.restartGame) GAME.restartGame();
+    });
+    if (this.el.resultSubjectBtn) {
+      this.el.resultSubjectBtn.addEventListener('click', () => this.openSubjectPicker(true));
+    }
+
+    // التقاط Escape قبل معالج اللاعب لكي لا يُغلق اختيار المادة ويستأنف اللعب فجأة
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' && this.subjectOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.closeSubjectPicker(false);
+      }
+    }, true);
+  }
+
+  bindSettings() {
+    if (this.el.sensRange) {
+      this.el.sensRange.addEventListener('input', () => {
+        SETTINGS.sensitivity = clamp(parseFloat(this.el.sensRange.value) || 1, 0.3, 2);
+        saveSettings();
+      });
+    }
+    if (this.el.volRange) {
+      this.el.volRange.addEventListener('input', () => {
+        SETTINGS.volume = clamp(parseFloat(this.el.volRange.value) || 0, 0, 1);
+        saveSettings();
+        if (GAME.audio) GAME.audio.setVolume(SETTINGS.volume);
+      });
+    }
+    if (this.el.qualitySelect) {
+      this.el.qualitySelect.addEventListener('change', () => {
+        const quality = this.el.qualitySelect.value;
+        if (GAME.applyQuality) GAME.applyQuality(quality);
+        else {
+          SETTINGS.quality = quality;
+          saveSettings();
+        }
+      });
+    }
+    if (this.el.shakeToggle) {
+      this.el.shakeToggle.addEventListener('change', () => {
+        SETTINGS.shake = !!this.el.shakeToggle.checked;
+        saveSettings();
+      });
+    }
+  }
+
+  syncSettingsControls() {
+    if (this.el.sensRange) this.el.sensRange.value = String(SETTINGS.sensitivity);
+    if (this.el.volRange) this.el.volRange.value = String(SETTINGS.volume);
+    if (this.el.qualitySelect) this.el.qualitySelect.value = SETTINGS.quality;
+    if (this.el.shakeToggle) this.el.shakeToggle.checked = SETTINGS.shake;
+    if (this.el.muteBtn && GAME.audio) {
+      this.el.muteBtn.classList.toggle('muted', GAME.audio.muted);
+      this.el.muteBtn.textContent = GAME.audio.muted ? '⊗' : '◉';
+    }
+  }
+
+  updateClock() {
+    if (!this.el.menuClock) return;
+    const now = new Date();
+    const text = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    if (text !== this._lastClock) {
+      this._lastClock = text;
+      this.el.menuClock.textContent = text;
+    }
+  }
+
+  /* ------------------------------- بدء المهمة ------------------------------- */
+  showStartScreen() {
+    if (this.el.start) this.el.start.classList.remove('hidden');
+    if (this.el.hud) this.el.hud.classList.add('hidden');
+    this.setStartCharacter(this.menuCharacter, false);
+    this.setSubject(this.pendingSubject, false);
+  }
+
+  beginMission() {
+    if (this.started) return;
+    this.started = true;
+    if (this.el.startBtn) this.el.startBtn.disabled = true;
+    try {
+      if (GAME.audio) {
+        GAME.audio.init();
+        GAME.audio.resume();
+        GAME.audio.setVolume(SETTINGS.volume);
+      }
+      this.setSubject(this.pendingSubject, true);
+      this.setStartCharacter(this.menuCharacter, true);
+      if (this.el.start) this.el.start.classList.add('hidden');
+      this.showHUD();
+      if (!GAME.startGame) throw new Error('نظام اللعبة لم يكتمل تحميله بعد');
+      GAME.startGame(this.menuCharacter);
+      if (GAME.player) GAME.player.requestLock();
+    } catch (err) {
+      this.started = false;
+      if (this.el.startBtn) this.el.startBtn.disabled = false;
+      fatalError(err && err.message ? err.message : err);
+    }
+  }
+
+  showHUD() {
+    if (this.el.hud) this.el.hud.classList.remove('hidden');
+    if (this.el.start) this.el.start.classList.add('hidden');
+    if (this.el.crosshair) this.el.crosshair.style.display = '';
+    if (this.el.interaction) this.el.interaction.classList.add('hidden');
+    if (this.el.reloadHint) this.el.reloadHint.classList.add('hidden');
+    if (this.el.help) this.el.help.classList.remove('hide');
+    document.body.classList.remove('cinema');
+    this._helpTimer = 0;
+    this.refreshCharacterUI();
+  }
+
+  hideHUD() {
+    if (this.el.hud) this.el.hud.classList.add('hidden');
+  }
+
+  /* ------------------------------- الصور ------------------------------- */
+  generatePortraits() {
+    for (const key of ['male', 'female']) {
+      const character = GAME.characters ? GAME.characters[key] : null;
+      if (!character) continue;
+      try {
+        const url = character.capturePortrait(360, 460);
+        if (url) this.portraits[key] = url;
+      } catch (err) {
+        console.warn('[SHADOWS] portrait generation failed', key, err);
+      }
+    }
+    this.applyPortraits();
+  }
+
+  applyPortraits() {
+    for (const key of ['male', 'female']) {
+      const url = this.portraits[key];
+      const photo = this.el.photos[key];
+      if (photo) {
+        photo.style.backgroundImage = url ? `url("${url}")` : 'linear-gradient(155deg,#102331,#04080d 70%)';
+      }
+    }
+    this.refreshCharacterUI();
+  }
+
+  /* ------------------------------- تحديث الواجهة ------------------------------- */
+  refreshCharacterUI() {
+    const key = state.activeKey;
+    const def = CHARACTER_DEFS[key];
+    const cs = charactersState[key];
+    const otherKey = key === 'male' ? 'female' : 'male';
+    const otherDef = CHARACTER_DEFS[otherKey];
+    const otherState = charactersState[otherKey];
+
+    if (this.el.charName) this.el.charName.textContent = def.name;
+    if (this.el.charRole) this.el.charRole.textContent = def.role;
+    if (this.el.charTag) this.el.charTag.textContent = def.en;
+
+    if (this.el.avatar) {
+      const url = this.portraits[key];
+      this.el.avatar.style.backgroundImage = url ? `url("${url}")` : 'linear-gradient(160deg,#112b3a,#04080d)';
+    }
+    if (this.el.level) {
+      const level = 1 + Math.min(99, Math.floor(state.points / 600));
+      this.el.level.textContent = String(level).padStart(2, '0');
+    }
+
+    if (this.el.healthFill) this.el.healthFill.style.width = `${clamp(cs.health / def.maxHealth, 0, 1) * 100}%`;
+    if (this.el.healthText) this.el.healthText.textContent = String(Math.ceil(cs.health));
+    if (this.el.armorFill) this.el.armorFill.style.width = `${clamp(cs.armor / 100, 0, 1) * 100}%`;
+    if (this.el.armorText) this.el.armorText.textContent = String(Math.round(cs.armor));
+
+    if (this.el.switchName) this.el.switchName.textContent = otherDef.name;
+    if (this.el.switchPortrait) {
+      const url = this.portraits[otherKey];
+      this.el.switchPortrait.style.backgroundImage = url ? `url("${url}")` : 'linear-gradient(155deg,#2a1620,#04080d 70%)';
+    }
+    if (this.el.switchHealth) {
+      const frac = otherState.dead ? 0 : clamp(otherState.health / otherDef.maxHealth, 0, 1);
+      this.el.switchHealth.style.width = `${frac * 100}%`;
+    }
+    if (this.el.switchCard) {
+      this.el.switchCard.style.opacity = otherState.dead ? '0.45' : '';
+    }
+
+    if (this.el.abilityOwner) this.el.abilityOwner.textContent = def.name;
+    if (this.el.abilityName) this.el.abilityName.textContent = def.ability.name;
+    if (this.el.abilityDesc) this.el.abilityDesc.textContent = def.ability.desc;
+    if (this.el.abilityEmblem) this.el.abilityEmblem.textContent = def.ability.icon;
+
+    if (this.el.hudSubject) this.el.hudSubject.textContent = subjectLabel(state.subject);
+    if (this.el.subjectPill) this.el.subjectPill.textContent = subjectLabel(state.subject);
+    if (this.el.hudPoints) this.el.hudPoints.textContent = String(state.points);
+    if (this.el.hudStreak) this.el.hudStreak.textContent = `×${state.streak}`;
+
+    this.updateVitals();
+    this.updateAmmo();
+    this.updateObjective();
+    this.updateAbility();
+  }
+
+  updateVitals() {
+    const key = state.activeKey;
+    const def = CHARACTER_DEFS[key];
+    const cs = charactersState[key];
+    const healthFrac = clamp(cs.health / def.maxHealth, 0, 1);
+    const armorFrac = clamp(cs.armor / 100, 0, 1);
+    const stamina = GAME.player ? GAME.player.stamina : 100;
+
+    if (this.el.healthFill) this.el.healthFill.style.width = `${healthFrac * 100}%`;
+    if (this.el.healthText) this.el.healthText.textContent = String(Math.ceil(cs.health));
+    if (this.el.armorFill) this.el.armorFill.style.width = `${armorFrac * 100}%`;
+    if (this.el.armorText) this.el.armorText.textContent = String(Math.round(cs.armor));
+    if (this.el.staminaFill) this.el.staminaFill.style.width = `${clamp(stamina / 100, 0, 1) * 100}%`;
+    if (this.el.staminaText) this.el.staminaText.textContent = String(Math.round(stamina));
+
+    if (this.el.lowHealth) {
+      this.el.lowHealth.classList.toggle('active', healthFrac > 0 && healthFrac < 0.3);
+    }
+  }
+
+  updateAmmo() {
+    if (this.el.ammoMag) this.el.ammoMag.textContent = String(playerStats.ammoMag);
+    if (this.el.ammoReserve) this.el.ammoReserve.textContent = String(playerStats.ammoReserve);
+    if (this.el.weaponCard) {
+      this.el.weaponCard.classList.toggle('empty', playerStats.ammoMag <= 0);
+      this.el.weaponCard.classList.toggle('reloading', playerStats.reloading);
+    }
+    if (this.el.reloadTrack) {
+      let progress = 0;
+      if (playerStats.reloading && GAME.player) {
+        const remaining = GAME.player.reloadEndAt - GAME.time;
+        progress = 1 - clamp(remaining / Math.max(0.1, GAME.player.reloadDuration), 0, 1);
+      }
+      this.el.reloadTrack.style.width = `${progress * 100}%`;
+    }
+    if (this.el.reloadHint) {
+      this.el.reloadHint.classList.toggle('hidden', !playerStats.reloading);
+    }
+  }
+
+  updateObjective() {
+    if (!this.el.objective) return;
+    const playerPos = GAME.player ? GAME.player.position : { x: 0, z: 116 };
+    this._mapPos.set(playerPos.x, 0, playerPos.z);
+
+    const filled = clamp(state.shards, 0, SHARDS_NEEDED);
+    if (this.el.shardSegments) {
+      this.el.shardSegments.forEach((seg, i) => seg.classList.toggle('filled', i < filled));
+    }
+    if (this.el.objectiveCount) this.el.objectiveCount.textContent = `${filled} / ${SHARDS_NEEDED}`;
+
+    let text = 'ابحث عن الإشارة الهولوجرامية القريبة';
+    let distText = 'تلميح: أعمدة الضوء تظهر من بعيد';
+    let target = null;
+
+    if (state.gateUnlocked) {
+      text = 'بوابة الاستخراج مفتوحة — اتجه شمالاً واعبر';
+      target = { x: 0, z: -129 };
+      distText = `المسافة إلى البوابة: ${Math.max(0, Math.round(Math.hypot(target.x - playerPos.x, target.z - playerPos.z)))} م`;
+    } else if (GAME.stationSystem) {
+      const nearest = GAME.stationSystem.nearestMain(this._mapPos);
+      if (nearest) {
+        target = nearest.group.position;
+        text = `اخترق ${nearest.label} — إجابة صحيحة = شظية`;
+        const dist = Math.round(Math.hypot(target.x - playerPos.x, target.z - playerPos.z));
+        distText = `الإشارة على بعد ${dist} م • اتبع العمود الضوئي`;
+      }
+    }
+
+    if (this.el.objective.textContent !== text) this.el.objective.textContent = text;
+    if (this.el.objectiveDist && this.el.objectiveDist.textContent !== distText) {
+      this.el.objectiveDist.textContent = distText;
+    }
+    if (this.el.hudPoints) this.el.hudPoints.textContent = String(state.points);
+    if (this.el.hudStreak) this.el.hudStreak.textContent = `×${state.streak}`;
+    if (this.el.hudSubject) this.el.hudSubject.textContent = subjectLabel(state.subject);
+  }
+
+  updateAbility() {
+    const key = state.activeKey;
+    const cs = charactersState[key];
+    const def = CHARACTER_DEFS[key];
+    const now = GAME.time;
+    const active = cs.abilityActiveUntil > now;
+    const remaining = Math.max(0, cs.abilityCooldownUntil - now);
+    const cooldownMax = Math.max(1, def.ability.cooldown);
+    const readyFrac = active ? 1 : (remaining <= 0 ? 1 : clamp(1 - remaining / cooldownMax, 0, 1));
+
+    if (this.el.abilityCard) this.el.abilityCard.classList.toggle('active', active);
+    if (this.el.abilityRing) {
+      const color = active ? 'var(--amber)' : 'var(--cyan)';
+      const deg = Math.round(readyFrac * 360);
+      this.el.abilityRing.style.background = `conic-gradient(${color} ${deg}deg, rgba(88,230,255,.12) ${deg}deg)`;
+    }
+    if (this.el.abilityRingLabel) {
+      this.el.abilityRingLabel.textContent = active ? 'ON' : (remaining > 0 ? String(Math.ceil(remaining)) : 'Q');
+    }
+  }
+
+  updateInteraction() {
+    if (!this.el.interaction) return;
+    const item = GAME.player ? GAME.player.currentInteractable : null;
+    const show = state.phase === 'playing' && !!item;
+    this.el.interaction.classList.toggle('hidden', !show);
+    if (show && this.el.interactionLabel) {
+      const label = item.isGate ? item.label : `فك القفل: ${item.label}`;
+      if (this.el.interactionLabel.textContent !== label) this.el.interactionLabel.textContent = label;
+    }
+  }
+
+  updatePauseClock() {
+    if (!this.el.pauseClock) return;
+    const text = formatTime(state.elapsed);
+    if (text !== this.el.pauseClock.textContent) this.el.pauseClock.textContent = text;
+  }
+
+  update(dt) {
+    if (state.phase === 'paused') this.updatePauseClock();
+    if (state.phase !== 'playing' && state.phase !== 'paused' && state.phase !== 'quiz') return;
+
+    this.updateVitals();
+    this.updateAmmo();
+    this.updateObjective();
+    this.updateAbility();
+    this.updateInteraction();
+
+    if (this._helpTimer >= 0) {
+      this._helpTimer += dt;
+      if (this._helpTimer > 22 && this.el.help) this.el.help.classList.add('hide');
+    }
+
+    if (state.phase === 'playing' && GAME.time >= this._minimapAt) {
+      this._minimapAt = GAME.time + 0.09;
+      this.drawMinimap();
+    }
+  }
+
+  /* ------------------------------- الخريطة ------------------------------- */
+  drawMinimap() {
+    const ctx = this.minimapCtx;
+    const canvas = this.el.minimap;
+    if (!ctx || !canvas) return;
+    const playerPos = GAME.player ? GAME.player.position : { x: 0, z: 116 };
+    const size = canvas.width;
+    const c = size / 2;
+    const radius = c - 4;
+    const range = 58;
+    const scale = size / (range * 2);
+
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(c, c, radius, 0, Math.PI * 2);
+    ctx.clip();
+
+    const bg = ctx.createRadialGradient(c, c, 10, c, c, radius);
+    bg.addColorStop(0, '#0a151d');
+    bg.addColorStop(1, '#03090e');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.save();
+    ctx.translate(c - playerPos.x * scale, c - playerPos.z * scale);
+
+    // الطرق
+    const lineWidth = 13 * scale;
+    ctx.strokeStyle = '#0e1c26';
+    ctx.lineWidth = lineWidth;
+    ctx.beginPath();
+    for (const line of CITY_LINES) {
+      ctx.moveTo(line * scale, -150 * scale);
+      ctx.lineTo(line * scale, 150 * scale);
+      ctx.moveTo(-150 * scale, line * scale);
+      ctx.lineTo(150 * scale, line * scale);
+    }
+    ctx.stroke();
+
+    // الأرصفة/البلوكات
+    const block = CITY_BLOCK * scale;
+    for (const info of GAME.city.blockInfo) {
+      if (Math.abs(info.x - playerPos.x) > range + 30 || Math.abs(info.z - playerPos.z) > range + 30) continue;
+      ctx.fillStyle = info.type === 'plaza' ? '#0b161c' : '#0c1720';
+      ctx.fillRect(info.x * scale - block / 2, info.z * scale - block / 2, block, block);
+      ctx.strokeStyle = 'rgba(90,150,180,.10)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(info.x * scale - block / 2, info.z * scale - block / 2, block, block);
+    }
+
+    // المباني
+    ctx.fillStyle = '#162a35';
+    for (const b of GAME.city.buildings) {
+      if (Math.abs(b.x - playerPos.x) > range + 20 || Math.abs(b.z - playerPos.z) > range + 20) continue;
+      ctx.fillRect(b.x * scale - (b.w * scale) / 2, b.z * scale - (b.d * scale) / 2, b.w * scale, b.d * scale);
+    }
+
+    // المحطات
+    if (GAME.stationSystem) {
+      for (const station of GAME.stationSystem.stations) {
+        const sx = station.group.position.x;
+        const sz = station.group.position.z;
+        if (Math.abs(sx - playerPos.x) > range + 6 || Math.abs(sz - playerPos.z) > range + 6) continue;
+        const x = sx * scale;
+        const y = sz * scale;
+        let color = '#58e6ff';
+        if (station.solved) color = '#4d7a68';
+        else if (station.kind === 'ammo') color = '#ffc46b';
+        else if (station.kind === 'trap') color = '#ff7a5c';
+        else if (station.kind === 'escape') color = '#c08cff';
+        else if (station.kind === 'main') color = '#58e6ff';
+        const pulse = 0.72 + Math.sin(GAME.time * 4 + sx) * 0.28;
+        ctx.globalAlpha = station.solved ? 0.55 : pulse;
+        ctx.fillStyle = color;
+        ctx.strokeStyle = 'rgba(4,10,14,.85)';
+        ctx.lineWidth = 1.5;
+        if (station.kind === 'main') {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-3.4, -3.4, 6.8, 6.8);
+          ctx.strokeRect(-3.4, -3.4, 6.8, 6.8);
+          ctx.restore();
+        } else if (station.kind === 'ammo') {
+          ctx.fillRect(x - 3.2, y - 3.2, 6.4, 6.4);
+          ctx.strokeRect(x - 3.2, y - 3.2, 6.4, 6.4);
+        } else if (station.kind === 'trap') {
+          ctx.beginPath();
+          ctx.moveTo(x, y - 4.4);
+          ctx.lineTo(x + 4.2, y + 3.4);
+          ctx.lineTo(x - 4.2, y + 3.4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(x, y, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // البوابة
+    if (GAME.city && GAME.city.gate) {
+      const gx = 0;
+      const gz = -129;
+      if (Math.abs(gx - playerPos.x) < range + 8 && Math.abs(gz - playerPos.z) < range + 8) {
+        ctx.strokeStyle = GAME.city.gate.unlocked ? '#70ffb0' : '#ff5364';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo((gx - 8) * scale, gz * scale);
+        ctx.lineTo((gx + 8) * scale, gz * scale);
+        ctx.stroke();
+      }
+    }
+
+    // الكائنات
+    if (GAME.monsterSystem) {
+      for (const monster of GAME.monsterSystem.list) {
+        if (monster.dead) continue;
+        const dx = monster.group.position.x - playerPos.x;
+        const dz = monster.group.position.z - playerPos.z;
+        if (Math.hypot(dx, dz) > range + 4) continue;
+        const x = monster.group.position.x * scale;
+        const y = monster.group.position.z * scale;
+        const pulse = 0.55 + Math.sin(GAME.time * 7 + dx) * 0.45;
+        ctx.fillStyle = `rgba(255,64,82,${pulse})`;
+        ctx.beginPath();
+        ctx.arc(x, y, monster.isBrute ? 3.5 : 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (!monster.isBrute) {
+          ctx.fillStyle = 'rgba(255,120,120,.25)';
+          ctx.beginPath();
+          ctx.arc(x, y, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // اللاعب
+    const facing = GAME.player ? GAME.player.facing : Math.PI;
+    ctx.save();
+    ctx.translate(playerPos.x * scale, playerPos.z * scale);
+    ctx.rotate(Math.PI - facing);
+    ctx.fillStyle = '#e9fbff';
+    ctx.strokeStyle = 'rgba(4,20,28,.9)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -7);
+    ctx.lineTo(4.3, 4.5);
+    ctx.lineTo(0, 2.4);
+    ctx.lineTo(-4.3, 4.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // مخروط الرؤية
+    const yaw = GAME.player ? GAME.player.yaw : 0;
+    ctx.save();
+    ctx.translate(playerPos.x * scale, playerPos.z * scale);
+    ctx.rotate(yaw);
+    const wedge = ctx.createLinearGradient(0, 0, 0, -range * scale * 0.7);
+    wedge.addColorStop(0, 'rgba(88,230,255,.13)');
+    wedge.addColorStop(1, 'rgba(88,230,255,0)');
+    ctx.fillStyle = wedge;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, range * scale * 0.7, -Math.PI / 2 - 0.36, -Math.PI / 2 + 0.36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+    ctx.restore();
+
+    // حلقة داخلية
+    ctx.strokeStyle = 'rgba(88,230,255,.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(c, c, radius - 6, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (this.el.mapCoords) {
+      const coords = `${Math.round(playerPos.x)} : ${Math.round(playerPos.z)}`;
+      if (coords !== this._lastCoords) {
+        this._lastCoords = coords;
+        this.el.mapCoords.textContent = coords;
+      }
+    }
+  }
+
+  /* ------------------------------- الإيقاف ------------------------------- */
+  clearInput() {
+    if (!GAME.player) return;
+    GAME.player.keys = Object.create(null);
+    GAME.player.mouse.left = false;
+    GAME.player.mouse.right = false;
+    GAME.player.jumpRequested = false;
+  }
+
+  openPause() {
+    if (this.subjectOpen) return;
+    if (state.phase !== 'playing') return;
+    state.pausedFrom = 'playing';
+    state.phase = 'paused';
+    this.clearInput();
+    if (GAME.player) GAME.player.releaseLockForUI();
+    if (this.el.pause) this.el.pause.classList.remove('hidden');
+    this.updatePauseClock();
+    if (GAME.audio) GAME.audio.uiBack();
+  }
+
+  resumeGame() {
+    if (this.subjectOpen) return;
+    if (state.phase !== 'paused') return;
+    if (this.el.pause) this.el.pause.classList.add('hidden');
+    state.phase = 'playing';
+    this.clearInput();
+    if (GAME.player) {
+      GAME.player.suppressPauseUnlock = false;
+      GAME.player.requestLock();
+    }
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  /* ------------------------------- اختيار المادة ------------------------------- */
+  openSubjectPicker(fromResult = false) {
+    if (this.subjectOpen) return;
+    if (fromResult) {
+      if (state.phase !== 'result') return;
+      this.subjectReturn = 'result';
+      if (this.el.result) this.el.result.classList.add('hidden');
+    } else if (state.phase === 'paused') {
+      this.subjectReturn = 'pause';
+      if (this.el.pause) this.el.pause.classList.add('hidden');
+    } else if (state.phase === 'playing') {
+      this.subjectReturn = 'play';
+      state.phase = 'paused';
+      this.clearInput();
+      if (GAME.player) GAME.player.releaseLockForUI();
+      if (this.el.pause) this.el.pause.classList.add('hidden');
+    } else {
+      return;
+    }
+
+    this.subjectOpen = true;
+    this.pendingSubject = state.subject;
+    this.markSubject(this.el.subjectGrid, this.pendingSubject);
+    if (this.el.subject) this.el.subject.classList.remove('hidden');
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  closeSubjectPicker(apply = false) {
+    if (!this.subjectOpen) return;
+    if (apply) this.setSubject(this.pendingSubject, true);
+    this.subjectOpen = false;
+    if (this.el.subject) this.el.subject.classList.add('hidden');
+
+    if (this.subjectReturn === 'result') {
+      if (this.el.result) this.el.result.classList.remove('hidden');
+    } else if (this.subjectReturn === 'pause') {
+      state.phase = 'paused';
+      if (this.el.pause) this.el.pause.classList.remove('hidden');
+    } else {
+      state.phase = 'playing';
+      this.clearInput();
+      if (GAME.player) {
+        GAME.player.suppressPauseUnlock = false;
+        GAME.player.requestLock();
+      }
+    }
+    this.subjectReturn = 'play';
+    this.updatePauseClock();
+  }
+
+  confirmSubject() {
+    const target = this.subjectReturn;
+    if (target === 'result') {
+      this.setSubject(this.pendingSubject, true);
+      this.subjectOpen = false;
+      if (this.el.subject) this.el.subject.classList.add('hidden');
+      if (GAME.restartGame) GAME.restartGame();
+      return;
+    }
+    this.closeSubjectPicker(true);
+    toast(`مادة الألغاز: ${subjectLabel(state.subject)}`, 'success');
+    if (GAME.audio) GAME.audio.correct();
+  }
+
+  /* ------------------------------- النتائج ------------------------------- */
+  showResult(win) {
+    state.phase = 'result';
+    if (this.el.quiz) this.el.quiz.classList.add('hidden');
+    if (this.el.pause) this.el.pause.classList.add('hidden');
+    if (this.el.subject) this.el.subject.classList.add('hidden');
+    if (this.el.interaction) this.el.interaction.classList.add('hidden');
+    if (this.el.reloadHint) this.el.reloadHint.classList.add('hidden');
+    if (this.el.crosshair) this.el.crosshair.style.display = 'none';
+    if (this.el.help) this.el.help.classList.add('hide');
+    this.clearInput();
+    if (GAME.player) GAME.player.releaseLockForUI();
+
+    const accuracy = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
+    const stats = [
+      ['النقاط', String(state.points)],
+      ['الوقت', formatTime(state.elapsed)],
+      ['الكائنات', String(state.kills)],
+      ['الدقة', `${accuracy}%`],
+      ['الشظايا', `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],
+      ['أفضل تتابع', `×${state.bestStreak}`]
+    ];
+
+    if (this.el.resultPanel) this.el.resultPanel.classList.toggle('win', !!win);
+    if (this.el.resultKicker) this.el.resultKicker.textContent = win ? 'EXTRACTION COMPLETE // نجاة' : 'SIGNAL LOST // فشل';
+    if (this.el.resultTitle) this.el.resultTitle.textContent = win ? 'عبرت البوابة… نجوت' : 'لقد ابتلعك الظلام';
+    if (this.el.resultDesc) {
+      this.el.resultDesc.textContent = win
+        ? 'تركت أضواء المدينة خلفك، ومعها أسئلةٌ لم تُطرح بعد. الشظايا الخمس كانت مفتاحك، والظلام لم يمسك هذه المرة.'
+        : 'نفدت ذخيرتك، أو خانتك خطوةٌ واحدة. المدينة لا ترحم من يخطئ… لكنها تمنحك فرصة أخرى.';
+    }
+    if (this.el.resultQuote) {
+      this.el.resultQuote.textContent = win
+        ? '«من يعرف الجواب، يعرف أين يهرب.»'
+        : '«في مدينةٍ لا تنام، الأسئلة هي الباب الوحيد للنجاة.»';
+    }
+    if (this.el.resultStats) {
+      this.el.resultStats.innerHTML = '';
+      for (const [label, value] of stats) {
+        const box = document.createElement('div');
+        const b = document.createElement('b');
+        b.textContent = value;
+        const small = document.createElement('small');
+        small.textContent = label;
+        box.appendChild(b);
+        box.appendChild(small);
+        this.el.resultStats.appendChild(box);
+      }
+    }
+    if (this.el.resultSubjectBtn) this.el.resultSubjectBtn.textContent = 'تغيير المادة وإعادة المحاولة';
+    if (this.el.result) this.el.result.classList.remove('hidden');
+    document.body.classList.remove('locked');
+    this.updatePauseClock();
+  }
+
+  /* ------------------------------- تأثيرات HUD ------------------------------- */
+  showLockHint() {
+    if (GAME.time - this._lockHintAt < 3) return;
+    this._lockHintAt = GAME.time;
+    toast('انقر على الشاشة لاستعادة التحكم بالكاميرا', 'amber');
+  }
+
+  flashDamage() {
+    const el = this.el.damageFlash;
+    if (!el) return;
+    clearTimeout(this._damageTimer);
+    el.style.transition = 'none';
+    el.style.opacity = '0.95';
+    this._damageTimer = setTimeout(() => {
+      el.style.transition = 'opacity .48s ease';
+      el.style.opacity = '0';
+    }, 45);
+  }
+
+  flashHeal() {
+    const el = this.el.healFlash;
+    if (!el) return;
+    clearTimeout(this._healTimer);
+    el.style.transition = 'none';
+    el.style.opacity = '0.9';
+    this._healTimer = setTimeout(() => {
+      el.style.transition = 'opacity .65s ease';
+      el.style.opacity = '0';
+    }, 50);
+  }
+
+  showHitmarker(kill = false) {
+    const el = this.el.hitmarker;
+    if (!el) return;
+    clearTimeout(this._hitTimer);
+    el.classList.remove('show', 'kill');
+    void el.offsetWidth;
+    el.classList.add('show');
+    if (kill) el.classList.add('kill');
+    this._hitTimer = setTimeout(() => el.classList.remove('show', 'kill'), 260);
+  }
+
+  updateCrosshair(spread = 0, aiming = false) {
+    if (this.el.hud) this.el.hud.classList.toggle('aiming', !!aiming);
+    if (this.el.crosshair) {
+      const px = clamp(9 + spread * 155 - (aiming ? 4 : 0), 4, 22);
+      this.el.crosshair.style.setProperty('--spread', `${px.toFixed(1)}px`);
+    }
+  }
+
+  showSwitchFlash(key) {
+    const el = this.el.switchFlash;
+    if (!el) return;
+    clearTimeout(this._switchTimer);
+    el.classList.remove('play', 'female');
+    if (key === 'female') el.classList.add('female');
+    void el.offsetWidth;
+    el.classList.add('play');
+    this._switchTimer = setTimeout(() => el.classList.remove('play', 'female'), 780);
+  }
+}

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#04060b">
+<title>ظلال المدينة — بروتوكول منتصف الليل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*__GAME_CSS__*/
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+  }
+}
+</script>
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+<div id="vignette"></div>
+<div id="grain"></div>
+<div id="scanlines"></div>
+
+<!-- ============================ LOADING ============================ -->
+<div id="loading-screen">
+  <div class="load-sigil"><i></i><i></i><i></i></div>
+  <div class="load-title">ظلال المدينة</div>
+  <div class="load-sub" id="loading-text">جارٍ توليد المدينة والاتصال بمحرك الفيزياء...</div>
+  <div class="load-track"><span id="loading-bar"></span></div>
+  <div class="load-error hidden" id="load-error"></div>
+  <div class="load-tip">يتطلب اتصالاً بالإنترنت لتحميل مكتبات Three.js و Cannon-es.</div>
+</div>
+
+<!-- ============================ START ============================ -->
+<div id="start-screen" class="screen hidden">
+  <div class="start-scrim"></div>
+  <div class="start-shell">
+    <header class="start-top">
+      <div class="brand-mini"><span class="brand-mark">◈</span><b>SHADOWS OF THE CITY</b><span class="tiny">v1.0 // NIGHT PROTOCOL</span></div>
+      <div class="network-state"><span class="dot"></span> المدينة متصلة <em>•</em> منتصف الليل <b id="menu-clock">00:47</b></div>
+    </header>
+
+    <main class="start-main">
+      <section class="hero-copy">
+        <div class="eyebrow"><span></span> SURVIVAL HORROR / DUAL PROTAGONISTS</div>
+        <h1>ظلالُ<br><span>المدينة</span></h1>
+        <p class="english-title">SHADOWS OF THE CITY</p>
+        <p class="hero-desc">
+          مدينةٌ غارقة في المطر والظلام. شابٌّ وفتاة، سلاحٌ واحد، وأسرارٌ يحرصها نظامٌ تعليمي هولوجرامي.
+          اخترق الأقفال، افتح الطرق، وابقَ حياً. كل إجابةٍ خاطئة لها صوت... وكل صوتٍ يجلب شيئاً في الظلام.
+        </p>
+        <div class="hero-tags">
+          <span>عالم مفتوح</span><span>ذكاء اصطناعي</span><span>ألغاز تعليمية</span><span>تبديل فوري</span>
+        </div>
+        <div class="hero-stats">
+          <div><b>05</b><small>محطات مطلوبة</small></div>
+          <div><b>08</b><small>مواد دراسية</small></div>
+          <div><b>∞</b><small>طرق للهروب</small></div>
+        </div>
+      </section>
+
+      <section class="setup-panel">
+        <div class="panel-head">
+          <span class="panel-kicker">إعداد المهمة</span>
+          <span class="panel-id">OP. NIGHTFALL</span>
+        </div>
+
+        <div class="setup-block">
+          <div class="setup-title"><span>01</span> اختر البطل<span class="setup-hint">يمكنك التبديل في أي وقت</span></div>
+          <div class="char-grid">
+            <button class="char-card male selected" data-char="male" type="button">
+              <div class="char-photo" id="photo-male"></div>
+              <div class="char-info">
+                <div class="char-name-row"><b>جيسون</b><span>JASON</span></div>
+                <p>رامٍ هادئ. مهارة «التركيز» تضاعف الضرر وتبطئ العالم.</p>
+                <div class="char-stats"><span>صحة 120</span><span>دقة 88</span><span>سرعة ★★★</span></div>
+              </div>
+              <div class="char-check">✓</div>
+            </button>
+            <button class="char-card female" data-char="female" type="button">
+              <div class="char-photo" id="photo-female"></div>
+              <div class="char-info">
+                <div class="char-name-row"><b>لوسيا</b><span>LUCIA</span></div>
+                <p>سريعة وحيّة. مهارة «الأدرينالين» تمنحها سرعة ودرعاً مؤقتاً.</p>
+                <div class="char-stats"><span>صحة 100</span><span>دقة 84</span><span>سرعة ★★★★</span></div>
+              </div>
+              <div class="char-check">✓</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-block">
+          <div class="setup-title"><span>02</span> مادة الألغاز<span class="setup-hint">تُستخدم في جميع المحطات</span></div>
+          <div class="subject-grid" id="start-subject-grid">
+            <button class="subject-chip" data-subject="math" type="button"><i>∑</i><b>الرياضيات</b><small>MATH</small></button>
+            <button class="subject-chip" data-subject="physics" type="button"><i>⚛</i><b>الفيزياء</b><small>PHYSICS</small></button>
+            <button class="subject-chip" data-subject="chemistry" type="button"><i>⚗</i><b>الكيمياء</b><small>CHEM</small></button>
+            <button class="subject-chip" data-subject="biology" type="button"><i>🧬</i><b>الأحياء</b><small>BIO</small></button>
+            <button class="subject-chip" data-subject="history" type="button"><i>⌛</i><b>التاريخ</b><small>HISTORY</small></button>
+            <button class="subject-chip" data-subject="english" type="button"><i>Aa</i><b>الإنجليزية</b><small>ENGLISH</small></button>
+            <button class="subject-chip" data-subject="programming" type="button"><i>&lt;/&gt;</i><b>البرمجة</b><small>CODE</small></button>
+            <button class="subject-chip" data-subject="networks" type="button"><i>⌁</i><b>الشبكات</b><small>NETWORK</small></button>
+            <button class="subject-chip all-subject" data-subject="mixed" type="button"><i>◈</i><b>الاختبار الشامل</b><small>ALL SUBJECTS — مكافآت مضاعفة</small></button>
+          </div>
+        </div>
+
+        <button id="start-btn" class="start-btn" type="button">
+          <span class="start-btn-glow"></span>
+          <span class="start-btn-main">ابدأ المهمة</span>
+          <span class="start-btn-sub">ENTER THE CITY</span>
+          <span class="start-btn-arrow">←</span>
+        </button>
+
+        <div class="controls-mini">
+          <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>V</b> تبديل</span><span><b>E</b> تفاعل</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="start-footer">
+      <span>سماعات رأس يُنصح بها · تجربة ليلية غامرة</span>
+      <span>THREE.JS + CANNON-ES · REAL-TIME WEBGL</span>
+    </footer>
+  </div>
+</div>
+
+<!-- ============================ HUD ============================ -->
+<div id="hud" class="hidden">
+
+  <div class="hud-top">
+    <div class="player-card glass">
+      <div class="avatar-frame">
+        <div class="avatar-img" id="hud-avatar"></div>
+        <span class="avatar-level" id="hud-level">01</span>
+      </div>
+      <div class="player-vitals">
+        <div class="char-line"><b id="hud-char-name">جيسون</b><span id="hud-char-role">الرامي الهادئ</span><em id="hud-char-tag">JASON</em></div>
+        <div class="vital-row health-row"><span class="vital-ico">✚</span><div class="vital-track"><i id="health-fill"></i></div><b id="health-text">120</b></div>
+        <div class="vital-row armor-row"><span class="vital-ico">◆</span><div class="vital-track"><i id="armor-fill"></i></div><b id="armor-text">20</b></div>
+        <div class="vital-row stamina-row"><span class="vital-ico">ϟ</span><div class="vital-track"><i id="stamina-fill"></i></div><b id="stamina-text"></b></div>
+      </div>
+    </div>
+
+    <div class="objective-card glass">
+      <div class="obj-label"><span class="pulse-dot"></span> المهمة الحالية</div>
+      <div class="obj-text" id="objective-text">اخترق المحطات الهولوجرامية لجمع الشظايا</div>
+      <div class="obj-progress">
+        <div class="shard-track" id="shard-track">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <em id="objective-count">0 / 5</em>
+      </div>
+      <div class="obj-dist" id="objective-dist">ابحث عن الإشارة القريبة</div>
+    </div>
+
+    <div class="hud-right">
+      <div class="minimap-shell glass">
+        <canvas id="minimap" width="240" height="240"></canvas>
+        <div class="minimap-sweep"></div>
+        <div class="minimap-ring"></div>
+        <div class="map-n">N</div>
+        <div class="map-coords" id="map-coords">00 : 00</div>
+      </div>
+      <div class="edu-chips glass">
+        <div class="edu-chip"><span>المادة</span><b id="hud-subject">شامل</b></div>
+        <div class="edu-chip"><span>النقاط</span><b id="hud-points">0</b></div>
+        <div class="edu-chip"><span>التتابع</span><b id="hud-streak">×0</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="hud-bl">
+      <div class="switch-card glass" id="switch-card">
+        <div class="mini-portrait" id="switch-portrait"></div>
+        <div class="switch-copy">
+          <span class="keycap">V</span>
+          <small>التبديل إلى</small>
+          <b id="switch-name">لوسيا</b>
+        </div>
+        <div class="switch-hp"><i id="switch-health-fill"></i></div>
+      </div>
+      <div class="ability-card glass" id="ability-card">
+        <div class="ability-emblem" id="ability-emblem">◉</div>
+        <div class="ability-copy"><small id="ability-owner">جيسون</small><b id="ability-name">وضع التركيز</b><span id="ability-desc">ضرر مضاعف لمدة 8 ثوانٍ</span></div>
+        <div class="cooldown-ring" id="ability-ring"><span>Q</span></div>
+      </div>
+      <div class="subject-pill glass">
+        <span class="keycap">T</span>
+        <span>مادة الألغاز</span>
+        <b id="subject-pill-name">الاختبار الشامل</b>
+      </div>
+    </div>
+
+    <div class="hud-br">
+      <div class="weapon-card glass">
+        <div class="weapon-art">
+          <svg viewBox="0 0 200 100" aria-hidden="true">
+            <path d="M12 49 L30 40 L118 40 L132 46 L198 46 L198 58 L128 58 L112 67 L88 67 L82 56 L42 56 L28 78 L12 78 Z" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".85"/>
+            <path d="M40 56 L58 56 L52 90 L36 90 Z" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".65"/>
+            <path d="M86 58 L102 58 L96 74 L82 72 Z" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".55"/>
+            <circle cx="178" cy="52" r="4" fill="currentColor" opacity=".8"/>
+            <path d="M130 40 L130 30 L150 30" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/>
+          </svg>
+          <span class="weapon-light" id="weapon-light">TACTICAL</span>
+        </div>
+        <div class="ammo-line"><b id="ammo-mag">12</b><span>/</span><i id="ammo-reserve">60</i><small>9MM</small></div>
+        <div class="weapon-foot"><span>GLOCK-19 <em>TACTICAL</em></span><span id="fire-mode">SEMI</span></div>
+        <div class="reload-track" id="reload-track"><i></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="crosshair">
+    <i class="ch t"></i><i class="ch b"></i><i class="ch l"></i><i class="ch r"></i><span class="ch-dot"></span>
+  </div>
+  <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+
+  <div id="interaction-prompt" class="hidden">
+    <span class="e-key">E</span><span id="interaction-label">تفاعل</span>
+  </div>
+
+  <div id="reload-hint" class="hidden">تعبئة الذخيرة... <b>R</b></div>
+
+  <div class="hud-help glass" id="hud-help">
+    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
+  </div>
+
+  <button id="mute-btn" class="icon-btn" type="button" title="كتم الصوت">◉</button>
+  <div id="toast-stack"></div>
+  <div id="damage-flash"></div>
+  <div id="low-health"></div>
+  <div id="heal-flash"></div>
+  <div id="switch-flash"><div class="switch-flash-line"></div></div>
+  <div class="cinema-top"></div>
+  <div class="cinema-bottom"></div>
+</div>
+
+<!-- ============================ QUIZ ============================ -->
+<div id="quiz-overlay" class="overlay hidden">
+  <div class="holo-frame">
+    <div class="holo-corner tl"></div><div class="holo-corner tr"></div><div class="holo-corner bl"></div><div class="holo-corner br"></div>
+    <div class="holo-top">
+      <div class="holo-id"><span class="holo-dot"></span> HOLO-LOCK <em>// نظام تعليمي مشفّر</em></div>
+      <div class="quiz-subject-badge" id="quiz-subject">الفيزياء</div>
+      <div class="quiz-timer">
+        <svg viewBox="0 0 44 44"><circle class="timer-bg" cx="22" cy="22" r="18"></circle><circle class="timer-fg" id="quiz-timer-ring" cx="22" cy="22" r="18"></circle></svg>
+        <b id="quiz-timer-text">25</b>
+      </div>
+    </div>
+    <div class="holo-body">
+      <div class="quiz-station"><span id="quiz-station-kind">قفل هولوجرامي</span><em id="quiz-station-label">محطة 01</em></div>
+      <h2 id="quiz-question">جارٍ فك التشفير...</h2>
+      <div class="answer-grid" id="quiz-answers"></div>
+      <div class="quiz-feedback hidden" id="quiz-feedback">
+        <div class="feedback-title" id="feedback-title"></div>
+        <div class="feedback-body" id="feedback-body"></div>
+      </div>
+      <div class="quiz-warning"><span>⚠</span> الإجابة الخاطئة تُطلق إنذاراً صوتياً يجذب الكائنات القريبة. الاختبار الشامل يمنح مكافآت مضاعفة.</div>
+    </div>
+    <div class="holo-bottom">
+      <div><span class="keycap small">1</span> — <span class="keycap small">4</span> للإجابة السريعة</div>
+      <div id="quiz-combo">التتابع: ×0</div>
+      <div class="holo-signal"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="holo-scan"></div>
+  </div>
+</div>
+
+<!-- ============================ SUBJECT PICKER ============================ -->
+<div id="subject-overlay" class="overlay hidden">
+  <div class="modal glass-modal">
+    <div class="modal-head"><div><span class="panel-kicker">CHANGE PROTOCOL</span><h3>اختر مادة الألغاز</h3></div><button class="modal-close" id="subject-close" type="button">✕</button></div>
+    <p class="modal-desc">تُطبَّق المادة على جميع الألغاز التعليمية القادمة. الوضع الشامل يخلط كل المواد ويمنح مكافآت أعلى.</p>
+    <div class="subject-grid modal-grid" id="modal-subject-grid"></div>
+    <div class="modal-foot"><span>اضغط <b>T</b> في أي وقت أثناء اللعب.</span><button id="subject-confirm" class="small-btn" type="button">تأكيد</button></div>
+  </div>
+</div>
+
+<!-- ============================ PAUSE ============================ -->
+<div id="pause-overlay" class="overlay hidden">
+  <div class="modal pause-modal glass-modal">
+    <div class="modal-head"><div><span class="panel-kicker">SYSTEM PAUSED</span><h3>توقف مؤقت</h3></div><span class="pause-clock" id="pause-clock">00:00</span></div>
+    <div class="pause-grid">
+      <div class="pause-col">
+        <button id="resume-btn" class="wide-btn primary" type="button">متابعة اللعب <span>ESC</span></button>
+        <button id="pause-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
+        <button id="restart-btn" class="wide-btn danger" type="button">إعادة بدء المهمة</button>
+      </div>
+      <div class="pause-col settings">
+        <label class="setting-row"><span>حساسية التصويب</span><input type="range" id="sens-range" min="0.3" max="2" step="0.05" value="1"></label>
+        <label class="setting-row"><span>مستوى الصوت</span><input type="range" id="vol-range" min="0" max="1" step="0.05" value="0.75"></label>
+        <label class="setting-row"><span>جودة الرسوميات</span>
+          <select id="quality-select">
+            <option value="balanced">متوازنة — Bloom</option>
+            <option value="high">عالية — Bloom + SSAO</option>
+            <option value="low">منخفضة — أداء أقصى</option>
+          </select>
+        </label>
+        <label class="setting-row toggle-row"><span>الاهتزاز السينمائي للكاميرا</span><input type="checkbox" id="shake-toggle" checked></label>
+        <div class="settings-note">تُطبق الجودة فوراً. قد تحتاج ثانية لإعادة بناء تأثيرات ما بعد المعالجة.</div>
+      </div>
+    </div>
+    <div class="pause-help">
+      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / لغز</span>
+    </div>
+    <div class="pause-foot">نصيحة: الإجابة الصحيحة على محطة رئيسية تمنحك شظية بيانات. اجمع 5 شظايا لفتح بوابة الاستخراج.</div>
+  </div>
+</div>
+
+<!-- ============================ RESULT ============================ -->
+<div id="result-overlay" class="overlay hidden">
+  <div class="result-panel">
+    <div class="result-kicker" id="result-kicker">SIGNAL LOST</div>
+    <h2 id="result-title">لقد ابتلعك الظلام</h2>
+    <p id="result-desc">لم تصمد المدينة أمامك. الذخيرة تنفد، والخطوات تقترب.</p>
+    <div class="result-stats" id="result-stats"></div>
+    <div class="result-line"></div>
+    <div class="result-actions">
+      <button id="retry-btn" class="wide-btn primary" type="button">محاولة جديدة</button>
+      <button id="result-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
+    </div>
+    <div class="result-quote" id="result-quote">«في مدينةٍ لا تنام، الأسئلة هي الباب الوحيد للنجاة.»</div>
+  </div>
+</div>
+
+<!-- ============================ ERROR ============================ -->
+<div id="fatal-error" class="overlay hidden">
+  <div class="modal glass-modal">
+    <div class="modal-head"><div><span class="panel-kicker">SYSTEM FAILURE</span><h3>تعذّر تشغيل اللعبة</h3></div></div>
+    <p id="fatal-message" class="modal-desc"></p>
+    <p class="modal-desc">تأكد من اتصال الإنترنت لتحميل Three.js و Cannon-es، ثم أعد تحميل الصفحة.</p>
+  </div>
+</div>
+
+<script>
+/* مراقب تحميل CDN: يظهر رسالة واضحة إذا لم يبدأ اللعب خلال 40 ثانية */
+(function () {
+  var watchdog = setTimeout(function () {
+    if (window.__GAME_READY__) return;
+    window.__BOOT_WATCHDOG_SHOWN__ = true;
+    var box = document.getElementById('fatal-error');
+    var msg = document.getElementById('fatal-message');
+    var loading = document.getElementById('loading-screen');
+    if (loading) loading.classList.add('hidden');
+    if (msg) msg.textContent = 'انتهت مهلة تحميل المحرك. تحقق من اتصال الإنترنت وسماح المتصفح بالنطاقات: cdn.jsdelivr.net و fonts.googleapis.com.';
+    if (box) box.classList.remove('hidden');
+  }, 40000);
+  var poll = setInterval(function () {
+    if (!window.__GAME_READY__) return;
+    clearTimeout(watchdog);
+    clearInterval(poll);
+    if (window.__BOOT_WATCHDOG_SHOWN__) {
+      var box = document.getElementById('fatal-error');
+      if (box) box.classList.add('hidden');
+    }
+  }, 1000);
+})();
+</script>
+
+<script type="module">
+/*__GAME_CODE__*/
+</script>
+</body>
+</html>

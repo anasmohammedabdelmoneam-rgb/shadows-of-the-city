@@ -86,37 +86,82 @@ const QUESTION_BANK = {
   ]
 };
 
-/* اختيار سؤال دون تكرار ضمن الجلسة */
-const usedQuestions = { math: new Set(), physics: new Set(), chemistry: new Set(), biology: new Set(), history: new Set(), english: new Set(), programming: new Set(), networks: new Set() };
-let mixedQuestionPool = null;
+/* =========================================================================
+   بنوك الأسئلة المتدرجة — تُسجَّل المراحل من الملفات 01a / 01b / 01c
+   الشكل: GRADE_QUESTION_BANK[grade][subject] = [ { q, choices, answer, explain } ]
+   ========================================================================= */
+const GRADE_QUESTION_BANK = {};
 
-function nextQuestion(subjectKey) {
-  let subject = subjectKey;
-  if (!QUESTION_BANK[subject]) subject = 'math';
+/* اختصار لإنشاء سؤال: الإجابة الصحيحة توضع أولاً ثم تُخلط عند العرض */
+const QI = (text, choices, explain) => ({ q: text, choices, answer: 0, explain });
 
-  if (subject === 'mixed') {
-    if (!mixedQuestionPool || mixedQuestionPool.length === 0) {
-      mixedQuestionPool = [];
-      for (const key of Object.keys(QUESTION_BANK)) {
-        for (let i = 0; i < QUESTION_BANK[key].length; i++) mixedQuestionPool.push([key, i]);
-      }
-      mixedQuestionPool = shuffle(mixedQuestionPool);
-    }
-    const [key, index] = mixedQuestionPool.pop();
-    return buildQuestion(key, index);
+function registerGradeQuestions(grade, entries) {
+  const g = Math.round(Number(grade));
+  if (!Number.isFinite(g) || g < 1 || g > 12 || !entries) return;
+  if (!GRADE_QUESTION_BANK[g]) GRADE_QUESTION_BANK[g] = {};
+  for (const [subject, questions] of Object.entries(entries)) {
+    if (!SUBJECT_META[subject] || subject === 'mixed' || !Array.isArray(questions)) continue;
+    const valid = questions.filter((item) => item && Array.isArray(item.choices) && item.choices.length >= 2 && typeof item.q === 'string');
+    if (valid.length) GRADE_QUESTION_BANK[g][subject] = valid;
   }
-
-  const bank = QUESTION_BANK[subject];
-  if (usedQuestions[subject].size >= bank.length) usedQuestions[subject].clear();
-  let index = Math.floor(Math.random() * bank.length);
-  let guard = 0;
-  while (usedQuestions[subject].has(index) && guard++ < 40) index = Math.floor(Math.random() * bank.length);
-  usedQuestions[subject].add(index);
-  return buildQuestion(subject, index);
 }
 
-function buildQuestion(subjectKey, index) {
-  const source = QUESTION_BANK[subjectKey][index];
+/* حالة الاختيار — منع التكرار ضمن الجلسة */
+const usedGradeQuestions = new Set();
+let mixedPool = [];
+let mixedPoolGrade = 0;
+
+function resetQuestionState() {
+  usedGradeQuestions.clear();
+  mixedPool = [];
+  mixedPoolGrade = 0;
+}
+
+function gradeQuestions(grade, subject) {
+  const bank = GRADE_QUESTION_BANK[grade];
+  const pool = bank && bank[subject];
+  return Array.isArray(pool) && pool.length ? pool : null;
+}
+
+function questionUsageKey(grade, subject, index) {
+  return `${grade}:${subject}:${index}`;
+}
+
+function pickUnusedIndex(grade, subject) {
+  const pool = gradeQuestions(grade, subject);
+  if (!pool) return -1;
+  const free = [];
+  for (let i = 0; i < pool.length; i++) {
+    if (!usedGradeQuestions.has(questionUsageKey(grade, subject, i))) free.push(i);
+  }
+  if (!free.length) return -1;
+  const index = free[Math.floor(Math.random() * free.length)];
+  usedGradeQuestions.add(questionUsageKey(grade, subject, index));
+  return index;
+}
+
+function nearbyGrades(grade) {
+  const result = [];
+  for (let distance = 1; distance <= 11; distance++) {
+    if (grade - distance >= 1) result.push(grade - distance);
+    if (grade + distance <= 12) result.push(grade + distance);
+  }
+  return result;
+}
+
+function clearSubjectUsage(subject) {
+  for (const key of Array.from(usedGradeQuestions)) {
+    if (key.split(':')[1] === subject) usedGradeQuestions.delete(key);
+  }
+}
+
+function availableSubjects(grade) {
+  const bank = GRADE_QUESTION_BANK[grade];
+  if (!bank) return [];
+  return Object.keys(bank).filter((key) => SUBJECT_META[key] && key !== 'mixed' && bank[key] && bank[key].length);
+}
+
+function buildQuestionFrom(subjectKey, source) {
   const correctText = source.choices[source.answer];
   const shuffled = shuffle(source.choices.map((text, i) => ({ text, correct: i === source.answer })));
   const newCorrect = shuffled.findIndex((entry) => entry.correct);
@@ -129,4 +174,57 @@ function buildQuestion(subjectKey, index) {
     correctText,
     explain: source.explain
   };
+}
+
+function legacyFallbackQuestion(subjectKey) {
+  const key = SUBJECT_META[subjectKey] && subjectKey !== 'mixed' ? subjectKey : 'math';
+  const pool = QUESTION_BANK[key] || QUESTION_BANK.math;
+  return buildQuestionFrom(key, pool[Math.floor(Math.random() * pool.length)]);
+}
+
+function buildMixedPool(grade) {
+  mixedPool = [];
+  mixedPoolGrade = grade;
+  for (const g of [grade, ...nearbyGrades(grade)]) {
+    const subjects = availableSubjects(g);
+    if (!subjects.length) continue;
+    for (const subject of subjects) {
+      const pool = GRADE_QUESTION_BANK[g][subject];
+      for (let i = 0; i < pool.length; i++) mixedPool.push([g, subject, i]);
+    }
+    break;
+  }
+  mixedPool = shuffle(mixedPool);
+}
+
+function nextQuestion(subjectKey, grade) {
+  const gradeNum = Math.min(12, Math.max(1, Math.round(Number(grade) || 7)));
+  let subject = subjectKey;
+  if (subject !== 'mixed' && !SUBJECT_META[subject]) subject = 'math';
+
+  if (subject === 'mixed') {
+    if (!mixedPool.length || mixedPoolGrade !== gradeNum) buildMixedPool(gradeNum);
+    if (mixedPool.length) {
+      const [g, key, index] = mixedPool.pop();
+      const pool = GRADE_QUESTION_BANK[g] && GRADE_QUESTION_BANK[g][key];
+      if (pool && pool[index]) return buildQuestionFrom(key, pool[index]);
+    }
+    return legacyFallbackQuestion('mixed');
+  }
+
+  for (const g of [gradeNum, ...nearbyGrades(gradeNum)]) {
+    const index = pickUnusedIndex(g, subject);
+    if (index >= 0) return buildQuestionFrom(subject, GRADE_QUESTION_BANK[g][subject][index]);
+  }
+
+  clearSubjectUsage(subject);
+  const index = pickUnusedIndex(gradeNum, subject);
+  if (index >= 0) return buildQuestionFrom(subject, GRADE_QUESTION_BANK[gradeNum][subject][index]);
+
+  for (let g = 1; g <= 12; g++) {
+    const pool = gradeQuestions(g, subject);
+    if (pool) return buildQuestionFrom(subject, pool[Math.floor(Math.random() * pool.length)]);
+  }
+
+  return legacyFallbackQuestion(subject);
 }

@@ -202,6 +202,38 @@ const CHARACTER_DEFS = {
   }
 };
 
+/* ------------------------------- المراحل الدراسية ------------------------------- */
+const GRADE_STAGES = [
+  { grade: 1,  age: 6,  label: 'الأول ابتدائي',  short: '1 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 2,  age: 7,  label: 'الثاني ابتدائي', short: '2 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 3,  age: 8,  label: 'الثالث ابتدائي', short: '3 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 4,  age: 9,  label: 'الرابع ابتدائي', short: '4 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 5,  age: 10, label: 'الخامس ابتدائي', short: '5 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 6,  age: 11, label: 'السادس ابتدائي', short: '6 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 7,  age: 12, label: 'الأول متوسط',    short: '1 متوسط',    band: 'المرحلة المتوسطة' },
+  { grade: 8,  age: 13, label: 'الثاني متوسط',   short: '2 متوسط',    band: 'المرحلة المتوسطة' },
+  { grade: 9,  age: 14, label: 'الثالث متوسط',   short: '3 متوسط',    band: 'المرحلة المتوسطة' },
+  { grade: 10, age: 15, label: 'الأول ثانوي',    short: '1 ثانوي',    band: 'المرحلة الثانوية' },
+  { grade: 11, age: 16, label: 'الثاني ثانوي',   short: '2 ثانوي',    band: 'المرحلة الثانوية' },
+  { grade: 12, age: 17, label: 'الثالث ثانوي',   short: '3 ثانوي',    band: 'المرحلة الثانوية' }
+];
+
+const STAGE_BY_AGE = new Map(GRADE_STAGES.map((stage) => [stage.age, stage]));
+const STAGE_BY_GRADE = new Map(GRADE_STAGES.map((stage) => [stage.grade, stage]));
+const DEFAULT_AGE = 12;
+
+function stageForAge(age) {
+  const n = Math.round(Number(age));
+  if (STAGE_BY_AGE.has(n)) return STAGE_BY_AGE.get(n);
+  if (n < 6) return GRADE_STAGES[0];
+  if (n > 17) return GRADE_STAGES[GRADE_STAGES.length - 1];
+  return GRADE_STAGES.find((stage) => stage.age === n) || GRADE_STAGES[6];
+}
+
+function stageForGrade(grade) {
+  return STAGE_BY_GRADE.get(Math.round(Number(grade))) || GRADE_STAGES[6];
+}
+
 const SETTINGS = {
   quality: 'balanced',
   sensitivity: 1,
@@ -228,6 +260,12 @@ const state = {
   selectedCharacter: 'male',
   activeKey: 'male',
   subject: 'mixed',
+  age: DEFAULT_AGE,
+  grade: STAGE_BY_AGE.get(DEFAULT_AGE).grade,
+  characterNames: {
+    male: '',
+    female: ''
+  },
   points: 0,
   streak: 0,
   bestStreak: 0,
@@ -249,6 +287,12 @@ const charactersState = {
   male: { health: CHARACTER_DEFS.male.maxHealth, armor: CHARACTER_DEFS.male.startArmor, dead: false, abilityActiveUntil: 0, abilityCooldownUntil: 0 },
   female: { health: CHARACTER_DEFS.female.maxHealth, armor: CHARACTER_DEFS.female.startArmor, dead: false, abilityActiveUntil: 0, abilityCooldownUntil: 0 }
 };
+
+function characterDisplayName(key) {
+  const custom = state.characterNames && state.characterNames[key];
+  const cleaned = typeof custom === 'string' ? custom.trim() : '';
+  return cleaned || (CHARACTER_DEFS[key] ? CHARACTER_DEFS[key].name : '');
+}
 
 const playerStats = {
   ammoMag: 12,
@@ -306,6 +350,9 @@ window.GAME_STATE = state;
 GAME.settings = SETTINGS;
 GAME.playerStats = playerStats;
 GAME.charactersState = charactersState;
+GAME.schoolStages = GRADE_STAGES;
+GAME.stageForAge = stageForAge;
+GAME.characterDisplayName = characterDisplayName;
 
 /* ------------------------------- معالجة الأخطاء ------------------------------- */
 function fatalError(message) {

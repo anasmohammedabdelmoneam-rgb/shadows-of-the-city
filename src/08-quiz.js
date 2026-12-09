@@ -8,6 +8,7 @@ class QuizSystem {
     this.questionEl = $('quiz-question');
     this.answersEl = $('quiz-answers');
     this.subjectEl = $('quiz-subject');
+    this.gradeEl = $('quiz-grade');
     this.stationKindEl = $('quiz-station-kind');
     this.stationLabelEl = $('quiz-station-label');
     this.timerText = $('quiz-timer-text');
@@ -46,10 +47,11 @@ class QuizSystem {
   open(station) {
     if (state.phase !== 'playing' || !station || station.solved) return;
     this.station = station;
-    this.question = nextQuestion(state.subject);
+    this.question = nextQuestion(state.subject, state.grade);
     this.answered = false;
     this.startedAt = performance.now();
-    this.duration = state.subject === 'mixed' ? 28 : 24;
+    const timeBonus = state.grade >= 10 ? 0 : state.grade >= 7 ? 2 : 4;
+    this.duration = (state.subject === 'mixed' ? 28 : 24) + timeBonus;
     this.deadline = this.startedAt + this.duration * 1000;
     state.phase = 'quiz';
 
@@ -60,6 +62,7 @@ class QuizSystem {
     this.subjectEl.textContent = this.question.subjectName;
     this.subjectEl.style.color = subj.color;
     this.subjectEl.style.borderColor = `${subj.color}55`;
+    if (this.gradeEl) this.gradeEl.textContent = stageForGrade(state.grade).label;
     this.stationKindEl.textContent = this.kindNames[station.kind] || 'قفل هولوجرامي';
     this.stationLabelEl.textContent = station.label;
     this.questionEl.textContent = this.question.question;

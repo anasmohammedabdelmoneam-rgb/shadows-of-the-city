@@ -79,7 +79,7 @@
             <button class="char-card male selected" data-char="male" type="button">
               <div class="char-photo" id="photo-male"></div>
               <div class="char-info">
-                <div class="char-name-row"><b>جيسون</b><span>JASON</span></div>
+                <div class="char-name-row"><b id="char-name-male">جيسون</b><span>JASON</span></div>
                 <p>رامٍ هادئ. مهارة «التركيز» تضاعف الضرر وتبطئ العالم.</p>
                 <div class="char-stats"><span>صحة 120</span><span>دقة 88</span><span>سرعة ★★★</span></div>
               </div>
@@ -88,17 +88,33 @@
             <button class="char-card female" data-char="female" type="button">
               <div class="char-photo" id="photo-female"></div>
               <div class="char-info">
-                <div class="char-name-row"><b>لوسيا</b><span>LUCIA</span></div>
+                <div class="char-name-row"><b id="char-name-female">لوسيا</b><span>LUCIA</span></div>
                 <p>سريعة وحيّة. مهارة «الأدرينالين» تمنحها سرعة ودرعاً مؤقتاً.</p>
                 <div class="char-stats"><span>صحة 100</span><span>دقة 84</span><span>سرعة ★★★★</span></div>
               </div>
               <div class="char-check">✓</div>
             </button>
           </div>
+
+          <div class="identity-row">
+            <label class="setup-field name-field" for="start-name">
+              <span>اسم الشخصية</span>
+              <input id="start-name" type="text" maxlength="18" placeholder="جيسون" autocomplete="off" spellcheck="false" dir="auto">
+            </label>
+            <label class="setup-field age-field" for="start-age">
+              <span>العمر</span>
+              <select id="start-age" aria-label="اختيار العمر"></select>
+            </label>
+            <div class="stage-chip" id="start-stage">
+              <span>المرحلة الدراسية</span>
+              <b id="start-grade">الأول متوسط</b>
+              <small id="start-stage-age">عمر 12 سنة</small>
+            </div>
+          </div>
         </div>
 
         <div class="setup-block">
-          <div class="setup-title"><span>02</span> مادة الألغاز<span class="setup-hint">تُستخدم في جميع المحطات</span></div>
+          <div class="setup-title"><span>02</span> مادة الألغاز<span class="setup-hint">أسئلة مناسبة لعمرك في كل المواد</span></div>
           <div class="subject-grid" id="start-subject-grid">
             <button class="subject-chip" data-subject="math" type="button"><i>∑</i><b>الرياضيات</b><small>MATH</small></button>
             <button class="subject-chip" data-subject="physics" type="button"><i>⚛</i><b>الفيزياء</b><small>PHYSICS</small></button>
@@ -150,7 +166,7 @@
     </div>
 
     <div class="objective-card glass">
-      <div class="obj-label"><span class="pulse-dot"></span> المهمة الحالية</div>
+      <div class="obj-label"><span class="pulse-dot"></span> المهمة الحالية <em id="hud-stage">الأول متوسط</em></div>
       <div class="obj-text" id="objective-text">اخترق المحطات الهولوجرامية لجمع الشظايا</div>
       <div class="obj-progress">
         <div class="shard-track" id="shard-track">
@@ -251,6 +267,7 @@
     <div class="holo-top">
       <div class="holo-id"><span class="holo-dot"></span> HOLO-LOCK <em>// نظام تعليمي مشفّر</em></div>
       <div class="quiz-subject-badge" id="quiz-subject">الفيزياء</div>
+      <div class="quiz-stage-badge" id="quiz-grade">الأول متوسط</div>
       <div class="quiz-timer">
         <svg viewBox="0 0 44 44"><circle class="timer-bg" cx="22" cy="22" r="18"></circle><circle class="timer-fg" id="quiz-timer-ring" cx="22" cy="22" r="18"></circle></svg>
         <b id="quiz-timer-text">25</b>

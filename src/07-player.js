@@ -668,7 +668,10 @@ class PlayerController {
     if (nextKey === state.activeKey) return;
     const nextState = charactersState[nextKey];
     if (nextState.dead) {
-      if (!fromDeath) toast(nextKey === 'male' ? 'جيسون لم يعد قادراً على القتال' : 'لوسيا لم تعد قادرة على القتال', 'danger');
+      if (!fromDeath) {
+        const unavailable = nextKey === 'male' ? 'لم يعد قادراً على القتال' : 'لم تعد قادرة على القتال';
+        toast(`${characterDisplayName(nextKey)} ${unavailable}`, 'danger');
+      }
       return;
     }
     const prev = GAME.activeCharacter;
@@ -688,7 +691,7 @@ class PlayerController {
     }
     if (GAME.audio) GAME.audio.switchCharacter();
     if (!fromDeath) {
-      toast(nextKey === 'male' ? 'تم التبديل إلى جيسون — الرامي الهادئ' : 'تم التبديل إلى لوسيا — الظل السريع', nextKey === 'male' ? 'success' : 'amber');
+      toast(`تم التبديل إلى ${characterDisplayName(nextKey)} — ${CHARACTER_DEFS[nextKey].role}`, nextKey === 'male' ? 'success' : 'amber');
     }
     this.cancelReload();
     this.spread = 0;

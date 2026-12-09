@@ -149,6 +149,19 @@ body.locked #game-canvas{cursor:none}
 .setup-title{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;color:rgba(224,241,252,.9);margin-bottom:9px}
 .setup-title>span:first-child{font-family:var(--num);font-size:.62rem;color:var(--cyan);opacity:.7;display:grid;place-items:center;width:23px;height:18px;border:1px solid rgba(88,230,255,.22);border-radius:3px}
 .setup-hint{margin-right:auto;font-size:.58rem;color:var(--faint);font-weight:400}
+.identity-row{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1.15fr);align-items:end;gap:7px;margin-top:9px}
+.setup-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.setup-field>span{font-size:.48rem;color:var(--faint);letter-spacing:.02em}
+.setup-field input,.setup-field select{width:100%;height:32px;border:1px solid rgba(137,204,236,.16);border-radius:3px;background:rgba(2,8,14,.72);color:var(--ink);padding:0 9px;font-size:.66rem;outline:none;transition:border-color .2s,background .2s}
+.setup-field input::placeholder{color:rgba(126,153,172,.55)}
+.setup-field input:hover,.setup-field select:hover{border-color:rgba(88,230,255,.3);background:rgba(4,14,22,.8)}
+.setup-field input:focus,.setup-field select:focus{border-color:rgba(88,230,255,.58);box-shadow:0 0 0 2px rgba(88,230,255,.06)}
+.age-field select{appearance:none;-webkit-appearance:none;font-family:var(--num);font-size:.7rem;font-weight:600;cursor:pointer;padding-left:22px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2358e6ff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 8px center}
+.stage-chip{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:46px;padding:4px 9px;border:1px solid rgba(255,196,107,.18);border-radius:3px;background:linear-gradient(120deg,rgba(255,196,107,.08),rgba(255,196,107,.015));position:relative;overflow:hidden}
+.stage-chip::after{content:'◈';position:absolute;left:7px;bottom:4px;font-size:.65rem;color:rgba(255,196,107,.28)}
+.stage-chip span{font-size:.43rem;color:rgba(255,196,107,.58);letter-spacing:.02em}
+.stage-chip b{font-size:.68rem;font-weight:800;color:rgba(255,244,224,.96);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-chip small{font-size:.46rem;color:var(--faint)}
 .char-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .char-card{position:relative;display:flex;gap:10px;align-items:stretch;padding:7px;min-height:112px;border:1px solid rgba(137,204,236,.15);background:rgba(255,255,255,.018);border-radius:4px;text-align:right;overflow:hidden;transition:border-color .25s, background .25s, transform .25s}
 .char-card:hover{border-color:rgba(129,219,255,.34);background:rgba(88,230,255,.035);transform:translateY(-1px)}
@@ -158,7 +171,7 @@ body.locked #game-canvas{cursor:none}
 .char-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 48%,rgba(3,8,14,.5));box-shadow:inset 0 0 24px rgba(0,0,0,.35)}
 .char-info{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:3px 1px}
 .char-name-row{display:flex;align-items:baseline;gap:6px}
-.char-name-row b{font-size:.9rem;font-weight:800}
+.char-name-row b{font-size:.9rem;font-weight:800;max-width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .char-name-row span{font-family:var(--num);font-size:.5rem;color:var(--faint);letter-spacing:.13em}
 .char-info p{font-size:.58rem;line-height:1.6;color:var(--muted);margin:4px 0 7px}
 .char-info p::after{display:none}
@@ -230,6 +243,7 @@ body.locked #game-canvas{cursor:none}
 .objective-card{width:min(430px,36vw);margin-top:4px;padding:11px 17px 10px;border-radius:10px;position:relative;overflow:hidden}
 .objective-card::before{content:'';position:absolute;top:0;right:18px;left:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(88,230,255,.5),transparent)}
 .obj-label{display:flex;align-items:center;gap:6px;font-size:.56rem;letter-spacing:.08em;color:rgba(88,230,255,.75);margin-bottom:3px}
+.obj-label em{margin-right:auto;font-style:normal;font-size:.44rem;font-weight:600;letter-spacing:0;color:rgba(255,196,107,.78);border:1px solid rgba(255,196,107,.16);background:rgba(255,196,107,.055);padding:1px 6px;border-radius:99px;white-space:nowrap}
 .pulse-dot{width:4px;height:4px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:dotPulse 1.6s infinite}
 .obj-text{font-size:.76rem;font-weight:600;color:rgba(234,246,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .obj-progress{display:flex;align-items:center;gap:10px;margin-top:7px}
@@ -369,6 +383,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
 .holo-id em{font-family:var(--ui);font-style:normal;font-size:.6rem;letter-spacing:0;color:var(--faint);margin-right:2px}
 .holo-dot{width:5px;height:5px;background:var(--cyan);border-radius:50%;box-shadow:0 0 10px var(--cyan);animation:dotPulse 1s infinite}
 .quiz-subject-badge{margin-right:auto;font-size:.66rem;font-weight:700;color:var(--cyan);border:1px solid rgba(88,230,255,.26);background:rgba(88,230,255,.06);padding:3px 10px;border-radius:3px}
+.quiz-stage-badge{font-size:.54rem;font-weight:700;color:rgba(255,196,107,.9);border:1px solid rgba(255,196,107,.22);background:rgba(255,196,107,.06);padding:3px 8px;border-radius:99px;white-space:nowrap}
 .quiz-timer{position:relative;width:44px;height:44px;display:grid;place-items:center}
 .quiz-timer svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .timer-bg{fill:none;stroke:rgba(255,255,255,.08);stroke-width:2.5}
@@ -490,6 +505,8 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .char-photo{width:68px;flex-basis:68px}
   .subject-grid{grid-template-columns:repeat(2,1fr)}
   .subject-chip.all-subject{grid-column:1/-1}
+  .identity-row{grid-template-columns:minmax(0,1fr) 92px}
+  .stage-chip{grid-column:1/-1;min-height:42px}
   .start-top .network-state{display:none}
   .brand-mini .tiny{display:none}
   .hud-top{top:8px;left:8px;right:8px;gap:8px}
@@ -512,6 +529,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .holo-top{padding:11px 14px;flex-wrap:wrap;gap:8px}
   .holo-id em{display:none}
   .quiz-subject-badge{order:3;margin-right:0}
+  .quiz-stage-badge{order:4}
   .holo-bottom{padding:9px 14px;gap:10px;flex-wrap:wrap}
   .pause-grid{grid-template-columns:1fr}
   .pause-col.settings{border-right:0;border-top:1px solid rgba(255,255,255,.08);padding:16px 0 0}
@@ -520,6 +538,20 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .setting-row select{width:140px}
   #toast-stack{top:98px}
   .result-panel{padding:28px 20px}
+}
+@media (max-width:520px){
+  .start-shell{padding:14px 14px 18px}
+  .start-main{padding:6px 0}
+  .setup-panel{padding:12px 12px 14px}
+  .char-card{min-height:76px;padding:7px 8px;gap:8px}
+  .char-photo{width:54px;flex-basis:54px;min-height:60px}
+  .char-info p{display:none}
+  .char-stats{display:none}
+  .char-name-row b{font-size:.82rem}
+  .setup-block{margin-bottom:9px}
+  .setup-title{font-size:.62rem}
+  .identity-row{margin-top:7px}
+  .subject-chip{min-height:36px;padding:4px 7px}
 }
 @media (max-height:760px) and (min-width:981px){
   .start-main{padding:10px 0}
@@ -534,7 +566,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-09T14:09:13.397Z — 20 source modules */
+/* Built 2026-12-09T14:57:38.213Z — 23 source modules */
 </style>
 <script type="importmap">
 {
@@ -603,7 +635,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
             <button class="char-card male selected" data-char="male" type="button">
               <div class="char-photo" id="photo-male"></div>
               <div class="char-info">
-                <div class="char-name-row"><b>جيسون</b><span>JASON</span></div>
+                <div class="char-name-row"><b id="char-name-male">جيسون</b><span>JASON</span></div>
                 <p>رامٍ هادئ. مهارة «التركيز» تضاعف الضرر وتبطئ العالم.</p>
                 <div class="char-stats"><span>صحة 120</span><span>دقة 88</span><span>سرعة ★★★</span></div>
               </div>
@@ -612,17 +644,33 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
             <button class="char-card female" data-char="female" type="button">
               <div class="char-photo" id="photo-female"></div>
               <div class="char-info">
-                <div class="char-name-row"><b>لوسيا</b><span>LUCIA</span></div>
+                <div class="char-name-row"><b id="char-name-female">لوسيا</b><span>LUCIA</span></div>
                 <p>سريعة وحيّة. مهارة «الأدرينالين» تمنحها سرعة ودرعاً مؤقتاً.</p>
                 <div class="char-stats"><span>صحة 100</span><span>دقة 84</span><span>سرعة ★★★★</span></div>
               </div>
               <div class="char-check">✓</div>
             </button>
           </div>
+
+          <div class="identity-row">
+            <label class="setup-field name-field" for="start-name">
+              <span>اسم الشخصية</span>
+              <input id="start-name" type="text" maxlength="18" placeholder="جيسون" autocomplete="off" spellcheck="false" dir="auto">
+            </label>
+            <label class="setup-field age-field" for="start-age">
+              <span>العمر</span>
+              <select id="start-age" aria-label="اختيار العمر"></select>
+            </label>
+            <div class="stage-chip" id="start-stage">
+              <span>المرحلة الدراسية</span>
+              <b id="start-grade">الأول متوسط</b>
+              <small id="start-stage-age">عمر 12 سنة</small>
+            </div>
+          </div>
         </div>
 
         <div class="setup-block">
-          <div class="setup-title"><span>02</span> مادة الألغاز<span class="setup-hint">تُستخدم في جميع المحطات</span></div>
+          <div class="setup-title"><span>02</span> مادة الألغاز<span class="setup-hint">أسئلة مناسبة لعمرك في كل المواد</span></div>
           <div class="subject-grid" id="start-subject-grid">
             <button class="subject-chip" data-subject="math" type="button"><i>∑</i><b>الرياضيات</b><small>MATH</small></button>
             <button class="subject-chip" data-subject="physics" type="button"><i>⚛</i><b>الفيزياء</b><small>PHYSICS</small></button>
@@ -674,7 +722,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     </div>
 
     <div class="objective-card glass">
-      <div class="obj-label"><span class="pulse-dot"></span> المهمة الحالية</div>
+      <div class="obj-label"><span class="pulse-dot"></span> المهمة الحالية <em id="hud-stage">الأول متوسط</em></div>
       <div class="obj-text" id="objective-text">اخترق المحطات الهولوجرامية لجمع الشظايا</div>
       <div class="obj-progress">
         <div class="shard-track" id="shard-track">
@@ -775,6 +823,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     <div class="holo-top">
       <div class="holo-id"><span class="holo-dot"></span> HOLO-LOCK <em>// نظام تعليمي مشفّر</em></div>
       <div class="quiz-subject-badge" id="quiz-subject">الفيزياء</div>
+      <div class="quiz-stage-badge" id="quiz-grade">الأول متوسط</div>
       <div class="quiz-timer">
         <svg viewBox="0 0 44 44"><circle class="timer-bg" cx="22" cy="22" r="18"></circle><circle class="timer-fg" id="quiz-timer-ring" cx="22" cy="22" r="18"></circle></svg>
         <b id="quiz-timer-text">25</b>
@@ -1096,6 +1145,38 @@ const CHARACTER_DEFS = {
   }
 };
 
+/* ------------------------------- المراحل الدراسية ------------------------------- */
+const GRADE_STAGES = [
+  { grade: 1,  age: 6,  label: 'الأول ابتدائي',  short: '1 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 2,  age: 7,  label: 'الثاني ابتدائي', short: '2 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 3,  age: 8,  label: 'الثالث ابتدائي', short: '3 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 4,  age: 9,  label: 'الرابع ابتدائي', short: '4 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 5,  age: 10, label: 'الخامس ابتدائي', short: '5 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 6,  age: 11, label: 'السادس ابتدائي', short: '6 ابتدائي',  band: 'المرحلة الابتدائية' },
+  { grade: 7,  age: 12, label: 'الأول متوسط',    short: '1 متوسط',    band: 'المرحلة المتوسطة' },
+  { grade: 8,  age: 13, label: 'الثاني متوسط',   short: '2 متوسط',    band: 'المرحلة المتوسطة' },
+  { grade: 9,  age: 14, label: 'الثالث متوسط',   short: '3 متوسط',    band: 'المرحلة المتوسطة' },
+  { grade: 10, age: 15, label: 'الأول ثانوي',    short: '1 ثانوي',    band: 'المرحلة الثانوية' },
+  { grade: 11, age: 16, label: 'الثاني ثانوي',   short: '2 ثانوي',    band: 'المرحلة الثانوية' },
+  { grade: 12, age: 17, label: 'الثالث ثانوي',   short: '3 ثانوي',    band: 'المرحلة الثانوية' }
+];
+
+const STAGE_BY_AGE = new Map(GRADE_STAGES.map((stage) => [stage.age, stage]));
+const STAGE_BY_GRADE = new Map(GRADE_STAGES.map((stage) => [stage.grade, stage]));
+const DEFAULT_AGE = 12;
+
+function stageForAge(age) {
+  const n = Math.round(Number(age));
+  if (STAGE_BY_AGE.has(n)) return STAGE_BY_AGE.get(n);
+  if (n < 6) return GRADE_STAGES[0];
+  if (n > 17) return GRADE_STAGES[GRADE_STAGES.length - 1];
+  return GRADE_STAGES.find((stage) => stage.age === n) || GRADE_STAGES[6];
+}
+
+function stageForGrade(grade) {
+  return STAGE_BY_GRADE.get(Math.round(Number(grade))) || GRADE_STAGES[6];
+}
+
 const SETTINGS = {
   quality: 'balanced',
   sensitivity: 1,
@@ -1122,6 +1203,12 @@ const state = {
   selectedCharacter: 'male',
   activeKey: 'male',
   subject: 'mixed',
+  age: DEFAULT_AGE,
+  grade: STAGE_BY_AGE.get(DEFAULT_AGE).grade,
+  characterNames: {
+    male: '',
+    female: ''
+  },
   points: 0,
   streak: 0,
   bestStreak: 0,
@@ -1143,6 +1230,12 @@ const charactersState = {
   male: { health: CHARACTER_DEFS.male.maxHealth, armor: CHARACTER_DEFS.male.startArmor, dead: false, abilityActiveUntil: 0, abilityCooldownUntil: 0 },
   female: { health: CHARACTER_DEFS.female.maxHealth, armor: CHARACTER_DEFS.female.startArmor, dead: false, abilityActiveUntil: 0, abilityCooldownUntil: 0 }
 };
+
+function characterDisplayName(key) {
+  const custom = state.characterNames && state.characterNames[key];
+  const cleaned = typeof custom === 'string' ? custom.trim() : '';
+  return cleaned || (CHARACTER_DEFS[key] ? CHARACTER_DEFS[key].name : '');
+}
 
 const playerStats = {
   ammoMag: 12,
@@ -1200,6 +1293,9 @@ window.GAME_STATE = state;
 GAME.settings = SETTINGS;
 GAME.playerStats = playerStats;
 GAME.charactersState = charactersState;
+GAME.schoolStages = GRADE_STAGES;
+GAME.stageForAge = stageForAge;
+GAME.characterDisplayName = characterDisplayName;
 
 /* ------------------------------- معالجة الأخطاء ------------------------------- */
 function fatalError(message) {
@@ -1350,37 +1446,82 @@ const QUESTION_BANK = {
   ]
 };
 
-/* اختيار سؤال دون تكرار ضمن الجلسة */
-const usedQuestions = { math: new Set(), physics: new Set(), chemistry: new Set(), biology: new Set(), history: new Set(), english: new Set(), programming: new Set(), networks: new Set() };
-let mixedQuestionPool = null;
+/* =========================================================================
+   بنوك الأسئلة المتدرجة — تُسجَّل المراحل من الملفات 01a / 01b / 01c
+   الشكل: GRADE_QUESTION_BANK[grade][subject] = [ { q, choices, answer, explain } ]
+   ========================================================================= */
+const GRADE_QUESTION_BANK = {};
 
-function nextQuestion(subjectKey) {
-  let subject = subjectKey;
-  if (!QUESTION_BANK[subject]) subject = 'math';
+/* اختصار لإنشاء سؤال: الإجابة الصحيحة توضع أولاً ثم تُخلط عند العرض */
+const QI = (text, choices, explain) => ({ q: text, choices, answer: 0, explain });
 
-  if (subject === 'mixed') {
-    if (!mixedQuestionPool || mixedQuestionPool.length === 0) {
-      mixedQuestionPool = [];
-      for (const key of Object.keys(QUESTION_BANK)) {
-        for (let i = 0; i < QUESTION_BANK[key].length; i++) mixedQuestionPool.push([key, i]);
-      }
-      mixedQuestionPool = shuffle(mixedQuestionPool);
-    }
-    const [key, index] = mixedQuestionPool.pop();
-    return buildQuestion(key, index);
+function registerGradeQuestions(grade, entries) {
+  const g = Math.round(Number(grade));
+  if (!Number.isFinite(g) || g < 1 || g > 12 || !entries) return;
+  if (!GRADE_QUESTION_BANK[g]) GRADE_QUESTION_BANK[g] = {};
+  for (const [subject, questions] of Object.entries(entries)) {
+    if (!SUBJECT_META[subject] || subject === 'mixed' || !Array.isArray(questions)) continue;
+    const valid = questions.filter((item) => item && Array.isArray(item.choices) && item.choices.length >= 2 && typeof item.q === 'string');
+    if (valid.length) GRADE_QUESTION_BANK[g][subject] = valid;
   }
-
-  const bank = QUESTION_BANK[subject];
-  if (usedQuestions[subject].size >= bank.length) usedQuestions[subject].clear();
-  let index = Math.floor(Math.random() * bank.length);
-  let guard = 0;
-  while (usedQuestions[subject].has(index) && guard++ < 40) index = Math.floor(Math.random() * bank.length);
-  usedQuestions[subject].add(index);
-  return buildQuestion(subject, index);
 }
 
-function buildQuestion(subjectKey, index) {
-  const source = QUESTION_BANK[subjectKey][index];
+/* حالة الاختيار — منع التكرار ضمن الجلسة */
+const usedGradeQuestions = new Set();
+let mixedPool = [];
+let mixedPoolGrade = 0;
+
+function resetQuestionState() {
+  usedGradeQuestions.clear();
+  mixedPool = [];
+  mixedPoolGrade = 0;
+}
+
+function gradeQuestions(grade, subject) {
+  const bank = GRADE_QUESTION_BANK[grade];
+  const pool = bank && bank[subject];
+  return Array.isArray(pool) && pool.length ? pool : null;
+}
+
+function questionUsageKey(grade, subject, index) {
+  return `${grade}:${subject}:${index}`;
+}
+
+function pickUnusedIndex(grade, subject) {
+  const pool = gradeQuestions(grade, subject);
+  if (!pool) return -1;
+  const free = [];
+  for (let i = 0; i < pool.length; i++) {
+    if (!usedGradeQuestions.has(questionUsageKey(grade, subject, i))) free.push(i);
+  }
+  if (!free.length) return -1;
+  const index = free[Math.floor(Math.random() * free.length)];
+  usedGradeQuestions.add(questionUsageKey(grade, subject, index));
+  return index;
+}
+
+function nearbyGrades(grade) {
+  const result = [];
+  for (let distance = 1; distance <= 11; distance++) {
+    if (grade - distance >= 1) result.push(grade - distance);
+    if (grade + distance <= 12) result.push(grade + distance);
+  }
+  return result;
+}
+
+function clearSubjectUsage(subject) {
+  for (const key of Array.from(usedGradeQuestions)) {
+    if (key.split(':')[1] === subject) usedGradeQuestions.delete(key);
+  }
+}
+
+function availableSubjects(grade) {
+  const bank = GRADE_QUESTION_BANK[grade];
+  if (!bank) return [];
+  return Object.keys(bank).filter((key) => SUBJECT_META[key] && key !== 'mixed' && bank[key] && bank[key].length);
+}
+
+function buildQuestionFrom(subjectKey, source) {
   const correctText = source.choices[source.answer];
   const shuffled = shuffle(source.choices.map((text, i) => ({ text, correct: i === source.answer })));
   const newCorrect = shuffled.findIndex((entry) => entry.correct);
@@ -1393,6 +1534,513 @@ function buildQuestion(subjectKey, index) {
     correctText,
     explain: source.explain
   };
+}
+
+function legacyFallbackQuestion(subjectKey) {
+  const key = SUBJECT_META[subjectKey] && subjectKey !== 'mixed' ? subjectKey : 'math';
+  const pool = QUESTION_BANK[key] || QUESTION_BANK.math;
+  return buildQuestionFrom(key, pool[Math.floor(Math.random() * pool.length)]);
+}
+
+function buildMixedPool(grade) {
+  mixedPool = [];
+  mixedPoolGrade = grade;
+  for (const g of [grade, ...nearbyGrades(grade)]) {
+    const subjects = availableSubjects(g);
+    if (!subjects.length) continue;
+    for (const subject of subjects) {
+      const pool = GRADE_QUESTION_BANK[g][subject];
+      for (let i = 0; i < pool.length; i++) mixedPool.push([g, subject, i]);
+    }
+    break;
+  }
+  mixedPool = shuffle(mixedPool);
+}
+
+function nextQuestion(subjectKey, grade) {
+  const gradeNum = Math.min(12, Math.max(1, Math.round(Number(grade) || 7)));
+  let subject = subjectKey;
+  if (subject !== 'mixed' && !SUBJECT_META[subject]) subject = 'math';
+
+  if (subject === 'mixed') {
+    if (!mixedPool.length || mixedPoolGrade !== gradeNum) buildMixedPool(gradeNum);
+    if (mixedPool.length) {
+      const [g, key, index] = mixedPool.pop();
+      const pool = GRADE_QUESTION_BANK[g] && GRADE_QUESTION_BANK[g][key];
+      if (pool && pool[index]) return buildQuestionFrom(key, pool[index]);
+    }
+    return legacyFallbackQuestion('mixed');
+  }
+
+  for (const g of [gradeNum, ...nearbyGrades(gradeNum)]) {
+    const index = pickUnusedIndex(g, subject);
+    if (index >= 0) return buildQuestionFrom(subject, GRADE_QUESTION_BANK[g][subject][index]);
+  }
+
+  clearSubjectUsage(subject);
+  const index = pickUnusedIndex(gradeNum, subject);
+  if (index >= 0) return buildQuestionFrom(subject, GRADE_QUESTION_BANK[gradeNum][subject][index]);
+
+  for (let g = 1; g <= 12; g++) {
+    const pool = gradeQuestions(g, subject);
+    if (pool) return buildQuestionFrom(subject, pool[Math.floor(Math.random() * pool.length)]);
+  }
+
+  return legacyFallbackQuestion(subject);
+}
+
+
+/* ==================== 01a-questions-primary.js ==================== */
+/* =========================================================================
+   أسئلة المرحلة الابتدائية — الصفوف 1 إلى 6
+   ثلاث أسئلة لكل مادة ولكل صف، مناسبة لعمر الطالب
+   ========================================================================= */
+
+/* ------------------------------- الصف الأول ------------------------------- */
+registerGradeQuestions(1, {
+  math: [
+    QI('كم يساوي ٢ + ٣ ؟', ['٥', '٤', '٦', '٣'], '٢ + ٣ = ٥.'),
+    QI('ما العدد الذي يأتي بعد ٧ مباشرةً ؟', ['٨', '٦', '٩', '٥'], 'العدد التالي بعد ٧ هو ٨.'),
+    QI('كم ضلعاً في المثلث ؟', ['٣ أضلاع', '٤ أضلاع', '٥ أضلاع', 'ضلعان'], 'المثلث شكل هندسي له ثلاثة أضلاع.')
+  ],
+  physics: [
+    QI('ما مصدر الضوء الرئيسي في النهار ؟', ['الشمس', 'القمر', 'النجوم', 'المصباح'], 'الشمس هي مصدر الضوء والطاقة الرئيسي نهاراً.'),
+    QI('أي حاسة نستخدمها لرؤية الألوان ؟', ['البصر', 'السمع', 'الشم', 'اللمس'], 'العين عضو البصر، وبها نرى الألوان والأشكال.'),
+    QI('لماذا يسقط الجسم عندما نتركه ؟', ['بسبب الجاذبية الأرضية', 'بسبب الضوء', 'بسبب الصوت', 'بسبب الهواء'], 'تجذب الأرض الأجسام نحوها بقوة تسمى الجاذبية.')
+  ],
+  chemistry: [
+    QI('ما حالة الماء عندما يتجمد ؟', ['صلبة', 'سائلة', 'غازية', 'بلازما'], 'عند التجمد يتحول الماء إلى جليد صلب.'),
+    QI('أي غاز نحتاجه للتنفس ؟', ['الأكسجين', 'ثاني أكسيد الكربون', 'النيتروجين', 'الهيدروجين'], 'نأخذ الأكسجين من الهواء ونطرد ثاني أكسيد الكربون.'),
+    QI('ماذا يحدث للسكر عند وضعه في الماء ؟', ['يذوب', 'يتجمد', 'يحترق', 'يطير'], 'يذوب السكر في الماء ويصبح جزءاً من المحلول.')
+  ],
+  biology: [
+    QI('أي عضو يساعدنا على التنفس ؟', ['الرئتان', 'المعدة', 'القلب', 'الدماغ'], 'الرئتان تدخلان الأكسجين إلى الجسم وتطردان ثاني أكسيد الكربون.'),
+    QI('ما الجزء الذي يمتص الماء من التربة ؟', ['الجذر', 'الورقة', 'الزهرة', 'الساق'], 'الجذور تثبت النبات وتمتص الماء والأملاح من التربة.'),
+    QI('كم عدد أرجل القطة ؟', ['٤', '٢', '٦', '٨'], 'للقطة أربع أرجل.')
+  ],
+  history: [
+    QI('من يعتني بنا عادةً في المنزل ؟', ['الأسرة', 'المعلم', 'الطبيب', 'الجار'], 'الأسرة هي أول مكان نتعلم فيه الحب والرعاية.'),
+    QI('أين نذهب لنتعلم ؟', ['المدرسة', 'المستشفى', 'السوق', 'المطار'], 'المدرسة مكان التعلم واللعب مع الأصدقاء.'),
+    QI('ماذا نفعل في العيد ؟', ['نزور الأهل ونفرح', 'ننام طوال اليوم', 'نبني بيتاً', 'نسافر إلى القمر'], 'العيد مناسبة للفرح وصلة الأرحام.')
+  ],
+  english: [
+    QI('ما معنى كلمة cat ؟', ['قطة', 'كلب', 'كتاب', 'بيت'], 'كلمة cat تعني قطة.'),
+    QI('بأي حرف تبدأ كلمة Apple ؟', ['A', 'B', 'C', 'D'], 'كلمة Apple تبدأ بحرف A.'),
+    QI('ما اللون الذي تعنيه كلمة red ؟', ['الأحمر', 'الأزرق', 'الأخضر', 'الأصفر'], 'كلمة red تعني اللون الأحمر.')
+  ],
+  programming: [
+    QI('ما أول خطوة عند حل مشكلة ؟', ['فهم المشكلة', 'كتابة النتيجة', 'إغلاق الحاسوب', 'حذف كل شيء'], 'فهم المشكلة يساعدنا على اختيار الحل الصحيح.'),
+    QI('إذا أمرنا الروبوت بالتقدم ثم الاستدارة، ماذا يفعل أولاً ؟', ['يتقدم', 'يستدير', 'يتوقف', 'يقفز'], 'ينفذ الروبوت الأوامر بالترتيب، لذا يتقدم أولاً.'),
+    QI('ما معنى التكرار في البرمجة ؟', ['إعادة تنفيذ خطوة عدة مرات', 'حذف الخطوات', 'تغيير لون الشاشة', 'إطفاء الجهاز'], 'التكرار يسمح بتنفيذ الأمر أكثر من مرة دون كتابته مراراً.')
+  ],
+  networks: [
+    QI('ما الجهاز الذي نستخدمه عادةً لتصفح الإنترنت ؟', ['الحاسوب', 'الثلاجة', 'المكواة', 'الساعة'], 'الحاسوب والهاتف أجهزة يمكنها الاتصال بالإنترنت.'),
+    QI('هل يجوز مشاركة كلمة المرور مع الغرباء ؟', ['لا', 'نعم دائماً', 'نعم إذا طلبوا', 'فقط في الألعاب'], 'كلمة المرور سرية، ولا تُشارك مع أي شخص.'),
+    QI('ما الذي يربط الأجهزة ببعضها في الشبكة ؟', ['الاتصال السلكي أو اللاسلكي', 'الضوء', 'الصوت', 'الماء'], 'تتصل الأجهزة عبر أسلاك أو إشارات لاسلكية.')
+  ]
+});
+
+/* ------------------------------- الصف الثاني ------------------------------- */
+registerGradeQuestions(2, {
+  math: [
+    QI('كم يساوي ٧ + ٥ ؟', ['١٢', '١١', '١٣', '١٠'], '٧ + ٥ = ١٢.'),
+    QI('كم يساوي ١٠ − ٤ ؟', ['٦', '٥', '٧', '٤'], '١٠ − ٤ = ٦.'),
+    QI('أي من الأعداد التالية زوجي ؟', ['٤', '٣', '٧', '٩'], 'الأعداد الزوجية تقبل القسمة على ٢، ومنها ٤.')
+  ],
+  physics: [
+    QI('من أين يأتي ضوء القمر ؟', ['يعكس ضوء الشمس', 'يصنع ضوءه بنفسه', 'من النجوم', 'من الأرض'], 'القمر لا يضيء بنفسه، بل يعكس ضوء الشمس.'),
+    QI('ما القوة التي تجعل الأشياء تسقط نحو الأرض ؟', ['الجاذبية', 'الاحتكاك', 'المغناطيسية', 'الصوت'], 'الجاذبية تجذب الأجسام نحو مركز الأرض.'),
+    QI('كيف ينتقل الصوت إلى أذننا ؟', ['عبر الهواء', 'عبر الضوء', 'عبر الماء فقط', 'لا ينتقل'], 'ينتقل الصوت عبر الهواء إلى الأذن في صورة اهتزازات.')
+  ],
+  chemistry: [
+    QI('ما الغاز الذي تحتاجه النباتات لصنع غذائها ؟', ['ثاني أكسيد الكربون', 'الأكسجين', 'النيتروجين', 'الهيليوم'], 'تأخذ النباتات ثاني أكسيد الكربون من الهواء في البناء الضوئي.'),
+    QI('ماذا يحدث للجليد عند تركه في غرفة دافئة ؟', ['يذوب', 'يتجمد أكثر', 'يتحول إلى حجر', 'يختفي دون أثر'], 'الحرارة تجعل الجليد يذوب ويتحول إلى ماء سائل.'),
+    QI('أي مما يلي مادة سائلة ؟', ['الماء', 'الحجر', 'الهواء', 'الخشب'], 'الماء سائل يأخذ شكل الوعاء الذي يوضع فيه.')
+  ],
+  biology: [
+    QI('ماذا تحتاج النبتة لتنمو ؟', ['الماء والضوء', 'الظلام فقط', 'الملح فقط', 'الثلج'], 'تحتاج النباتات إلى الماء والضوء والهواء لتنمو.'),
+    QI('ما وظيفة العظام في جسمنا ؟', ['تدعم الجسم وتحمي الأعضاء', 'تطحن الطعام', 'تنقل الصوت', 'تصنع الماء'], 'العظام تشكل الهيكل الذي يدعم الجسم ويحمي الأعضاء.'),
+    QI('إلى ماذا تتحول الفراشة بعد خروجها من الشرنقة ؟', ['فراشة', 'ضفدع', 'سمكة', 'طائر'], 'تمر الفراشة بمراحل التحول، وتخرج من الشرنقة فراشة.')
+  ],
+  history: [
+    QI('كم عدد أيام الأسبوع ؟', ['٧', '٥', '٦', '١٠'], 'الأسبوع يتكون من سبعة أيام.'),
+    QI('من كان يكتب تاريخ الأحداث قديماً ؟', ['المؤرخ', 'الطبيب', 'النجار', 'الفلاح'], 'المؤرخ يدرس الأحداث الماضية ويسجلها.'),
+    QI('ما الشيء المهم الذي اكتشفه الإنسان القديم وتعلم استخدامه ؟', ['النار', 'الهاتف', 'الإنترنت', 'الطائرة'], 'اكتشاف النار كان خطوة كبيرة في حياة الإنسان القديم.')
+  ],
+  english: [
+    QI('ما معنى كلمة dog ؟', ['كلب', 'قط', 'حصان', 'سمكة'], 'كلمة dog تعني كلب.'),
+    QI('ما الرقم الذي تعنيه كلمة two ؟', ['٢', '١', '٣', '٤'], 'كلمة two تعني الرقم اثنين.'),
+    QI('ما معنى Good morning ؟', ['صباح الخير', 'تصبح على خير', 'مساء الخير', 'إلى اللقاء'], 'Good morning تحية صباحية معناها صباح الخير.')
+  ],
+  programming: [
+    QI('ماذا يعني التكرار في البرمجة ؟', ['تنفيذ الأمر عدة مرات', 'حذف الأمر', 'إيقاف الحاسوب', 'تغيير اللغة'], 'التكرار يوفر الوقت بتنفيذ الأمر أكثر من مرة.'),
+    QI('ما فائدة ترتيب الخطوات ؟', ['الوصول إلى النتيجة الصحيحة', 'إطالة العمل', 'تعطيل الحاسوب', 'إخفاء الأخطاء'], 'ترتيب الخطوات بشكل صحيح ضروري لنجاح أي خوارزمية.'),
+    QI('ماذا نسمي الخطأ في البرنامج ؟', ['خطأ برمجي', 'لعبة', 'شاشة', 'ملف'], 'الخطأ البرمجي يمنع البرنامج من العمل كما يجب.')
+  ],
+  networks: [
+    QI('ما هي شبكة الإنترنت ؟', ['شبكة عالمية تربط ملايين الأجهزة', 'جهاز واحد كبير', 'لعبة كمبيوتر', 'نوع من الطعام'], 'الإنترنت شبكة ضخمة تربط أجهزة العالم.'),
+    QI('ما فائدة البريد الإلكتروني ؟', ['إرسال الرسائل عبر الإنترنت', 'طباعة الصور', 'قيادة السيارة', 'طهي الطعام'], 'البريد الإلكتروني يسمح بإرسال الرسائل والملفات بسرعة.'),
+    QI('كيف تكون كلمة المرور قوية ؟', ['طويلة وتحتوي على أرقام ورموز', 'قصيرة وسهلة', 'اسمك فقط', '1234'], 'كلمة المرور القوية يصعب تخمينها، وتحمي حسابك.')
+  ]
+});
+
+/* ------------------------------- الصف الثالث ------------------------------- */
+registerGradeQuestions(3, {
+  math: [
+    QI('كم يساوي ٦ × ٤ ؟', ['٢٤', '٢٠', '٢٨', '١٨'], '٦ × ٤ = ٢٤.'),
+    QI('كم يساوي ١٥ ÷ ٣ ؟', ['٥', '٣', '٦', '٤'], '١٥ ÷ ٣ = ٥.'),
+    QI('الكسر ١/٢ يساوي...', ['نصف', 'ثلث', 'ربع', 'كل'], 'الكسر ١/٢ يعني نصف الشيء.')
+  ],
+  physics: [
+    QI('ما المادة التي يجذبها المغناطيس ؟', ['الحديد', 'الخشب', 'البلاستيك', 'الورق'], 'المغناطيس يجذب الحديد والنيكل والكوبالت.'),
+    QI('لماذا يتكون الظل ؟', ['لأن الجسم يحجب الضوء', 'لأن الضوء يتكسر', 'لأن الهواء يتحرك', 'لأن الشمس تدور'], 'الظل يظهر عندما يحجب جسم معتم ضوء مصدره.'),
+    QI('ما أسرع شيء في الكون ؟', ['الضوء', 'الصوت', 'القطار', 'الطائرة'], 'الضوء أسرع من الصوت بكثير.')
+  ],
+  chemistry: [
+    QI('ما الذي يجعل الحديد يصدأ ؟', ['الرطوبة والأكسجين', 'الضوء فقط', 'الظلام', 'الصوت'], 'يتفاعل الحديد مع الأكسجين والرطوبة مكوناً الصدأ.'),
+    QI('أي مما يلي حمضي المذاق ؟', ['الليمون', 'السكر', 'الماء النقي', 'الملح'], 'الليمون يحتوي على حمض الستريك، لذا طعمه حامض.'),
+    QI('ما حالة بخار الماء ؟', ['غازية', 'صلبة', 'سائلة', 'بلازما'], 'بخار الماء غاز، ويتحول إلى سائل عند التكاثف.')
+  ],
+  biology: [
+    QI('ما وظيفة القلب ؟', ['ضخ الدم في الجسم', 'هضم الطعام', 'التنفس', 'الرؤية'], 'القلب يضخ الدم الذي يحمل الأكسجين والغذاء لكل الجسم.'),
+    QI('ما وظيفة الأسنان ؟', ['مضغ الطعام', 'سماع الصوت', 'شم الروائح', 'حماية العين'], 'تساعد الأسنان على تقطيع الطعام ومضغه.'),
+    QI('ماذا تصنع النبتة في عملية البناء الضوئي ؟', ['الغذاء والأكسجين', 'الماء فقط', 'الملح', 'الحديد'], 'تستخدم النبتة الضوء لصنع غذائها وتطلق الأكسجين.')
+  ],
+  history: [
+    QI('من بنى الأهرامات في مصر القديمة ؟', ['الفراعنة', 'الرومان', 'الفينيقيون', 'المغول'], 'بنى الفراعنة الأهرامات كمقابر لملوكهم.'),
+    QI('أين ظهرت الكتابة المسمارية ؟', ['بلاد ما بين النهرين', 'أستراليا', 'البرازيل', 'كندا'], 'ظهرت الكتابة المسمارية عند السومريين في بلاد ما بين النهرين.'),
+    QI('ماذا يدرس علم التاريخ ؟', ['أحداث الماضي وحضارات الأمم', 'الطقس فقط', 'الأرقام فقط', 'الحيوانات فقط'], 'التاريخ يسجل أحداث الماضي وكيف عاشت الشعوب.')
+  ],
+  english: [
+    QI('ما معنى كلمة book ؟', ['كتاب', 'قلم', 'باب', 'كرسي'], 'كلمة book تعني كتاب.'),
+    QI('ما معنى I am happy ؟', ['أنا سعيد', 'أنا جائع', 'أنا متعب', 'أنا خائف'], 'I am happy تعني أنا سعيد.'),
+    QI('كيف نجمع كلمة cat ؟', ['cats', 'cates', 'catz', 'caties'], 'نضيف s إلى معظم الأسماء للجمع: cat ← cats.')
+  ],
+  programming: [
+    QI('ماذا تفعل الحلقة (loop) ؟', ['تكرر الأوامر', 'تحذف الملفات', 'تفتح الباب', 'تطبع الورق'], 'الحلقة تنفذ الأوامر عدة مرات حتى يتحقق شرط معين.'),
+    QI('ماذا يعني الأمر الشرطي «إذا» ؟', ['نفذ الأمر عند تحقق شرط', 'كرر الأمر دائماً', 'أوقف البرنامج', 'اطبع الشاشة'], 'الشرط يحدد ما إذا كان الأمر سينفذ أم لا.'),
+    QI('هل الروبوت يفكر مثل الإنسان ؟', ['لا، ينفذ التعليمات فقط', 'نعم، يفكر ويشعر', 'نعم، يحلم', 'أحياناً يشعر بالجوع'], 'الروبوت ينفذ البرنامج المكتوب له دون مشاعر.')
+  ],
+  networks: [
+    QI('ما وظيفة عنوان IP ؟', ['تعريف الجهاز في الشبكة', 'قياس الحرارة', 'تشغيل الشاشة', 'إطفاء الراوتر'], 'كل جهاز يحتاج عنوان IP للتواصل مع الأجهزة الأخرى.'),
+    QI('ما هي شبكة الواي فاي ؟', ['شبكة لاسلكية', 'سلك كهربائي', 'نوع من البطاريات', 'برنامج رسم'], 'الواي فاي يربط الأجهزة بالإنترنت دون أسلاك.'),
+    QI('ماذا نفعل عند استلام رابط مجهول ؟', ['لا نفتحه ونسأل شخصاً موثوقاً', 'نفتحه فوراً', 'نشاركه مع الجميع', 'ندخل كلمة المرور'], 'الروابط المجهولة قد تكون تصيداً إلكترونياً يسرق بياناتك.')
+  ]
+});
+
+/* ------------------------------- الصف الرابع ------------------------------- */
+registerGradeQuestions(4, {
+  math: [
+    QI('كم يساوي ٧ × ٨ ؟', ['٥٦', '٥٤', '٦٤', '٤٨'], '٧ × ٨ = ٥٦.'),
+    QI('ما محيط مربع طول ضلعه ٥ سم ؟', ['٢٠ سم', '٢٥ سم', '١٠ سم', '١٥ سم'], 'محيط المربع = ٤ × طول الضلع = ٤ × ٥ = ٢٠ سم.'),
+    QI('الكسر ٣/٤ يساوي...', ['٠٫٧٥', '٠٫٣٤', '٠٫٥', '٠٫٤٣'], '٣ ÷ ٤ = ٠٫٧٥.')
+  ],
+  physics: [
+    QI('ماذا ينص قانون حفظ الطاقة ؟', ['الطاقة لا تفنى ولا تستحدث', 'الطاقة تختفي دائماً', 'الطاقة تزيد من العدم', 'الطاقة خاصة بالضوء فقط'], 'تتحول الطاقة من شكل إلى آخر لكن مجموعها يبقى ثابتاً.'),
+    QI('ما الذي يحتاجه الصوت لينتقل ؟', ['وسط مادي', 'فراغ تام', 'ضوء ساطع', 'ماء فقط'], 'الصوت يحتاج إلى وسط مادي مثل الهواء أو الماء أو الصلب.'),
+    QI('ما الذي تحتاجه الدارة الكهربائية لتعمل ؟', ['مصدر طاقة ودائرة مغلقة', 'ماء فقط', 'ضوء الشمس فقط', 'مغناطيس فقط'], 'تحتاج الدارة إلى مصدر كهرباء ومسار مغلق لمرور التيار.')
+  ],
+  chemistry: [
+    QI('ما أصغر وحدة في العنصر ؟', ['الذرة', 'الجزيء', 'الخلية', 'النواة'], 'الذرة أصغر وحدة تحتفظ بخصائص العنصر.'),
+    QI('أي غاز أخف من الهواء ؟', ['الهيدروجين', 'الأكسجين', 'النيتروجين', 'ثاني أكسيد الكربون'], 'الهيدروجين أخف الغازات، لذلك يرتفع في الهواء.'),
+    QI('ما التبخر ؟', ['تحول السائل إلى غاز', 'تحول الغاز إلى سائل', 'تحول الصلب إلى سائل', 'تحول السائل إلى صلب'], 'التبخر هو تحول السائل إلى غاز عند اكتساب الحرارة.')
+  ],
+  biology: [
+    QI('ما وظيفة الجهاز الهضمي ؟', ['هضم الطعام وامتصاص الغذاء', 'ضخ الدم', 'تبادل الغازات', 'الرؤية'], 'يحول الجهاز الهضمي الطعام إلى مواد يستفيد منها الجسم.'),
+    QI('ما العضو الذي يتحكم في جسم الإنسان ؟', ['الدماغ', 'المعدة', 'الرئة', 'الكلية'], 'الدماغ مركز التحكم في الحركة والتفكير والحواس.'),
+    QI('ما الصبغة التي تمنح النبات لونه الأخضر ؟', ['الكلوروفيل', 'الهيموغلوبين', 'الميلانين', 'الكاروتين'], 'الكلوروفيل يمتص الضوء ويساعد في البناء الضوئي.')
+  ],
+  history: [
+    QI('من اخترع الطباعة بحروف متحركة في أوروبا ؟', ['غوتنبرغ', 'نيوتن', 'أينشتاين', 'أديسون'], 'طور غوتنبرغ الطباعة بالحروف المتحركة في القرن الخامس عشر.'),
+    QI('على ضفاف أي نهر قامت الحضارة المصرية القديمة ؟', ['النيل', 'الفرات', 'دجلة', 'الأمازون'], 'قامت الحضارة المصرية على ضفاف نهر النيل.'),
+    QI('من هو الرحالة المسلم الذي جاب العالم ووصف رحلاته ؟', ['ابن بطوطة', 'الخوارزمي', 'ابن سينا', 'البيروني'], 'ابن بطوطة رحالة مغربي شهير سجل رحلاته في كتاب «تحفة النظار».')
+  ],
+  english: [
+    QI('ما معنى كلمة teacher ؟', ['معلم', 'طبيب', 'طيار', 'خباز'], 'كلمة teacher تعني معلم.'),
+    QI('ما الماضي من الفعل play ؟', ['played', 'plays', 'playing', 'playes'], 'نضيف ed إلى معظم الأفعال المنتظمة: play ← played.'),
+    QI('ما معنى Where are you from ؟', ['من أين أنت ؟', 'ما اسمك ؟', 'كم عمرك ؟', 'أين تسكن الآن ؟'], 'السؤال Where are you from يسأل عن البلد أو الأصل.')
+  ],
+  programming: [
+    QI('ما وظيفة المتغير (variable) ؟', ['تخزين قيمة يمكن تغييرها', 'رسم الأشكال', 'طباعة الورق', 'تشغيل الصوت'], 'المتغير اسم يحفظ قيمة في الذاكرة.'),
+    QI('ماذا يفعل if / else ؟', ['ينفذ أمراً حسب تحقق الشرط', 'يكرر الأمر للأبد', 'يحذف البرنامج', 'يشغل الشاشة'], 'if ينفذ عند تحقق الشرط، وelse ينفذ عند عدم تحققه.'),
+    QI('ما الخوارزمية ؟', ['خطوات مرتبة لحل مشكلة', 'لعبة فيديو', 'جهاز حاسوب', 'نوع من الشاشات'], 'الخوارزمية سلسلة خطوات واضحة تؤدي إلى حل المشكلة.')
+  ],
+  networks: [
+    QI('ما وظيفة الراوتر ؟', ['توزيع الاتصال بين الأجهزة', 'طهي الطعام', 'شحن البطارية', 'تصوير الشاشة'], 'الراوتر يوجه حركة البيانات بين الشبكة والإنترنت.'),
+    QI('أي مما يلي مثال على اسم نطاق (domain) ؟', ['google.com', '192.168.1.1', 'USB', 'HDMI'], 'اسم النطاق عنوان سهل القراءة للموقع، مثل google.com.'),
+    QI('لماذا نستخدم HTTPS ؟', ['لتشفير البيانات وحمايتها', 'لزيادة حجم الشاشة', 'لتسريع الطباعة', 'لإخفاء الصور'], 'HTTPS يشفّر الاتصال بين المتصفح والموقع.')
+  ]
+});
+
+/* ------------------------------- الصف الخامس ------------------------------- */
+registerGradeQuestions(5, {
+  math: [
+    QI('كم يساوي ١٢ × ١٢ ؟', ['١٤٤', '١٢٤', '١٤٠', '١٦٤'], '١٢ × ١٢ = ١٤٤.'),
+    QI('ما مساحة مستطيل طوله ٨ وعرضه ٣ ؟', ['٢٤', '١١', '٢٢', '٢٦'], 'مساحة المستطيل = الطول × العرض = ٨ × ٣ = ٢٤.'),
+    QI('ما متوسط الأعداد ٢ و٤ و٦ ؟', ['٤', '٣', '٥', '٦'], 'المتوسط = (٢ + ٤ + ٦) ÷ ٣ = ١٢ ÷ ٣ = ٤.')
+  ],
+  physics: [
+    QI('ماذا ينص قانون نيوتن الثالث ؟', ['لكل فعل رد فعل مساوٍ ومعاكس', 'الجسم الساكن يبقى ساكناً', 'القوة = الكتلة × التسارع', 'الطاقة لا تفنى'], 'لكل فعل رد فعل مساوٍ له في المقدار ومعاكس في الاتجاه.'),
+    QI('أي المواد توصل الكهرباء ؟', ['النحاس', 'البلاستيك', 'الخشب', 'المطاط'], 'النحاس موصل جيد للكهرباء، بينما البلاستيك عازل.'),
+    QI('أيهما أسرع ؟', ['الضوء', 'الصوت', 'السيارة', 'القطار'], 'الضوء ينتقل بسرعة هائلة أكبر من سرعة الصوت.')
+  ],
+  chemistry: [
+    QI('ما الصيغة الكيميائية للماء ؟', ['H₂O', 'CO₂', 'O₂', 'NaCl'], 'جزيء الماء يتكون من ذرتي هيدروجين وذرة أكسجين.'),
+    QI('ماذا يحتاج الاحتراق ؟', ['أكسجين ووقود وحرارة', 'ماء فقط', 'ضوء فقط', 'ملح'], 'الاحتراق تفاعل يحتاج إلى أكسجين ومادة قابلة للاشتعال وحرارة.'),
+    QI('ماذا ينتج عن تفاعل حمض مع قاعدة ؟', ['ملح وماء', 'غاز فقط', 'حديد', 'ضوء'], 'التعادل بين حمض وقاعدة ينتج ملحاً وماء.')
+  ],
+  biology: [
+    QI('ما وحدة بناء الكائن الحي ؟', ['الخلية', 'العضو', 'النسيج', 'الجهاز'], 'الخلية أصغر وحدة حية في الكائن الحي.'),
+    QI('ماذا يحدث في التنفس الخلوي ؟', ['استهلاك الأكسجين وإنتاج ثاني أكسيد الكربون', 'إنتاج الضوء', 'تكوين الصخور', 'تبخر الماء'], 'التنفس الخلوي يستخدم الأكسجين والغلوكوز لإنتاج الطاقة.'),
+    QI('ما أجزاء الجهاز الدوري ؟', ['القلب والأوعية الدموية والدم', 'المعدة والأمعاء', 'الرئتان والأنف', 'العظام والعضلات'], 'الجهاز الدوري ينقل الدم والأكسجين والغذاء في الجسم.')
+  ],
+  history: [
+    QI('في أي معركة انتصر صلاح الدين على الصليبيين ؟', ['حطين', 'بدر', 'اليرموك', 'القادسية'], 'انتصر صلاح الدين في معركة حطين سنة ١١٨٧م.'),
+    QI('في أي عام سقطت غرناطة آخر معاقل المسلمين في الأندلس ؟', ['١٤٩٢م', '١٤٥٣م', '١٢٥٨م', '١٥١٧م'], 'سقطت غرناطة سنة ١٤٩٢م، وانتهى بذلك الحكم الإسلامي في الأندلس.'),
+    QI('أين بدأت الثورة الصناعية ؟', ['بريطانيا', 'فرنسا', 'مصر', 'اليابان'], 'بدأت الثورة الصناعية في بريطانيا في القرن الثامن عشر.')
+  ],
+  english: [
+    QI('ما معنى كلمة library ؟', ['مكتبة', 'مستشفى', 'مطعم', 'ملعب'], 'كلمة library تعني مكتبة.'),
+    QI('ما الصيغة الصحيحة للفعل في المضارع المستمر ؟', ['is playing', 'play', 'played', 'plays'], 'المضارع المستمر: am/is/are + الفعل + ing.'),
+    QI('ما معنى How old are you ؟', ['كم عمرك ؟', 'من أين أنت ؟', 'ما اسمك ؟', 'أين تعيش ؟'], 'السؤال How old are you يسأل عن العمر.')
+  ],
+  programming: [
+    QI('ما وظيفة الدالة (function) ؟', ['تجميع أوامر وتنفيذها عند الحاجة', 'حذف الملفات', 'إطفاء الجهاز', 'تغيير الخلفية'], 'الدالة مجموعة أوامر لها اسم ويمكن استدعاؤها أكثر من مرة.'),
+    QI('أي نوع بيانات يخزن نصاً ؟', ['النص (string)', 'العدد (number)', 'المنطقي (boolean)', 'لا شيء'], 'النص string يخزن الحروف والكلمات.'),
+    QI('لماذا نرتب البيانات قبل البحث الثنائي ؟', ['لأن البحث الثنائي يحتاج ترتيباً', 'لأن الترتيب يبطئ كل شيء', 'لأن الأرقام فقط تُرتب', 'لا حاجة للترتيب'], 'البحث الثنائي يقسم القائمة المرتبة إلى نصفين للعثور على القيمة بسرعة.')
+  ],
+  networks: [
+    QI('ما الشبكة المحلية LAN ؟', ['شبكة ضمن مكان محدود', 'شبكة عالمية', 'نوع من الأسلاك', 'برنامج تصميم'], 'LAN تربط أجهزة في مكان محدود مثل مدرسة أو منزل.'),
+    QI('ما وظيفة DNS ؟', ['تحويل أسماء المواقع إلى عناوين IP', 'تشغيل الفيديو', 'شحن الجهاز', 'تسجيل الصوت'], 'DNS يشبه دفتر العناوين، يحول google.com إلى عنوان IP.'),
+    QI('كيف تنتقل الفيروسات مع البريد الإلكتروني ؟', ['عبر المرفقات المشبوهة', 'عبر الضوء', 'عبر الصوت', 'عبر الحرارة'], 'قد تحتوي مرفقات البريد على فيروسات، لذا نتأكد من المرسل قبل الفتح.')
+  ]
+});
+
+/* ------------------------------- الصف السادس ------------------------------- */
+registerGradeQuestions(6, {
+  math: [
+    QI('ما ناتج ٣/٤ + ١/٤ ؟', ['١', '١/٢', '٣/٤', '٢'], 'المقامات متساوية، نجمع البسط: ٣ + ١ = ٤، و٤/٤ = ١.'),
+    QI('ما مساحة دائرة نصف قطرها ٣ ؟', ['٩π', '٦π', '٣π', '١٢π'], 'مساحة الدائرة = πr² = π × ٣² = ٩π.'),
+    QI('حل المعادلة ٢س + ٣ = ١١', ['س = ٤', 'س = ٣', 'س = ٥', 'س = ٧'], '٢س = ١١ − ٣ = ٨، إذن س = ٤.')
+  ],
+  physics: [
+    QI('كيف نحسب السرعة ؟', ['المسافة ÷ الزمن', 'الزمن ÷ المسافة', 'المسافة × الزمن', 'القوة × المسافة'], 'السرعة = المسافة المقطوعة ÷ الزمن المستغرق.'),
+    QI('ما وحدة قياس القوة ؟', ['النيوتن', 'الجول', 'الواط', 'الأمبير'], 'النيوتن (N) وحدة قياس القوة في النظام الدولي.'),
+    QI('أي المواد موصل جيد للحرارة ؟', ['المعادن', 'البلاستيك', 'الخشب', 'الهواء'], 'المعادن مثل النحاس والألمنيوم توصل الحرارة بسرعة.')
+  ],
+  chemistry: [
+    QI('كيف رُتبت العناصر في الجدول الدوري الحديث ؟', ['حسب العدد الذري', 'حسب اللون', 'حسب الوزن فقط', 'حسب الحالة فقط'], 'رتب العلماء العناصر حسب العدد الذري تصاعدياً.'),
+    QI('هل صدأ الحديد تغير كيميائي ؟', ['نعم، لأنه ينتج مادة جديدة', 'لا، تغير شكلي فقط', 'لا، يذوب فقط', 'نعم، لأنه يبرد'], 'الصدأ مادة جديدة تنتج عن تفاعل الحديد مع الأكسجين والرطوبة.'),
+    QI('أي غاز يساهم بشكل كبير في الاحتباس الحراري ؟', ['ثاني أكسيد الكربون', 'الأكسجين', 'النيتروجين', 'الهيليوم'], 'ثاني أكسيد الكربون غاز دفيئة يحبس الحرارة في الغلاف الجوي.')
+  ],
+  biology: [
+    QI('ما الجزيء الذي يحمل الصفات الوراثية ؟', ['DNA', 'ATP', 'الغلوكوز', 'الماء'], 'DNA يحمل المعلومات الوراثية من الآباء إلى الأبناء.'),
+    QI('كيف يحمي الجسم نفسه من الأمراض ؟', ['بجهاز المناعة', 'بالعظام فقط', 'بالجلد فقط', 'بالشعر'], 'جهاز المناعة يهاجم مسببات المرض ويحمي الجسم.'),
+    QI('ماذا ينتج عن البناء الضوئي ؟', ['أكسجين وغلوكوز', 'ثاني أكسيد الكربون وماء', 'ملح وحديد', 'دهون فقط'], 'تنتج النبتة الغلوكوز وتطلق الأكسجين.')
+  ],
+  history: [
+    QI('متى بدأت الحرب العالمية الأولى ؟', ['١٩١٤م', '١٩٣٩م', '١٩٤٥م', '١٩٠٠م'], 'بدأت الحرب العالمية الأولى سنة ١٩١٤م.'),
+    QI('من اخترع أول طائرة ناجحة ؟', ['الأخوان رايت', 'أديسون', 'نيوتن', 'غاليليو'], 'قام الأخوان رايت بأول رحلة طائرة آلية ناجحة سنة ١٩٠٣م.'),
+    QI('أين قامت الدولة العثمانية في بدايتها ؟', ['الأناضول', 'الأندلس', 'الصين', 'البرازيل'], 'بدأت الدولة العثمانية في منطقة الأناضول ثم توسعت.')
+  ],
+  english: [
+    QI('ما معنى كلمة environment ؟', ['البيئة', 'المدرسة', 'الطائرة', 'المكتبة'], 'كلمة environment تعني البيئة المحيطة.'),
+    QI('ما معنى taller ؟', ['أطول', 'طويل جداً', 'الأطول', 'قصر'], 'tall + er = taller، أي أطول.'),
+    QI('اختر الماضي البسيط: I ___ to school yesterday.', ['went', 'go', 'going', 'goes'], 'كلمة yesterday تدل على الماضي، لذلك نستخدم went.')
+  ],
+  programming: [
+    QI('ما الشرط المتداخل ؟', ['شرط داخل شرط آخر', 'حلقة بلا نهاية', 'متغير نصي', 'ملف صوتي'], 'يمكن وضع شرط داخل آخر لاتخاذ قرارات أكثر تعقيداً.'),
+    QI('ما المصفوفة (array) ؟', ['مجموعة قيم مرتبة', 'جهاز إدخال', 'نوع من الشاشات', 'برنامج رسم'], 'المصفوفة تخزن عدة قيم تحت اسم واحد.'),
+    QI('ما معنى تصحيح الأخطاء (debugging) ؟', ['اكتشاف الأخطاء وإصلاحها', 'حذف البرنامج', 'إضافة ألوان', 'إيقاف الإنترنت'], 'التصحيح عملية البحث عن الأخطاء في البرنامج وإصلاحها.')
+  ],
+  networks: [
+    QI('ما الفرق بين IP وMAC ؟', ['MAC عنوان للجهاز وIP عنوان في الشبكة', 'لا فرق بينهما', 'IP للطباعة فقط', 'MAC للإنترنت فقط'], 'MAC عنوان فريد لبطاقة الشبكة، أما IP فيتغير حسب الشبكة.'),
+    QI('ما فائدة VPN ؟', ['تشفير الاتصال وإخفاء الموقع', 'زيادة حجم الشاشة', 'تسريع الطباعة', 'تشغيل الألعاب فقط'], 'VPN ينشئ اتصالاً مشفراً يحمي خصوصيتك.'),
+    QI('ما التصيد الإلكتروني ؟', ['خداع المستخدم لسرقة بياناته', 'لعبة تعليمية', 'برنامج رسم', 'نوع من الأسلاك'], 'التصيد ينتحل صفة جهة موثوقة لسرقة كلمات المرور والبيانات.')
+  ]
+});
+
+
+/* ==================== 01b-questions-middle.js ==================== */
+/* =========================================================================
+   أسئلة المرحلة المتوسطة — الصفوف 7 إلى 9
+   ثلاث أسئلة لكل مادة ولكل صف
+   ========================================================================= */
+
+/* ------------------------------- الصف السابع ------------------------------- */
+registerGradeQuestions(7, {
+  math: [
+    QI('ما ناتج (−٥) + ٨ ؟', ['٣', '−٣', '١٣', '−١٣'], '−٥ + ٨ = ٣.'),
+    QI('ما قيمة ٢س + ٥ عندما س = ٣ ؟', ['١١', '٦', '٨', '١٠'], '٢ × ٣ + ٥ = ٦ + ٥ = ١١.'),
+    QI('ما النسبة المئوية التي يمثلها ٢٥ من ٥٠ ؟', ['٥٠٪', '٢٥٪', '١٠٠٪', '٢٠٪'], '٢٥ ÷ ٥٠ = ٠٫٥ = ٥٠٪.')
+  ],
+  physics: [
+    QI('ما وحدة قياس المسافة في النظام الدولي ؟', ['المتر', 'الكيلوغرام', 'الثانية', 'النيوتن'], 'المتر (m) وحدة قياس الطول والمسافة.'),
+    QI('ماذا يحدث للجسم الساكن إذا لم تؤثر عليه قوة محصلة ؟', ['يبقى ساكناً', 'يتحرك تلقائياً', 'يتسارع', 'يختفي'], 'قانون نيوتن الأول: الجسم الساكن يبقى ساكناً ما لم تؤثر عليه قوة.'),
+    QI('ما اسم الجهاز الذي يقيس شدة التيار الكهربائي ؟', ['الأمبيرمتر', 'البارومتر', 'الترمومتر', 'الميزان'], 'الأمبيرمتر يقيس شدة التيار الكهربائي بالأمبير.')
+  ],
+  chemistry: [
+    QI('ما الفرق بين العنصر والمركب ؟', ['العنصر مادة نقية من نوع واحد من الذرات، والمركب من عنصرين أو أكثر', 'لا فرق بينهما', 'المركب أصغر من الذرة', 'العنصر خليط'], 'العنصر يتكون من ذرات متشابهة، والمركب من اتحاد عناصر مختلفة.'),
+    QI('ما الرقم الهيدروجيني للمحلول المتعادل ؟', ['٧', '٠', '١٤', '١٠'], 'المحلول المتعادل مثل الماء النقي له pH = ٧.'),
+    QI('ما التقطير ؟', ['فصل السائل عن المذاب بالتبخر والتكاثف', 'خلط المواد', 'حرق المواد', 'تجميد المواد'], 'التقطير يفصل المواد حسب اختلاف درجات غليانها.')
+  ],
+  biology: [
+    QI('ما وظيفة النواة في الخلية ؟', ['تحتوي المادة الوراثية وتنظم الخلية', 'تنتج الطاقة', 'تهضم الطعام', 'تصنع البروتين فقط'], 'النواة تحمل DNA وتتحكم في أنشطة الخلية.'),
+    QI('ما عملية الانتشار ؟', ['انتقال الجزيئات من منطقة عالية التركيز إلى منخفضة', 'انتقال الماء فقط', 'انقسام الخلية', 'صنع الغذاء'], 'الانتشار حركة الجزيئات من التركيز الأعلى إلى الأقل دون طاقة.'),
+    QI('إلى أي مجموعة تنتمي الطحالب ؟', ['كائنات حية تصنع غذاءها بالبناء الضوئي', 'حيوانات مفترسة', 'فطريات', 'بكتيريا فقط'], 'الطحالب كائنات حية تحتوي يخضور وتقوم بالبناء الضوئي.')
+  ],
+  history: [
+    QI('متى كانت هجرة النبي محمد ﷺ إلى المدينة ؟', ['٦٢٢م', '٦١٠م', '٦٣٠م', '٦٥٠م'], 'الهجرة كانت سنة ٦٢٢م، وهي بداية التقويم الهجري.'),
+    QI('من كان الخليفة الأول بعد النبي ﷺ ؟', ['أبو بكر الصديق', 'عمر بن الخطاب', 'عثمان بن عفان', 'علي بن أبي طالب'], 'تولى أبو بكر الصديق رضي الله عنه الخلافة بعد وفاة النبي ﷺ.'),
+    QI('ما الحضارة التي بنت مدينة البتراء ؟', ['الأنباط', 'الفراعنة', 'الرومان', 'الفرس'], 'حفر الأنباط مدينة البتراء في الصخر جنوب الأردن.')
+  ],
+  english: [
+    QI('ما الصيغة الصحيحة للمضارع البسيط مع He ؟', ['He plays', 'He play', 'He playing', 'He played'], 'مع he/she/it نضيف s إلى الفعل في المضارع البسيط.'),
+    QI('ما معنى I have never been to London ؟', ['لم أزر لندن قط', 'زرت لندن أمس', 'سأزور لندن', 'أعيش في لندن'], 'have never been تعني لم أزر من قبل.'),
+    QI('اختر حرف الجر الصحيح: interested ___ science.', ['in', 'on', 'at', 'for'], 'نقول interested in، أي مهتم بـ.')
+  ],
+  programming: [
+    QI('ماذا تفعل حلقة تمتد من ١ إلى ٥ ؟', ['تتكرر ٥ مرات', 'تتكرر مرة واحدة', 'لا تتكرر', 'تتكرر ٦ مرات'], 'الحلقة من ١ إلى ٥ تنفذ خمس مرات.'),
+    QI('ما المتغير المنطقي (boolean) ؟', ['قيمة صواب أو خطأ', 'نص طويل', 'عدد عشري', 'صورة'], 'Boolean يحمل قيمة true أو false فقط.'),
+    QI('ما فائدة التعليقات في الكود ؟', ['شرح الكود وتسهيل فهمه', 'تشغيل البرنامج', 'حذف المتغيرات', 'تسريع الإنترنت'], 'التعليقات ملاحظات للمبرمج ولا ينفذها الحاسوب.')
+  ],
+  networks: [
+    QI('ما الفرق بين الشبكة السلكية واللاسلكية ؟', ['السلكية تستخدم أسلاكاً واللاسلكية موجات', 'السلكية أبطأ دائماً', 'اللاسلكية تحتاج أسلاكاً', 'لا فرق'], 'الشبكة السلكية تتصل بكابلات، واللاسلكية عبر موجات راديوية.'),
+    QI('ما وظيفة المودم ؟', ['تحويل الإشارات للاتصال بالإنترنت', 'طباعة المستندات', 'تشغيل الصوت', 'تصوير الشاشة'], 'المودم يحول إشارات الشبكة إلى إشارات يفهمها جهازك.'),
+    QI('ماذا يعني عنوان IP ثابت ؟', ['عنوان لا يتغير للجهاز', 'عنوان يتغير كل ثانية', 'عنوان خاص بالطباعة', 'عنوان الموقع فقط'], 'IP الثابت يبقى نفسه للجهاز في الشبكة.')
+  ]
+});
+
+/* ------------------------------- الصف الثامن ------------------------------- */
+registerGradeQuestions(8, {
+  math: [
+    QI('حل المعادلة ٣س − ٧ = ٨', ['س = ٥', 'س = ٣', 'س = ٤', 'س = ٦'], '٣س = ١٥، إذن س = ٥.'),
+    QI('ما ناتج (س + ٢)(س + ٣) ؟', ['س² + ٥س + ٦', 'س² + ٦س + ٥', 'س² + ٥', 'س² + ٦'], 'نضرب الحدود: س² + ٣س + ٢س + ٦ = س² + ٥س + ٦.'),
+    QI('ما مجموع زوايا المثلث ؟', ['١٨٠°', '٩٠°', '٣٦٠°', '٢٧٠°'], 'مجموع زوايا المثلث الداخلية ١٨٠ درجة.')
+  ],
+  physics: [
+    QI('ما الكثافة ؟', ['الكتلة ÷ الحجم', 'الحجم ÷ الكتلة', 'الكتلة × الحجم', 'القوة ÷ المساحة'], 'الكثافة = الكتلة ÷ الحجم، وتقاس بوحدة kg/m³.'),
+    QI('ما وحدة قياس الضغط ؟', ['الباسكال', 'النيوتن', 'الجول', 'الأمبير'], 'الباسكال (Pa) وحدة الضغط، وتساوي نيوتن لكل متر مربع.'),
+    QI('ما تحول الطاقة في السيارة المتحركة ؟', ['من كيميائية إلى حركية', 'من حركية إلى كيميائية', 'من ضوئية إلى صوتية', 'من نووية إلى حرارية'], 'يحول الوقود طاقته الكيميائية إلى طاقة حركية.')
+  ],
+  chemistry: [
+    QI('ما عدد الإلكترونات في ذرة متعادلة عددها الذري ١١ ؟', ['١١', '١٠', '١٢', '٢٣'], 'الذرة المتعادلة عدد إلكتروناتها يساوي عددها الذري.'),
+    QI('في أي مجموعة توجد الفلزات القلوية ؟', ['المجموعة الأولى', 'المجموعة الثانية', 'المجموعة السابعة عشرة', 'المجموعة الصفرية'], 'الفلزات القلوية في المجموعة الأولى من الجدول الدوري.'),
+    QI('ما ناتج الاحتراق الكامل للكربون ؟', ['ثاني أكسيد الكربون', 'أول أكسيد الكربون فقط', 'الميثان', 'الأوزون'], 'احتراق الكربون كاملاً ينتج ثاني أكسيد الكربون.')
+  ],
+  biology: [
+    QI('ما وظيفة الكلية ؟', ['تنقية الدم وتكوين البول', 'ضخ الدم', 'هضم الطعام', 'تصنيع الإنسولين فقط'], 'الكلية تنقي الدم وتزيل الفضلات عبر البول.'),
+    QI('ما الهرمون الذي ينظم سكر الدم ؟', ['الإنسولين', 'الأدرينالين', 'الثيروكسين', 'التستوستيرون'], 'الإنسولين يخفض مستوى الغلوكوز في الدم.'),
+    QI('ما التركيب الذي ينقل الماء في النبات ؟', ['الخشب (الزايلم)', 'اللحاء', 'الجذر فقط', 'الورقة فقط'], 'الزايلم ينقل الماء والأملاح من الجذور إلى الأوراق.')
+  ],
+  history: [
+    QI('في أي عام سقطت الدولة العباسية على يد المغول ؟', ['١٢٥٨م', '١١٨٧م', '١٤٥٣م', '١٤٩٢م'], 'سقطت بغداد سنة ١٢٥٨م على يد هولاكو.'),
+    QI('من قاد حركة الكشوف الجغرافية البرتغالية حول أفريقيا ؟', ['فاسكو دا غاما', 'كولومبوس', 'ماجلان', 'ماركو بولو'], 'وصل فاسكو دا غاما إلى الهند عبر رأس الرجاء الصالح.'),
+    QI('ما الثورة التي بدأت في فرنسا سنة ١٧٨٩م ؟', ['الثورة الفرنسية', 'الثورة الصناعية', 'الثورة الروسية', 'الثورة الأمريكية'], 'اندلعت الثورة الفرنسية سنة ١٧٨٩م ضد النظام الملكي.')
+  ],
+  english: [
+    QI('ما الصيغة الصحيحة للمبني للمجهول: The book ___ by Ahmad.', ['was written', 'wrote', 'writes', 'is write'], 'المبني للمجهول: was/were + التصريف الثالث written.'),
+    QI('ما معنى although ؟', ['رغم أن', 'لأن', 'لكن', 'حتى'], 'although تعني رغم أن، وتستخدم للتناقض.'),
+    QI('اختر الصيغة الصحيحة: If it rains, I ___ at home.', ['will stay', 'stayed', 'staying', 'stays'], 'الشرط الأول: If + مضارع بسيط، will + مصدر.')
+  ],
+  programming: [
+    QI('ما وظيفة دالة تجمع عنصري مصفوفة ؟', ['جمع القيمتين', 'طرح القيمتين', 'ضرب القيمتين', 'طباعة واحدة فقط'], 'الدالة تجمع عناصر المصفوفة حسب الكود المكتوب.'),
+    QI('ما معنى متغير عدّاد (counter) ؟', ['متغير يزداد أو ينقص لتتبع العدد', 'متغير نصي', 'ثابت لا يتغير', 'ملف خارجي'], 'العدّاد يستخدم لعد التكرارات أو العناصر.'),
+    QI('لماذا نستخدم الحلقات المتداخلة ؟', ['للتعامل مع بيانات متعددة الأبعاد', 'لتقليل عدد الأسطر فقط', 'لإيقاف البرنامج', 'لتغيير الألوان'], 'الحلقات المتداخلة تنفذ حلقة داخل أخرى، مثل المرور على صفوف وأعمدة جدول.')
+  ],
+  networks: [
+    QI('ما البروتوكول المسؤول عن نقل صفحات الويب ؟', ['HTTP/HTTPS', 'SMTP', 'FTP', 'DNS'], 'HTTP وHTTPS بروتوكولات نقل صفحات الويب بين المتصفح والخادم.'),
+    QI('ما وظيفة قناع الشبكة الفرعية (subnet mask) ؟', ['تحديد جزء الشبكة وجزء الجهاز في IP', 'تشفير الملفات', 'تشغيل الفيديو', 'قياس السرعة'], 'قناع الشبكة يحدد أي جزء من عنوان IP يمثل الشبكة وأي جزء يمثل الجهاز.'),
+    QI('ما التوجيه (routing) ؟', ['اختيار المسار الأنسب للبيانات', 'حذف البيانات', 'تشفير الصوت', 'تسجيل الفيديو'], 'التوجيه يحدد مسار حزم البيانات بين الشبكات.')
+  ]
+});
+
+/* ------------------------------- الصف التاسع ------------------------------- */
+registerGradeQuestions(9, {
+  math: [
+    QI('ما حلول المعادلة س² − ٩ = ٠ ؟', ['س = ٣ أو س = −٣', 'س = ٩', 'س = ٣ فقط', 'س = −٩'], 'س² = ٩، إذن س = ٣ أو س = −٣.'),
+    QI('ما قيمة جا(٣٠°) ؟', ['١/٢', '√٣/٢', '١', '٠'], 'جا ٣٠ درجة يساوي ١/٢.'),
+    QI('ما احتمال ظهور صورة عند رمي عملة مرة واحدة ؟', ['١/٢', '١', '٠', '١/٤'], 'للعملة وجهان متساويان، فالاحتمال ١/٢.')
+  ],
+  physics: [
+    QI('ما قانون أوم ؟', ['الجهد = التيار × المقاومة', 'القدرة = الجهد × الزمن', 'التيار = الجهد × المقاومة', 'المقاومة = الجهد × التيار'], 'V = I × R، حيث V الجهد وI التيار وR المقاومة.'),
+    QI('ما وحدة قياس المقاومة الكهربائية ؟', ['الأوم', 'الفولت', 'الأمبير', 'الواط'], 'الأوم (Ω) وحدة المقاومة الكهربائية.'),
+    QI('ما نوع الموجة الصوتية ؟', ['موجة طولية ميكانيكية', 'موجة كهرومغناطيسية', 'موجة عرضية في الفراغ', 'موجة ضوئية'], 'الصوت موجة ميكانيكية طولية تحتاج وسطاً مادياً.')
+  ],
+  chemistry: [
+    QI('كم مولاً في ٤٤ غراماً من CO₂ (الكتلة المولية ٤٤ g/mol) ؟', ['١ مول', '٢ مول', '٤٤ مول', '٠٫٥ مول'], 'عدد المولات = الكتلة ÷ الكتلة المولية = ٤٤ ÷ ٤٤ = ١ مول.'),
+    QI('ما ناتج تفاعل حمض مع قاعدة ؟', ['ملح وماء', 'غاز أكسجين فقط', 'فلز', 'حمض أقوى'], 'تفاعل التعادل ينتج ملحاً وماء.'),
+    QI('ما الهيدروكربون ؟', ['مركب من الكربون والهيدروجين فقط', 'مركب من الأكسجين والنيتروجين', 'مركب من الحديد والكبريت', 'خليط من الماء والملح'], 'الهيدروكربونات مركبات عضوية تحتوي الكربون والهيدروجين.')
+  ],
+  biology: [
+    QI('ما عدد الكروموسومات في الخلية البشرية الجسدية ؟', ['٤٦', '٢٣', '٤٤', '٥٢'], 'تحتوي الخلية الجسدية البشرية على ٤٦ كروموسوماً، أي ٢٣ زوجاً.'),
+    QI('ما العلاقة بين الكائنات المنتجة والمستهلكة ؟', ['المنتجات تصنع الغذاء والمستهلكات تتغذى عليها', 'المستهلكات تصنع الغذاء', 'لا علاقة بينهما', 'كلاهما يتغذى على الشمس'], 'المنتجات مثل النباتات تصنع غذاءها، وتتغذى المستهلكات عليها.'),
+    QI('ما الانقسام الذي ينتج خلايا جنسية ؟', ['الانقسام المنصف (الميوزي)', 'الانقسام المتساوي', 'البناء الضوئي', 'الانتشار'], 'الانقسام المنصف ينتج الأمشاج بخلايا نصف عدد الكروموسومات.')
+  ],
+  history: [
+    QI('متى انتهت الحرب العالمية الثانية ؟', ['١٩٤٥م', '١٩٣٩م', '١٩١٨م', '١٩٥٠م'], 'انتهت الحرب العالمية الثانية سنة ١٩٤٥م.'),
+    QI('ما المنظمة التي تأسست بعد الحرب العالمية الثانية لحفظ السلام ؟', ['الأمم المتحدة', 'الاتحاد الأوروبي', 'الناتو', 'منظمة التجارة العالمية'], 'تأسست الأمم المتحدة سنة ١٩٤٥م لحفظ السلام والتعاون الدولي.'),
+    QI('في أي عام تأسست المملكة العربية السعودية ؟', ['١٩٣٢م', '١٩٢٥م', '١٩٤٥م', '١٩٠٢م'], 'أعلن الملك عبدالعزيز توحيد المملكة سنة ١٩٣٢م.')
+  ],
+  english: [
+    QI('اختر الصيغة الصحيحة: She said that she ___ tired.', ['was', 'is', 'will be', 'be'], 'في الكلام المنقول نرجع الزمن خطوة: is ← was.'),
+    QI('ما معنى unless ؟', ['ما لم', 'لأن', 'بعد', 'قبل'], 'unless تعني ما لم، وتستخدم في الشرط.'),
+    QI('ما الصيغة الصحيحة: I wish I ___ more time.', ['had', 'have', 'will have', 'has'], 'بعد wish نستخدم الماضي البسيط للتعبير عن أمنية في الحاضر.')
+  ],
+  programming: [
+    QI('ما وظيفة القائمة (list) في بايثون ؟', ['تخزين مجموعة عناصر', 'تشغيل الصوت', 'رسم الشاشة', 'إطفاء الجهاز'], 'القائمة تخزن عدة قيم يمكن الوصول إليها بفهرس.'),
+    QI('ما ناتج len("hello") ؟', ['٥', '٤', '٦', '١'], 'len ترجع عدد الحروف، وكلمة hello فيها ٥ حروف.'),
+    QI('كيف نعالج خطأ القسمة على صفر ؟', ['نتحقق من قيمة المقام قبل القسمة', 'نحذف البرنامج', 'نكرر القسمة', 'نغير اللغة'], 'يجب التأكد من أن المقام ليس صفراً لتجنب الخطأ.')
+  ],
+  networks: [
+    QI('ما الطبقة التي تحدد المسار في نموذج OSI ؟', ['طبقة الشبكة', 'طبقة التطبيقات', 'الطبقة الفيزيائية', 'طبقة الجلسة'], 'طبقة الشبكة مسؤولة عن التوجيه وعناوين IP.'),
+    QI('ما الفرق بين TCP وUDP ؟', ['TCP موثوق وUDP أسرع لكنه غير موثوق', 'UDP موثوق أكثر', 'لا فرق', 'TCP للفيديو فقط'], 'TCP يضمن وصول البيانات، أما UDP فلا يضمن ولكنه أسرع.'),
+    QI('ما أفضل ممارسة لحماية الحساب ؟', ['كلمة مرور قوية والتحقق بخطوتين', 'استخدام نفس كلمة المرور دائماً', 'مشاركة كلمة المرور', 'إيقاف التحديثات'], 'التحقق بخطوتين وكلمة مرور قوية يحميان الحساب من الاختراق.')
+  ]
+});
+
+
+/* ==================== 01c-questions-high.js ==================== */
+/* =========================================================================
+   أسئلة المرحلة الثانوية — الصفوف 10 إلى 12
+   يعاد توزيع بنك الأسئلة المتقدم على الصفوف، مع أسئلة ختامية للثالث ثانوي
+   ========================================================================= */
+
+const SENIOR_GRADE_SPLIT = {
+  10: [0, 1, 2],
+  11: [3, 4, 5],
+  12: [6, 7]
+};
+
+const SENIOR_CAPSTONES = {
+  math: QI('ما قيمة النهاية lim (س→٠) جا(س)/س ؟', ['١', '٠', '∞', 'غير موجودة'], 'النهاية الشهيرة جا(س)/س عندما تقترب س من الصفر تساوي ١.'),
+  physics: QI('ماذا ينص مبدأ حفظ الطاقة في نظام معزول ؟', ['الطاقة الكلية تبقى ثابتة', 'الطاقة تزداد دائماً', 'الطاقة تختفي', 'الطاقة تتحول إلى كتلة فقط'], 'في النظام المعزول تتحول الطاقة بين أشكالها لكن مجموعها يبقى ثابتاً.'),
+  chemistry: QI('ما وظيفة العامل الحفاز ؟', ['يسرع التفاعل دون أن يُستهلك', 'يبطئ التفاعل دائماً', 'يتحول إلى ناتج', 'يمنع التفاعل'], 'العامل الحفاز يقلل طاقة التنشيط ويسرع التفاعل دون أن يُستهلك.'),
+  biology: QI('في ماذا تُستخدم تقنية CRISPR ؟', ['تعديل الجينات بدقة', 'تصنيع البلاستيك', 'قياس الضغط', 'تحلية الماء'], 'CRISPR أداة لتعديل تسلسل DNA بدقة.'),
+  history: QI('ما الحدث الذي يُعد نهاية الحرب الباردة ؟', ['تفكك الاتحاد السوفييتي سنة ١٩٩١', 'بناء جدار برلين', 'بدء الحرب العالمية الأولى', 'معاهدة فرساي'], 'بتفكك الاتحاد السوفييتي سنة ١٩٩١ انتهت الحرب الباردة.'),
+  english: QI('Choose the correct form: If I had studied, I ___ passed.', ['would have', 'will have', 'have', 'had'], 'الشرط الثالث: If + had + p.p.، would have + p.p.'),
+  programming: QI('ما التعقيد الزمني للبحث الثنائي ؟', ['O(log n)', 'O(n)', 'O(n²)', 'O(1)'], 'البحث الثنائي ينصف نطاق البحث في كل خطوة، لذا تعقيده لوغاريتمي.'),
+  networks: QI('ما وظيفة جدار الحماية (firewall) ؟', ['تصفية حركة الشبكة ومنع الوصول غير المصرح', 'زيادة سرعة المعالج', 'تشفير كلمات المرور فقط', 'توسيع مساحة التخزين'], 'جدار الحماية يفحص حركة الشبكة ويسمح أو يمنع الاتصالات حسب القواعد.')
+};
+
+for (const [gradeText, indexes] of Object.entries(SENIOR_GRADE_SPLIT)) {
+  const grade = Number(gradeText);
+  const entries = {};
+  for (const subject of Object.keys(SUBJECT_META)) {
+    if (subject === 'mixed') continue;
+    const base = QUESTION_BANK[subject] || [];
+    const grouped = indexes.map((index) => base[index]).filter(Boolean);
+    if (grade === 12 && SENIOR_CAPSTONES[subject]) grouped.push(SENIOR_CAPSTONES[subject]);
+    if (grouped.length) entries[subject] = grouped;
+  }
+  registerGradeQuestions(grade, entries);
+}
+
+/* واجهة تشخيصية للاختبارات الآلية */
+if (typeof GAME === 'object' && GAME) {
+  GAME.gradeQuestionBank = GRADE_QUESTION_BANK;
+  GAME.nextQuestion = nextQuestion;
+  GAME.resetQuestionState = resetQuestionState;
 }
 
 
@@ -7934,7 +8582,10 @@ class PlayerController {
     if (nextKey === state.activeKey) return;
     const nextState = charactersState[nextKey];
     if (nextState.dead) {
-      if (!fromDeath) toast(nextKey === 'male' ? 'جيسون لم يعد قادراً على القتال' : 'لوسيا لم تعد قادرة على القتال', 'danger');
+      if (!fromDeath) {
+        const unavailable = nextKey === 'male' ? 'لم يعد قادراً على القتال' : 'لم تعد قادرة على القتال';
+        toast(`${characterDisplayName(nextKey)} ${unavailable}`, 'danger');
+      }
       return;
     }
     const prev = GAME.activeCharacter;
@@ -7954,7 +8605,7 @@ class PlayerController {
     }
     if (GAME.audio) GAME.audio.switchCharacter();
     if (!fromDeath) {
-      toast(nextKey === 'male' ? 'تم التبديل إلى جيسون — الرامي الهادئ' : 'تم التبديل إلى لوسيا — الظل السريع', nextKey === 'male' ? 'success' : 'amber');
+      toast(`تم التبديل إلى ${characterDisplayName(nextKey)} — ${CHARACTER_DEFS[nextKey].role}`, nextKey === 'male' ? 'success' : 'amber');
     }
     this.cancelReload();
     this.spread = 0;
@@ -8014,6 +8665,7 @@ class QuizSystem {
     this.questionEl = $('quiz-question');
     this.answersEl = $('quiz-answers');
     this.subjectEl = $('quiz-subject');
+    this.gradeEl = $('quiz-grade');
     this.stationKindEl = $('quiz-station-kind');
     this.stationLabelEl = $('quiz-station-label');
     this.timerText = $('quiz-timer-text');
@@ -8052,10 +8704,11 @@ class QuizSystem {
   open(station) {
     if (state.phase !== 'playing' || !station || station.solved) return;
     this.station = station;
-    this.question = nextQuestion(state.subject);
+    this.question = nextQuestion(state.subject, state.grade);
     this.answered = false;
     this.startedAt = performance.now();
-    this.duration = state.subject === 'mixed' ? 28 : 24;
+    const timeBonus = state.grade >= 10 ? 0 : state.grade >= 7 ? 2 : 4;
+    this.duration = (state.subject === 'mixed' ? 28 : 24) + timeBonus;
     this.deadline = this.startedAt + this.duration * 1000;
     state.phase = 'quiz';
 
@@ -8066,6 +8719,7 @@ class QuizSystem {
     this.subjectEl.textContent = this.question.subjectName;
     this.subjectEl.style.color = subj.color;
     this.subjectEl.style.borderColor = `${subj.color}55`;
+    if (this.gradeEl) this.gradeEl.textContent = stageForGrade(state.grade).label;
     this.stationKindEl.textContent = this.kindNames[station.kind] || 'قفل هولوجرامي';
     this.stationLabelEl.textContent = station.label;
     this.questionEl.textContent = this.question.question;
@@ -8201,7 +8855,13 @@ class HUDSystem {
       startSubjectGrid: $('start-subject-grid'),
       startSubjectButtons: $$('#start-subject-grid .subject-chip'),
       charCards: $$('#start-screen .char-card'),
+      charNameMale: $('char-name-male'),
+      charNameFemale: $('char-name-female'),
       photos: { male: $('photo-male'), female: $('photo-female') },
+      startName: $('start-name'),
+      startAge: $('start-age'),
+      startGrade: $('start-grade'),
+      startStageAge: $('start-stage-age'),
       menuClock: $('menu-clock'),
 
       hud: $('hud'),
@@ -8219,6 +8879,7 @@ class HUDSystem {
       objective: $('objective-text'),
       objectiveCount: $('objective-count'),
       objectiveDist: $('objective-dist'),
+      hudStage: $('hud-stage'),
       shardTrack: $('shard-track'),
       shardSegments: $$('#shard-track span'),
       minimap: $('minimap'),
@@ -8342,6 +9003,22 @@ class HUDSystem {
       if (savedChar === 'male' || savedChar === 'female') this.menuCharacter = savedChar;
       const savedSubject = sessionStorage.getItem('shadows-city-subject');
       if (savedSubject && SUBJECT_META[savedSubject]) this.pendingSubject = savedSubject;
+
+      const savedAge = Number(sessionStorage.getItem('shadows-city-age'));
+      if (Number.isFinite(savedAge) && savedAge >= 6 && savedAge <= 17) {
+        const stage = stageForAge(savedAge);
+        state.age = stage.age;
+        state.grade = stage.grade;
+      }
+
+      const savedNames = JSON.parse(sessionStorage.getItem('shadows-city-names') || 'null');
+      if (savedNames && typeof savedNames === 'object') {
+        for (const key of ['male', 'female']) {
+          if (typeof savedNames[key] === 'string') {
+            state.characterNames[key] = savedNames[key].replace(/[\r\n\t]/g, ' ').slice(0, 18);
+          }
+        }
+      }
     } catch (err) { /* التخزين قد يكون محظوراً */ }
 
     state.selectedCharacter = this.menuCharacter;
@@ -8349,6 +9026,81 @@ class HUDSystem {
     this.markCharacter(this.menuCharacter);
     this.markSubject(this.el.startSubjectGrid, this.pendingSubject);
     this.markSubject(this.el.subjectGrid, this.pendingSubject);
+    this.buildAgeOptions();
+    this.syncStageUI();
+    this.syncNameInput();
+    this.syncNameCards();
+  }
+
+  buildAgeOptions() {
+    if (!this.el.startAge) return;
+    this.el.startAge.innerHTML = '';
+    for (const stage of GRADE_STAGES) {
+      const option = document.createElement('option');
+      option.value = String(stage.age);
+      option.textContent = `${stage.age} سنوات`;
+      this.el.startAge.appendChild(option);
+    }
+    this.el.startAge.value = String(state.age);
+  }
+
+  syncStageUI() {
+    const stage = stageForGrade(state.grade);
+    if (this.el.startGrade) this.el.startGrade.textContent = stage.label;
+    if (this.el.startStageAge) this.el.startStageAge.textContent = `عمر ${stage.age} سنة`;
+    if (this.el.startAge && this.el.startAge.value !== String(stage.age)) {
+      this.el.startAge.value = String(stage.age);
+    }
+    if (this.el.hudStage) this.el.hudStage.textContent = stage.label;
+  }
+
+  syncNameCards() {
+    if (this.el.charNameMale) this.el.charNameMale.textContent = characterDisplayName('male');
+    if (this.el.charNameFemale) this.el.charNameFemale.textContent = characterDisplayName('female');
+  }
+
+  syncNameInput() {
+    if (!this.el.startName) return;
+    const defaultName = CHARACTER_DEFS[this.menuCharacter] ? CHARACTER_DEFS[this.menuCharacter].name : '';
+    const name = (state.characterNames[this.menuCharacter] || '').trim();
+    this.el.startName.value = name;
+    this.el.startName.placeholder = defaultName;
+    this.el.startName.setAttribute('aria-label', `اسم شخصية ${defaultName}`);
+  }
+
+  setCharacterName(key, value, persist = true) {
+    if (!CHARACTER_DEFS[key]) return;
+    const clean = String(value || '').replace(/[\r\n\t]/g, ' ').replace(/\s{2,}/g, ' ').slice(0, 18);
+    state.characterNames[key] = clean;
+    this.syncNameCards();
+    if (persist) this.persistIdentity();
+  }
+
+  setAge(age, persist = true) {
+    const stage = stageForAge(age);
+    state.age = stage.age;
+    state.grade = stage.grade;
+    this.syncStageUI();
+    if (typeof resetQuestionState === 'function') resetQuestionState();
+    if (persist) this.persistIdentity();
+    this.refreshCharacterUI();
+  }
+
+  persistIdentity() {
+    try {
+      sessionStorage.setItem('shadows-city-age', String(state.age));
+      sessionStorage.setItem('shadows-city-names', JSON.stringify(state.characterNames));
+    } catch (err) { /* التخزين قد يكون محظوراً */ }
+  }
+
+  finalizeIdentity() {
+    for (const key of ['male', 'female']) {
+      state.characterNames[key] = String(state.characterNames[key] || '').trim().slice(0, 18);
+    }
+    this.syncNameCards();
+    this.syncNameInput();
+    this.setAge(state.age, true);
+    this.persistIdentity();
   }
 
   markCharacter(key) {
@@ -8369,6 +9121,7 @@ class HUDSystem {
     this.menuCharacter = key;
     state.selectedCharacter = key;
     this.markCharacter(key);
+    this.syncNameInput();
     if (persist) {
       try { sessionStorage.setItem('shadows-city-character', key); } catch (err) { /* ignore */ }
     }
@@ -8391,6 +9144,29 @@ class HUDSystem {
     for (const card of this.el.charCards) {
       card.addEventListener('click', () => {
         this.setStartCharacter(card.dataset.char);
+        if (GAME.audio) GAME.audio.uiClick();
+      });
+    }
+
+    if (this.el.startName) {
+      this.el.startName.addEventListener('input', () => {
+        this.setCharacterName(this.menuCharacter, this.el.startName.value, false);
+      });
+      this.el.startName.addEventListener('change', () => {
+        this.setCharacterName(this.menuCharacter, this.el.startName.value, true);
+        this.syncNameInput();
+      });
+      this.el.startName.addEventListener('keydown', (e) => {
+        if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+          e.preventDefault();
+          this.el.startName.blur();
+        }
+      });
+    }
+
+    if (this.el.startAge) {
+      this.el.startAge.addEventListener('change', () => {
+        this.setAge(this.el.startAge.value, true);
         if (GAME.audio) GAME.audio.uiClick();
       });
     }
@@ -8522,6 +9298,9 @@ class HUDSystem {
     if (this.el.hud) this.el.hud.classList.add('hidden');
     this.setStartCharacter(this.menuCharacter, false);
     this.setSubject(this.pendingSubject, false);
+    this.syncStageUI();
+    this.syncNameCards();
+    this.syncNameInput();
   }
 
   beginMission() {
@@ -8536,6 +9315,7 @@ class HUDSystem {
       }
       this.setSubject(this.pendingSubject, true);
       this.setStartCharacter(this.menuCharacter, true);
+      this.finalizeIdentity();
       if (this.el.start) this.el.start.classList.add('hidden');
       this.showHUD();
       if (!GAME.startGame) throw new Error('نظام اللعبة لم يكتمل تحميله بعد');
@@ -8599,7 +9379,7 @@ class HUDSystem {
     const otherDef = CHARACTER_DEFS[otherKey];
     const otherState = charactersState[otherKey];
 
-    if (this.el.charName) this.el.charName.textContent = def.name;
+    if (this.el.charName) this.el.charName.textContent = characterDisplayName(key);
     if (this.el.charRole) this.el.charRole.textContent = def.role;
     if (this.el.charTag) this.el.charTag.textContent = def.en;
 
@@ -8617,7 +9397,7 @@ class HUDSystem {
     if (this.el.armorFill) this.el.armorFill.style.width = `${clamp(cs.armor / 100, 0, 1) * 100}%`;
     if (this.el.armorText) this.el.armorText.textContent = String(Math.round(cs.armor));
 
-    if (this.el.switchName) this.el.switchName.textContent = otherDef.name;
+    if (this.el.switchName) this.el.switchName.textContent = characterDisplayName(otherKey);
     if (this.el.switchPortrait) {
       const url = this.portraits[otherKey];
       this.el.switchPortrait.style.backgroundImage = url ? `url("${url}")` : 'linear-gradient(155deg,#2a1620,#04080d 70%)';
@@ -8630,7 +9410,7 @@ class HUDSystem {
       this.el.switchCard.style.opacity = otherState.dead ? '0.45' : '';
     }
 
-    if (this.el.abilityOwner) this.el.abilityOwner.textContent = def.name;
+    if (this.el.abilityOwner) this.el.abilityOwner.textContent = characterDisplayName(key);
     if (this.el.abilityName) this.el.abilityName.textContent = def.ability.name;
     if (this.el.abilityDesc) this.el.abilityDesc.textContent = def.ability.desc;
     if (this.el.abilityEmblem) this.el.abilityEmblem.textContent = def.ability.icon;
@@ -8691,6 +9471,7 @@ class HUDSystem {
     const playerPos = GAME.player ? GAME.player.position : { x: 0, z: 116 };
     this._mapPos.set(playerPos.x, 0, playerPos.z);
 
+    if (this.el.hudStage) this.el.hudStage.textContent = stageForGrade(state.grade).label;
     const filled = clamp(state.shards, 0, SHARDS_NEEDED);
     if (this.el.shardSegments) {
       this.el.shardSegments.forEach((seg, i) => seg.classList.toggle('filled', i < filled));
@@ -9093,6 +9874,8 @@ class HUDSystem {
     const stats = [
       ['النقاط', String(state.points)],
       ['الوقت', formatTime(state.elapsed)],
+      ['البطل', characterDisplayName(state.activeKey)],
+      ['المرحلة', stageForGrade(state.grade).label],
       ['الكائنات', String(state.kills)],
       ['الدقة', `${accuracy}%`],
       ['الشظايا', `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],
@@ -9333,6 +10116,8 @@ function restartGame() {
   try {
     sessionStorage.setItem('shadows-city-character', state.selectedCharacter);
     sessionStorage.setItem('shadows-city-subject', state.subject);
+    sessionStorage.setItem('shadows-city-age', String(state.age));
+    sessionStorage.setItem('shadows-city-names', JSON.stringify(state.characterNames));
   } catch (err) { /* ignore */ }
   window.location.reload();
 }

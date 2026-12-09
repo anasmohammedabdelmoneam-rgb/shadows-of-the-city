@@ -10,7 +10,13 @@ class HUDSystem {
       startSubjectGrid: $('start-subject-grid'),
       startSubjectButtons: $$('#start-subject-grid .subject-chip'),
       charCards: $$('#start-screen .char-card'),
+      charNameMale: $('char-name-male'),
+      charNameFemale: $('char-name-female'),
       photos: { male: $('photo-male'), female: $('photo-female') },
+      startName: $('start-name'),
+      startAge: $('start-age'),
+      startGrade: $('start-grade'),
+      startStageAge: $('start-stage-age'),
       menuClock: $('menu-clock'),
 
       hud: $('hud'),
@@ -28,6 +34,7 @@ class HUDSystem {
       objective: $('objective-text'),
       objectiveCount: $('objective-count'),
       objectiveDist: $('objective-dist'),
+      hudStage: $('hud-stage'),
       shardTrack: $('shard-track'),
       shardSegments: $$('#shard-track span'),
       minimap: $('minimap'),
@@ -151,6 +158,22 @@ class HUDSystem {
       if (savedChar === 'male' || savedChar === 'female') this.menuCharacter = savedChar;
       const savedSubject = sessionStorage.getItem('shadows-city-subject');
       if (savedSubject && SUBJECT_META[savedSubject]) this.pendingSubject = savedSubject;
+
+      const savedAge = Number(sessionStorage.getItem('shadows-city-age'));
+      if (Number.isFinite(savedAge) && savedAge >= 6 && savedAge <= 17) {
+        const stage = stageForAge(savedAge);
+        state.age = stage.age;
+        state.grade = stage.grade;
+      }
+
+      const savedNames = JSON.parse(sessionStorage.getItem('shadows-city-names') || 'null');
+      if (savedNames && typeof savedNames === 'object') {
+        for (const key of ['male', 'female']) {
+          if (typeof savedNames[key] === 'string') {
+            state.characterNames[key] = savedNames[key].replace(/[\r\n\t]/g, ' ').slice(0, 18);
+          }
+        }
+      }
     } catch (err) { /* التخزين قد يكون محظوراً */ }
 
     state.selectedCharacter = this.menuCharacter;
@@ -158,6 +181,81 @@ class HUDSystem {
     this.markCharacter(this.menuCharacter);
     this.markSubject(this.el.startSubjectGrid, this.pendingSubject);
     this.markSubject(this.el.subjectGrid, this.pendingSubject);
+    this.buildAgeOptions();
+    this.syncStageUI();
+    this.syncNameInput();
+    this.syncNameCards();
+  }
+
+  buildAgeOptions() {
+    if (!this.el.startAge) return;
+    this.el.startAge.innerHTML = '';
+    for (const stage of GRADE_STAGES) {
+      const option = document.createElement('option');
+      option.value = String(stage.age);
+      option.textContent = `${stage.age} سنوات`;
+      this.el.startAge.appendChild(option);
+    }
+    this.el.startAge.value = String(state.age);
+  }
+
+  syncStageUI() {
+    const stage = stageForGrade(state.grade);
+    if (this.el.startGrade) this.el.startGrade.textContent = stage.label;
+    if (this.el.startStageAge) this.el.startStageAge.textContent = `عمر ${stage.age} سنة`;
+    if (this.el.startAge && this.el.startAge.value !== String(stage.age)) {
+      this.el.startAge.value = String(stage.age);
+    }
+    if (this.el.hudStage) this.el.hudStage.textContent = stage.label;
+  }
+
+  syncNameCards() {
+    if (this.el.charNameMale) this.el.charNameMale.textContent = characterDisplayName('male');
+    if (this.el.charNameFemale) this.el.charNameFemale.textContent = characterDisplayName('female');
+  }
+
+  syncNameInput() {
+    if (!this.el.startName) return;
+    const defaultName = CHARACTER_DEFS[this.menuCharacter] ? CHARACTER_DEFS[this.menuCharacter].name : '';
+    const name = (state.characterNames[this.menuCharacter] || '').trim();
+    this.el.startName.value = name;
+    this.el.startName.placeholder = defaultName;
+    this.el.startName.setAttribute('aria-label', `اسم شخصية ${defaultName}`);
+  }
+
+  setCharacterName(key, value, persist = true) {
+    if (!CHARACTER_DEFS[key]) return;
+    const clean = String(value || '').replace(/[\r\n\t]/g, ' ').replace(/\s{2,}/g, ' ').slice(0, 18);
+    state.characterNames[key] = clean;
+    this.syncNameCards();
+    if (persist) this.persistIdentity();
+  }
+
+  setAge(age, persist = true) {
+    const stage = stageForAge(age);
+    state.age = stage.age;
+    state.grade = stage.grade;
+    this.syncStageUI();
+    if (typeof resetQuestionState === 'function') resetQuestionState();
+    if (persist) this.persistIdentity();
+    this.refreshCharacterUI();
+  }
+
+  persistIdentity() {
+    try {
+      sessionStorage.setItem('shadows-city-age', String(state.age));
+      sessionStorage.setItem('shadows-city-names', JSON.stringify(state.characterNames));
+    } catch (err) { /* التخزين قد يكون محظوراً */ }
+  }
+
+  finalizeIdentity() {
+    for (const key of ['male', 'female']) {
+      state.characterNames[key] = String(state.characterNames[key] || '').trim().slice(0, 18);
+    }
+    this.syncNameCards();
+    this.syncNameInput();
+    this.setAge(state.age, true);
+    this.persistIdentity();
   }
 
   markCharacter(key) {
@@ -178,6 +276,7 @@ class HUDSystem {
     this.menuCharacter = key;
     state.selectedCharacter = key;
     this.markCharacter(key);
+    this.syncNameInput();
     if (persist) {
       try { sessionStorage.setItem('shadows-city-character', key); } catch (err) { /* ignore */ }
     }
@@ -200,6 +299,29 @@ class HUDSystem {
     for (const card of this.el.charCards) {
       card.addEventListener('click', () => {
         this.setStartCharacter(card.dataset.char);
+        if (GAME.audio) GAME.audio.uiClick();
+      });
+    }
+
+    if (this.el.startName) {
+      this.el.startName.addEventListener('input', () => {
+        this.setCharacterName(this.menuCharacter, this.el.startName.value, false);
+      });
+      this.el.startName.addEventListener('change', () => {
+        this.setCharacterName(this.menuCharacter, this.el.startName.value, true);
+        this.syncNameInput();
+      });
+      this.el.startName.addEventListener('keydown', (e) => {
+        if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+          e.preventDefault();
+          this.el.startName.blur();
+        }
+      });
+    }
+
+    if (this.el.startAge) {
+      this.el.startAge.addEventListener('change', () => {
+        this.setAge(this.el.startAge.value, true);
         if (GAME.audio) GAME.audio.uiClick();
       });
     }
@@ -331,6 +453,9 @@ class HUDSystem {
     if (this.el.hud) this.el.hud.classList.add('hidden');
     this.setStartCharacter(this.menuCharacter, false);
     this.setSubject(this.pendingSubject, false);
+    this.syncStageUI();
+    this.syncNameCards();
+    this.syncNameInput();
   }
 
   beginMission() {
@@ -345,6 +470,7 @@ class HUDSystem {
       }
       this.setSubject(this.pendingSubject, true);
       this.setStartCharacter(this.menuCharacter, true);
+      this.finalizeIdentity();
       if (this.el.start) this.el.start.classList.add('hidden');
       this.showHUD();
       if (!GAME.startGame) throw new Error('نظام اللعبة لم يكتمل تحميله بعد');
@@ -408,7 +534,7 @@ class HUDSystem {
     const otherDef = CHARACTER_DEFS[otherKey];
     const otherState = charactersState[otherKey];
 
-    if (this.el.charName) this.el.charName.textContent = def.name;
+    if (this.el.charName) this.el.charName.textContent = characterDisplayName(key);
     if (this.el.charRole) this.el.charRole.textContent = def.role;
     if (this.el.charTag) this.el.charTag.textContent = def.en;
 
@@ -426,7 +552,7 @@ class HUDSystem {
     if (this.el.armorFill) this.el.armorFill.style.width = `${clamp(cs.armor / 100, 0, 1) * 100}%`;
     if (this.el.armorText) this.el.armorText.textContent = String(Math.round(cs.armor));
 
-    if (this.el.switchName) this.el.switchName.textContent = otherDef.name;
+    if (this.el.switchName) this.el.switchName.textContent = characterDisplayName(otherKey);
     if (this.el.switchPortrait) {
       const url = this.portraits[otherKey];
       this.el.switchPortrait.style.backgroundImage = url ? `url("${url}")` : 'linear-gradient(155deg,#2a1620,#04080d 70%)';
@@ -439,7 +565,7 @@ class HUDSystem {
       this.el.switchCard.style.opacity = otherState.dead ? '0.45' : '';
     }
 
-    if (this.el.abilityOwner) this.el.abilityOwner.textContent = def.name;
+    if (this.el.abilityOwner) this.el.abilityOwner.textContent = characterDisplayName(key);
     if (this.el.abilityName) this.el.abilityName.textContent = def.ability.name;
     if (this.el.abilityDesc) this.el.abilityDesc.textContent = def.ability.desc;
     if (this.el.abilityEmblem) this.el.abilityEmblem.textContent = def.ability.icon;
@@ -500,6 +626,7 @@ class HUDSystem {
     const playerPos = GAME.player ? GAME.player.position : { x: 0, z: 116 };
     this._mapPos.set(playerPos.x, 0, playerPos.z);
 
+    if (this.el.hudStage) this.el.hudStage.textContent = stageForGrade(state.grade).label;
     const filled = clamp(state.shards, 0, SHARDS_NEEDED);
     if (this.el.shardSegments) {
       this.el.shardSegments.forEach((seg, i) => seg.classList.toggle('filled', i < filled));
@@ -902,6 +1029,8 @@ class HUDSystem {
     const stats = [
       ['النقاط', String(state.points)],
       ['الوقت', formatTime(state.elapsed)],
+      ['البطل', characterDisplayName(state.activeKey)],
+      ['المرحلة', stageForGrade(state.grade).label],
       ['الكائنات', String(state.kills)],
       ['الدقة', `${accuracy}%`],
       ['الشظايا', `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],

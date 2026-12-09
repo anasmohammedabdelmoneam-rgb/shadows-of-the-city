@@ -136,6 +136,8 @@ function restartGame() {
   try {
     sessionStorage.setItem('shadows-city-character', state.selectedCharacter);
     sessionStorage.setItem('shadows-city-subject', state.subject);
+    sessionStorage.setItem('shadows-city-age', String(state.age));
+    sessionStorage.setItem('shadows-city-names', JSON.stringify(state.characterNames));
   } catch (err) { /* ignore */ }
   window.location.reload();
 }

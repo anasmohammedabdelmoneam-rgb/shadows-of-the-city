@@ -83,6 +83,7 @@ class Monster {
     this.walkPhase = rand(0, Math.PI * 2);
     this.growlTimer = rand(3, 9);
     this.flash = 0;
+    this.flinch = 0;
     this.hitMeshes = [];
     this.materials = [];
     this.killedByHeadshot = false;
@@ -342,6 +343,7 @@ class Monster {
     if (this.dead) return false;
     this.health -= damage;
     this.flash = 1;
+    this.flinch = Math.max(this.flinch, this.isSlasher ? 0.1 : headshot ? 0.42 : 0.24);
     this.state = 'chase';
     if (!headshot) this.lastKnown.copy(GAME.player ? GAME.player.position : this.group.position);
     if (GAME.fx && hitPoint) GAME.fx.blood(hitPoint);
@@ -389,9 +391,10 @@ class Monster {
     }
 
     if (this.flash > 0) {
-      this.flash = Math.max(0, this.flash - dt * 5);
-      this.skinMat.emissive.setRGB(this.flash * 0.8, this.flash * 0.03, this.flash * 0.02);
+      this.flash = Math.max(0, this.flash - dt * 7);
+      this.skinMat.emissive.setRGB(this.flash * 0.42, this.flash * 0.05, this.flash * 0.03);
     }
+    if (this.flinch > 0) this.flinch = Math.max(0, this.flinch - dt);
 
     this.attackCd -= dt;
     if (this.attackAnim > 0) {
@@ -469,6 +472,7 @@ class Monster {
       target = this.wanderTarget;
       speed = 1.1;
     }
+    if (this.flinch > 0) speed *= 0.3;
 
     if (target && speed > 0) {
       this.repathTimer -= dt;
@@ -504,7 +508,7 @@ class Monster {
     }
 
     // هجوم
-    if (this.state === 'chase' && dist < this.attackRange && this.attackCd <= 0) {
+    if (this.state === 'chase' && dist < this.attackRange && this.attackCd <= 0 && this.flinch <= 0) {
       this.attackCd = this.isSlasher ? 1.55 : this.isBrute ? 1.9 : 1.45;
       this.attackAnim = 0.55;
       this.attackHitDone = false;
@@ -560,7 +564,7 @@ class Monster {
       }
     }
 
-    this.chest.rotation.x = 0.16 + (chase ? 0.24 : 0.05) + Math.sin(this.walkPhase * 2) * 0.02;
+    this.chest.rotation.x = 0.16 + (chase ? 0.24 : 0.05) - this.flinch * 0.8 + Math.sin(this.walkPhase * 2) * 0.02;
     this.chest.rotation.z = Math.sin(this.walkPhase) * 0.06 * amp;
     this.chest.rotation.y = Math.sin(this.walkPhase) * 0.07 * amp;
     this.headGroup.rotation.x = -0.2 + (chase ? -0.1 : 0) + Math.sin(time * 0.8) * 0.04;
@@ -584,7 +588,6 @@ class MonsterSystem {
     this.scene = scene;
     this.nav = nav;
     this.list = [];
-    this.spawnTimer = rand(14, 22);
     this.spawnCount = 0;
     this.totalKills = 0;
     this.GAME = null;
@@ -598,7 +601,8 @@ class MonsterSystem {
   }
 
   spawn(position, variant = null) {
-    if (this.list.length >= MAX_MONSTERS + 3) return null;
+    const cap = variant === 'slasher' ? MAX_MONSTERS + 4 : MAX_MONSTERS + 2;
+    if (this.list.length >= cap) return null;
     const type = variant || (this.spawnCount > 6 && chance(0.22) ? 'brute' : 'stalker');
     const monster = new Monster(this, position, type);
     this.list.push(monster);
@@ -631,12 +635,12 @@ class MonsterSystem {
         any = true;
       }
     }
-    if (!any && spawnIfNeeded && this.aliveCount < MAX_MONSTERS) {
+    if (!any && spawnIfNeeded && this.aliveCount < MAX_MONSTERS - 1) {
       const spawnPos = this.nav.randomWalkableNear(position, 15, 25);
       this.spawn(spawnPos);
       const last = this.list[this.list.length - 1];
       if (last) last.alert(position);
-    } else if (spawnIfNeeded && this.aliveCount < MAX_MONSTERS && chance(0.35)) {
+    } else if (spawnIfNeeded && this.aliveCount < MAX_MONSTERS - 2 && chance(0.15)) {
       this.spawnAtSafeDistance(position, 18, 38);
     }
     return any;
@@ -703,11 +707,6 @@ class MonsterSystem {
   update(dt, time, playerPos, crouching) {
     for (const m of [...this.list]) {
       m.update(dt, time, playerPos, crouching);
-    }
-    this.spawnTimer -= dt;
-    if (this.spawnTimer <= 0 && state.phase === 'playing' && this.aliveCount < MAX_MONSTERS) {
-      this.spawnTimer = rand(16, 30);
-      this.spawnAtSafeDistance(playerPos, 42, 100);
     }
   }
 }

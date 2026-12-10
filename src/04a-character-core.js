@@ -277,10 +277,10 @@ class Character {
     this.mats.skin = new THREE.MeshPhysicalMaterial({
       map: skinTex,
       color: 0xffffff,
-      roughness: 0.56,
+      roughness: 0.54,
       metalness: 0.02,
-      clearcoat: 0.09,
-      clearcoatRoughness: 0.48,
+      clearcoat: 0.14,
+      clearcoatRoughness: 0.38,
       sheen: 0.18,
       sheenColor: new THREE.Color(isFemale ? 0xdba894 : 0xd0a080),
       sheenRoughness: 0.72,

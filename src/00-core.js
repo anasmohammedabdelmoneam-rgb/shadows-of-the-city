@@ -144,7 +144,12 @@ function setShadow(object, cast = true, receive = true) {
 /* ------------------------------- إعدادات وثوابت ------------------------------- */
 const GAME_VERSION = '1.0.0';
 const SHARDS_NEEDED = 5;
-const MAX_MONSTERS = 11;
+const MAX_MONSTERS = 6;
+const MIDDLE_GRADES = [7, 8, 9];
+const MIN_GRADE = 7;
+const MAX_GRADE = 9;
+const MIDDLE_AGE_MIN = 12;
+const MIDDLE_AGE_MAX = 14;
 
 const SUBJECT_META = {
   math:       { name: 'الرياضيات', en: 'MATH', icon: '∑', color: '#58e6ff' },
@@ -221,18 +226,28 @@ const GRADE_STAGES = [
 
 const STAGE_BY_AGE = new Map(GRADE_STAGES.map((stage) => [stage.age, stage]));
 const STAGE_BY_GRADE = new Map(GRADE_STAGES.map((stage) => [stage.grade, stage]));
+const MIDDLE_STAGES = GRADE_STAGES.filter((stage) => MIDDLE_GRADES.includes(stage.grade));
 const DEFAULT_AGE = 12;
 
-function stageForAge(age) {
+function clampGrade(grade) {
+  const n = Math.round(Number(grade));
+  if (!Number.isFinite(n)) return MIN_GRADE;
+  return clamp(n, MIN_GRADE, MAX_GRADE);
+}
+
+function clampAge(age) {
   const n = Math.round(Number(age));
-  if (STAGE_BY_AGE.has(n)) return STAGE_BY_AGE.get(n);
-  if (n < 6) return GRADE_STAGES[0];
-  if (n > 17) return GRADE_STAGES[GRADE_STAGES.length - 1];
-  return GRADE_STAGES.find((stage) => stage.age === n) || GRADE_STAGES[6];
+  if (!Number.isFinite(n)) return DEFAULT_AGE;
+  return clamp(n, MIDDLE_AGE_MIN, MIDDLE_AGE_MAX);
+}
+
+function stageForAge(age) {
+  const n = clampAge(age);
+  return STAGE_BY_GRADE.get(clampGrade(n - 5)) || STAGE_BY_GRADE.get(MIN_GRADE);
 }
 
 function stageForGrade(grade) {
-  return STAGE_BY_GRADE.get(Math.round(Number(grade))) || GRADE_STAGES[6];
+  return STAGE_BY_GRADE.get(clampGrade(grade)) || STAGE_BY_GRADE.get(MIN_GRADE);
 }
 
 const SETTINGS = {
@@ -296,9 +311,9 @@ function characterDisplayName(key) {
 }
 
 const playerStats = {
-  ammoMag: 12,
-  ammoReserve: 72,
-  magSize: 12,
+  ammoMag: 30,
+  ammoReserve: 90,
+  magSize: 30,
   reloading: false,
   reloadEnd: 0,
   flashlight: true,
@@ -351,8 +366,14 @@ window.GAME_STATE = state;
 GAME.settings = SETTINGS;
 GAME.playerStats = playerStats;
 GAME.charactersState = charactersState;
-GAME.schoolStages = GRADE_STAGES;
+GAME.MAX_MONSTERS = MAX_MONSTERS;
+GAME.MIDDLE_GRADES = MIDDLE_GRADES;
+GAME.schoolStages = MIDDLE_STAGES;
+GAME.middleGrades = MIDDLE_GRADES;
 GAME.stageForAge = stageForAge;
+GAME.stageForGrade = stageForGrade;
+GAME.clampAge = clampAge;
+GAME.clampGrade = clampGrade;
 GAME.characterDisplayName = characterDisplayName;
 
 /* ------------------------------- معالجة الأخطاء ------------------------------- */

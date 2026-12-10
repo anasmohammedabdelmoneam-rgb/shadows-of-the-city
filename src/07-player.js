@@ -79,6 +79,9 @@ class PlayerController {
     this._muzzle = new THREE.Vector3();
     this._hitPoint = new THREE.Vector3();
     this._camPos = new THREE.Vector3();
+    this._aimTarget = new THREE.Vector3();
+    this._aimChest = new THREE.Vector3();
+    this._aimProbe = new THREE.Vector3();
 
     const shape = new CANNON.Box(new CANNON.Vec3(0.33, 0.9, 0.33));
     this.body = new CANNON.Body({
@@ -578,15 +581,15 @@ class PlayerController {
     if (GAME.audio) GAME.audio.gunshot();
     char.flashMuzzle();
     this.addShake(0.28);
-    this.spread = Math.min(0.09, this.spread + 0.021);
+    this.spread = Math.min(0.055, this.spread + 0.012);
     playerStats.spread = this.spread;
-    this.pitch = clamp(this.pitch + rand(0.01, 0.022), -1.12, 1.05);
+    this.pitch = clamp(this.pitch + rand(0.006, 0.013), -1.12, 1.05);
 
     const cam = this.camera;
     const origin = cam.position.clone();
     const dir = cam.getWorldDirection(new THREE.Vector3());
-    const moveSpread = playerStats.aiming ? 0.0016 : this.grounded ? (Math.hypot(this.body.velocity.x, this.body.velocity.z) > 5 ? 0.012 : 0.0055) : 0.01;
-    const totalSpread = moveSpread + this.spread * 0.55 + (playerStats.crouching ? -0.001 : 0);
+    const moveSpread = playerStats.aiming ? 0.0008 : this.grounded ? (Math.hypot(this.body.velocity.x, this.body.velocity.z) > 5 ? 0.008 : 0.0032) : 0.007;
+    const totalSpread = moveSpread + this.spread * 0.5 + (playerStats.crouching ? -0.0012 : 0);
     dir.x += rand(-totalSpread, totalSpread);
     dir.y += rand(-totalSpread, totalSpread);
     dir.z += rand(-totalSpread, totalSpread);
@@ -630,15 +633,29 @@ class PlayerController {
       }
     }
 
+    // مساعدة تصويب خفيفة: إن مرّت الطلقة بجانب الهدف بدقة، نلتقط أقرب كائن
+    // داخل مخروط ضيق مع التحقق من عدم وجود جدار يحجبه.
+    if (!hitMonster) {
+      const assist = this.findAimAssistTarget(origin, dir, cityTargets);
+      if (assist) {
+        hitMonster = assist.monster;
+        hitData = assist.hit;
+        endPoint = assist.point.clone();
+      }
+    }
+
     if (hitMonster && hitData) {
       const headshot = !!hitData.object.userData.head;
       const multiplier = hitData.object.userData.damageMultiplier ?? 1;
-      const base = 24;
+      const base = 34;
       const focus = GAME.focusActive ? 2 : 1;
       const damage = base * multiplier * (headshot ? 2.3 : 1) * focus;
       const killed = hitMonster.hit(damage, headshot, hitData.point);
       state.shotsHit++;
-      if (GAME.hud) GAME.hud.showHitmarker(killed);
+      if (GAME.hud) {
+        GAME.hud.showHitmarker(killed);
+        GAME.hud.showDamageNumber(hitData.point, damage, { headshot, kill: killed });
+      }
       if (GAME.audio) GAME.audio.impact();
       if (GAME.fx) GAME.fx.blood(hitData.point);
       if (killed && GAME.audio) GAME.audio.pickup();
@@ -653,9 +670,53 @@ class PlayerController {
     }
 
     if (GAME.monsterSystem) {
-      GAME.monsterSystem.alertAt(new THREE.Vector3(this.body.position.x, 0, this.body.position.z), 42, false);
+      GAME.monsterSystem.alertAt(new THREE.Vector3(this.body.position.x, 0, this.body.position.z), 28, false);
     }
     playerStats.timeSinceShot = 0;
+  }
+
+  findAimAssistTarget(origin, dir, cityTargets) {
+    if (!GAME.monsterSystem) return null;
+    let best = null;
+    let bestDot = 0.992;
+    const chest = this._aimChest;
+    const probe = this._aimProbe;
+    for (const m of GAME.monsterSystem.list) {
+      if (m.dead || !m.chest) continue;
+      m.chest.getWorldPosition(chest);
+      probe.copy(chest).sub(origin);
+      const dist = probe.length();
+      if (dist < 0.5 || dist > 55) continue;
+      probe.multiplyScalar(1 / dist);
+      const dot = probe.dot(dir);
+      if (dot < bestDot) continue;
+
+      // لا نمرر الطلقة عبر جدار أو سيارة
+      this.raycaster.set(origin, probe);
+      this.raycaster.far = dist;
+      const blockers = this.raycaster.intersectObjects(cityTargets, false);
+      if (blockers.length && blockers[0].distance < dist - 0.35) continue;
+
+      best = m;
+      bestDot = dot;
+    }
+    if (!best) return null;
+
+    best.chest.getWorldPosition(chest);
+    probe.copy(chest).sub(origin);
+    const dist = probe.length();
+    probe.multiplyScalar(1 / dist);
+    this.raycaster.set(origin, probe);
+    this.raycaster.far = dist + 1.5;
+    const hits = this.raycaster.intersectObjects(best.hitMeshes, false);
+    if (hits.length) return { monster: best, hit: hits[0], point: hits[0].point };
+
+    // احتياط أخير: إصابة جذع مؤكدة عند تطابق التصويب
+    const synthetic = {
+      point: chest.clone(),
+      object: { userData: { monster: best, head: false, damageMultiplier: 1 } }
+    };
+    return { monster: best, hit: synthetic, point: synthetic.point };
   }
 
   startReloadIfEmpty() {

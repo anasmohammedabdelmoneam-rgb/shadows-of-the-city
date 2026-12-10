@@ -64,6 +64,10 @@ class HUDSystem {
 
       crosshair: $('crosshair'),
       hitmarker: $('hitmarker'),
+      damageNumbers: $('damage-numbers'),
+      bossBar: $('boss-bar'),
+      bossFill: $('boss-fill'),
+      bossHp: $('boss-hp'),
       interaction: $('interaction-prompt'),
       interactionLabel: $('interaction-label'),
       help: $('hud-help'),
@@ -118,6 +122,7 @@ class HUDSystem {
     this._lastClock = '';
     this._mapPos = new THREE.Vector3();
     this._mapTmp = new THREE.Vector3();
+    this._dmgVec = new THREE.Vector3();
 
     this.buildModalSubjects();
     this.restoreSelections();
@@ -160,7 +165,7 @@ class HUDSystem {
       if (savedSubject && SUBJECT_META[savedSubject]) this.pendingSubject = savedSubject;
 
       const savedAge = Number(sessionStorage.getItem('shadows-city-age'));
-      if (Number.isFinite(savedAge) && savedAge >= 6 && savedAge <= 17) {
+      if (Number.isFinite(savedAge) && savedAge >= MIDDLE_AGE_MIN && savedAge <= MIDDLE_AGE_MAX) {
         const stage = stageForAge(savedAge);
         state.age = stage.age;
         state.grade = stage.grade;
@@ -190,10 +195,10 @@ class HUDSystem {
   buildAgeOptions() {
     if (!this.el.startAge) return;
     this.el.startAge.innerHTML = '';
-    for (const stage of GRADE_STAGES) {
+    for (const stage of MIDDLE_STAGES) {
       const option = document.createElement('option');
       option.value = String(stage.age);
-      option.textContent = `${stage.age} ${stage.age <= 10 ? 'سنوات' : 'سنة'}`;
+      option.textContent = `${stage.age} سنة · ${stage.label}`;
       this.el.startAge.appendChild(option);
     }
     this.el.startAge.value = String(state.age);
@@ -202,7 +207,7 @@ class HUDSystem {
   syncStageUI() {
     const stage = stageForGrade(state.grade);
     if (this.el.startGrade) this.el.startGrade.textContent = stage.label;
-    if (this.el.startStageAge) this.el.startStageAge.textContent = `عمر ${stage.age} ${stage.age <= 10 ? 'سنوات' : 'سنة'}`;
+    if (this.el.startStageAge) this.el.startStageAge.textContent = `عمر ${stage.age} سنة · ${stage.band}`;
     if (this.el.startAge && this.el.startAge.value !== String(stage.age)) {
       this.el.startAge.value = String(stage.age);
     }
@@ -707,6 +712,7 @@ class HUDSystem {
     this.updateObjective();
     this.updateAbility();
     this.updateInteraction();
+    this.updateBossBar();
 
     if (this._helpTimer >= 0) {
       this._helpTimer += dt;
@@ -1115,6 +1121,50 @@ class HUDSystem {
       el.style.transition = 'opacity .65s ease';
       el.style.opacity = '0';
     }, 50);
+  }
+
+  updateBossBar() {
+    const bar = this.el.bossBar;
+    if (!bar) return;
+    const boss = GAME.monsterSystem && GAME.monsterSystem.list.find((m) => m.isSlasher && !m.dead);
+    if (!boss) {
+      if (!bar.classList.contains('hidden')) bar.classList.add('hidden');
+      return;
+    }
+    const player = GAME.player;
+    const dist = player ? boss.group.position.distanceTo(player.position) : 999;
+    const engaged = boss.state === 'chase' || boss.state === 'search' || dist < 42;
+    bar.classList.toggle('hidden', !engaged);
+    if (!engaged) return;
+    const ratio = clamp(boss.health / boss.maxHealth, 0, 1);
+    if (this.el.bossFill) this.el.bossFill.style.width = `${(ratio * 100).toFixed(1)}%`;
+    if (this.el.bossHp) {
+      const hp = Math.max(0, Math.ceil(boss.health));
+      if (this.el.bossHp.textContent !== String(hp)) this.el.bossHp.textContent = String(hp);
+    }
+  }
+
+  showDamageNumber(worldPos, amount, options = {}) {
+    const container = this.el.damageNumbers;
+    const camera = GAME.camera;
+    if (!container || !camera || !worldPos) return;
+    const projected = this._dmgVec.copy(worldPos).project(camera);
+    if (projected.z < -1 || projected.z > 1) return;
+    const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
+    if (x < -40 || y < -40 || x > window.innerWidth + 40 || y > window.innerHeight + 40) return;
+
+    while (container.childElementCount > 18) container.removeChild(container.firstChild);
+
+    const el = document.createElement('span');
+    el.className = `dmg-num${options.headshot ? ' head' : ''}${options.kill ? ' kill' : ''}`;
+    const value = Math.max(1, Math.round(amount));
+    el.textContent = options.kill ? `${value} ✕` : options.headshot ? `${value}!` : String(value);
+    el.style.left = `${x.toFixed(1)}px`;
+    el.style.top = `${y.toFixed(1)}px`;
+    el.style.setProperty('--dx', `${(rand(-16, 16)).toFixed(0)}px`);
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 900);
   }
 
   showHitmarker(kill = false) {

@@ -54,8 +54,8 @@ function startGame(charKey) {
   player.mouse.left = false;
   player.mouse.right = false;
 
-  playerStats.ammoMag = 12;
-  playerStats.ammoReserve = 72;
+  playerStats.ammoMag = 30;
+  playerStats.ammoReserve = 90;
   playerStats.reloading = false;
   playerStats.flashlight = true;
   playerStats.aiming = false;
@@ -86,9 +86,9 @@ function startGame(charKey) {
   GAME.camera.updateProjectionMatrix();
 
   if (GAME.monsterSystem) {
+    for (const m of GAME.monsterSystem.list) m.dispose();
     GAME.monsterSystem.list.length = 0;
     GAME.monsterSystem.spawnCount = 0;
-    GAME.monsterSystem.spawnTimer = rand(18, 28);
     GAME.monsterSystem.populate(player.position, 5);
   }
 

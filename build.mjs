@@ -23,8 +23,11 @@ function formatBytes(bytes) {
 }
 
 async function main() {
+  // اللعبة مخصصة للمرحلة المتوسطة فقط (الصفوف 7–9)، لذا لا نضمّن بنوك
+  // أسئلة الابتدائي والثانوي في الملف النهائي.
+  const excluded = new Set(['01a-questions-primary.js', '01c-questions-high.js']);
   const files = readdirSync(srcDir)
-    .filter((name) => name.endsWith('.js'))
+    .filter((name) => name.endsWith('.js') && !excluded.has(name))
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 
   if (files.length === 0) throw new Error('لم يتم العثور على أي ملفات JavaScript داخل src/');

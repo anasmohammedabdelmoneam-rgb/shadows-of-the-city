@@ -102,13 +102,13 @@
               <input id="start-name" type="text" maxlength="18" placeholder="جيسون" autocomplete="off" spellcheck="false" dir="auto">
             </label>
             <label class="setup-field age-field" for="start-age">
-              <span>العمر</span>
+              <span>العمر — المرحلة المتوسطة فقط</span>
               <select id="start-age" aria-label="اختيار العمر"></select>
             </label>
             <div class="stage-chip" id="start-stage">
               <span>المرحلة الدراسية</span>
               <b id="start-grade">الأول متوسط</b>
-              <small id="start-stage-age">عمر 12 سنة</small>
+              <small id="start-stage-age">عمر 12 سنة · المرحلة المتوسطة</small>
             </div>
           </div>
         </div>
@@ -193,6 +193,17 @@
     </div>
   </div>
 
+  <div id="boss-bar" class="hidden">
+    <div class="boss-head">
+      <span class="boss-kicker">VILLA 13</span>
+      <b>الجلاد</b>
+      <em id="boss-hp">320</em>
+    </div>
+    <div class="boss-track"><i id="boss-fill"></i></div>
+  </div>
+
+  <div id="damage-numbers"></div>
+
   <div class="hud-bottom">
     <div class="hud-bl">
       <div class="switch-card glass" id="switch-card">
@@ -230,7 +241,7 @@
           </svg>
           <span class="weapon-light" id="weapon-light">CARBINE</span>
         </div>
-        <div class="ammo-line"><b id="ammo-mag">12</b><span>/</span><i id="ammo-reserve">60</i><small>5.56MM</small></div>
+        <div class="ammo-line"><b id="ammo-mag">30</b><span>/</span><i id="ammo-reserve">90</i><small>5.56MM</small></div>
         <div class="weapon-foot"><span>M4A1 <em>CARBINE</em></span><span id="fire-mode">SEMI</span></div>
         <div class="reload-track" id="reload-track"><i></i></div>
       </div>

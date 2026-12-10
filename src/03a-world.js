@@ -27,7 +27,7 @@ function createRenderer() {
   renderer.shadowMap.enabled = SETTINGS.quality !== 'low';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.14;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   return renderer;
 }
@@ -35,7 +35,7 @@ function createRenderer() {
 /* ------------------------------- السماء والقمر ------------------------------- */
 function buildEnvironment(scene, renderer) {
   scene.background = new THREE.Color(0x02040a);
-  scene.fog = new THREE.FogExp2(0x040a10, 0.017);
+  scene.fog = new THREE.FogExp2(0x040a10, 0.0145);
 
   // بيئة انعكاسات PBR: سماء ليلية مع توهج مدينة عند الأفق
   const envCanvas = document.createElement('canvas');
@@ -205,7 +205,7 @@ function buildEnvironment(scene, renderer) {
   moonDisc.scale.set(24, 24, 1);
   scene.add(moonDisc);
 
-  const moonLight = new THREE.DirectionalLight(0x9fb9e3, 1.15);
+  const moonLight = new THREE.DirectionalLight(0x9fb9e3, 1.28);
   moonLight.position.copy(moonDir.clone().multiplyScalar(130));
   moonLight.castShadow = SETTINGS.quality !== 'low';
   moonLight.shadow.mapSize.set(SETTINGS.quality === 'high' ? 2048 : 1024, SETTINGS.quality === 'high' ? 2048 : 1024);
@@ -222,11 +222,11 @@ function buildEnvironment(scene, renderer) {
   moonLight.target = moonTarget;
   scene.add(moonLight);
 
-  const fill = new THREE.DirectionalLight(0x3a5f86, 0.3);
+  const fill = new THREE.DirectionalLight(0x3a5f86, 0.34);
   fill.position.set(60, 40, 70);
   scene.add(fill);
 
-  const hemi = new THREE.HemisphereLight(0x2b4764, 0x04050a, 0.4);
+  const hemi = new THREE.HemisphereLight(0x2b4764, 0x04050a, 0.46);
   scene.add(hemi);
 
   GAME.sky = sky;

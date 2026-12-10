@@ -345,6 +345,7 @@ body.locked #game-canvas{cursor:none}
 .hud-help b{font-family:var(--num);color:rgba(200,232,247,.7);font-size:.5rem;margin-left:2px}
 .hud-help.hide{opacity:0}
 #toast-stack{position:fixed;top:128px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:7px;align-items:center;z-index:20;pointer-events:none;width:max-content;max-width:90vw}
+body.boss-active #toast-stack{top:var(--boss-toast-top,184px)}
 .toast{padding:8px 16px;border-radius:4px;background:rgba(4,12,18,.82);border:1px solid rgba(88,230,255,.24);border-right:2px solid var(--cyan);font-size:.68rem;color:rgba(229,246,255,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:toastIn .28s ease both;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 .toast.danger{border-color:rgba(255,83,100,.28);border-right-color:var(--red);color:#ffd7db}
 .toast.success{border-color:rgba(112,255,176,.25);border-right-color:var(--green);color:#d9ffeb}

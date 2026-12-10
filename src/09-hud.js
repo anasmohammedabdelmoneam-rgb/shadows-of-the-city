@@ -123,6 +123,7 @@ class HUDSystem {
     this._mapPos = new THREE.Vector3();
     this._mapTmp = new THREE.Vector3();
     this._dmgVec = new THREE.Vector3();
+    this._bossEngaged = false;
 
     this.buildModalSubjects();
     this.restoreSelections();
@@ -397,6 +398,10 @@ class HUDSystem {
         this.closeSubjectPicker(false);
       }
     }, true);
+
+    window.addEventListener('resize', () => {
+      if (this._bossEngaged) this.positionBossBar();
+    });
   }
 
   bindSettings() {
@@ -1123,18 +1128,37 @@ class HUDSystem {
     }, 50);
   }
 
+  positionBossBar() {
+    const bar = this.el.bossBar;
+    if (!bar) return;
+    // نضع الشريط أسفل البطاقات العلوية الظاهرة فعلياً حتى لا يتداخل معها بأي مقاس شاشة
+    let top = window.innerWidth <= 640 ? 78 : window.innerWidth <= 900 ? 96 : 128;
+    let bottom = 0;
+    for (const selector of ['.objective-card', '.player-card']) {
+      const el = document.querySelector(selector);
+      if (!el) continue;
+      const style = getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+      bottom = Math.max(bottom, el.getBoundingClientRect().bottom);
+    }
+    if (bottom > 0) top = Math.max(bottom + 8, top);
+    bar.style.top = `${Math.round(top)}px`;
+    document.documentElement.style.setProperty('--boss-toast-top', `${Math.round(top + bar.offsetHeight + 8)}px`);
+  }
+
   updateBossBar() {
     const bar = this.el.bossBar;
     if (!bar) return;
     const boss = GAME.monsterSystem && GAME.monsterSystem.list.find((m) => m.isSlasher && !m.dead);
-    if (!boss) {
-      if (!bar.classList.contains('hidden')) bar.classList.add('hidden');
-      return;
-    }
     const player = GAME.player;
-    const dist = player ? boss.group.position.distanceTo(player.position) : 999;
-    const engaged = boss.state === 'chase' || boss.state === 'search' || dist < 42;
+    const dist = player && boss ? boss.group.position.distanceTo(player.position) : 999;
+    const engaged = !!boss && (boss.state === 'chase' || boss.state === 'search' || dist < 42);
     bar.classList.toggle('hidden', !engaged);
+    if (engaged !== this._bossEngaged) {
+      this._bossEngaged = engaged;
+      document.body.classList.toggle('boss-active', engaged);
+      if (engaged) this.positionBossBar();
+    }
     if (!engaged) return;
     const ratio = clamp(boss.health / boss.maxHealth, 0, 1);
     if (this.el.bossFill) this.el.bossFill.style.width = `${(ratio * 100).toFixed(1)}%`;

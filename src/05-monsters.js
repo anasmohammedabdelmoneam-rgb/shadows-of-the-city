@@ -391,8 +391,10 @@ class Monster {
     }
 
     if (this.flash > 0) {
-      this.flash = Math.max(0, this.flash - dt * 7);
-      this.skinMat.emissive.setRGB(this.flash * 0.42, this.flash * 0.05, this.flash * 0.03);
+      this.flash = Math.max(0, this.flash - dt * 9);
+      // وميض دافئ خافت بدل الأحمر الصريح حتى يبدو الاصطدام واقعياً
+      this.skinMat.emissive.setRGB(this.flash * 0.26, this.flash * 0.17, this.flash * 0.12);
+      if (this.flash === 0) this.skinMat.emissive.setRGB(0, 0, 0);
     }
     if (this.flinch > 0) this.flinch = Math.max(0, this.flinch - dt);
 

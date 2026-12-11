@@ -67,6 +67,26 @@ class ChapterSystem {
     sprite.scale.set(5.2, 5.2, 1);
     GAME.scene.add(sprite);
     this._bossSealSprite = sprite;
+
+    // رقم الفصل الخامس فوق بوابة الفيلا
+    const marker = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: makeTextTexture('05', {
+        w: 256,
+        h: 256,
+        size: 168,
+        color: '#ffffff',
+        glow: '#ff7a5c',
+        stroke: '#ff7a5c'
+      }),
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false
+    }));
+    marker.position.set(gate.x, 12.4, gate.z);
+    marker.scale.set(3.8, 3.8, 1);
+    marker.renderOrder = 6;
+    GAME.scene.add(marker);
+    this._villaMarker = marker;
   }
 
   openVillaSeal() {
@@ -82,6 +102,10 @@ class ChapterSystem {
     if (this._bossSealSprite) {
       this._bossSealSprite.material.color.setHex(0xffb45c);
       this._bossSealSprite.scale.set(7, 7, 1);
+    }
+    if (this._villaMarker) {
+      this._villaMarker.material.color.setHex(0xffd166);
+      this._villaMarker.scale.set(4.2, 4.2, 1);
     }
     if (this.villa) this.villa.sealed = false;
   }
@@ -103,10 +127,15 @@ class ChapterSystem {
     if (first) first.setStatus('active');
     this.bossSealed = true;
     this.openVillaSealIfDone(false);
-    this.showBanner('CHAPTER 01 // MUNICIPAL OFFICE', 'المبنى الإداري', 'الفصل الأول — ادخل المبنى وطهّر الموقع');
+    this.showBanner(
+      'CHAPTER 01 // MUNICIPAL OFFICE',
+      'المبنى الإداري',
+      first ? `الموقع: ${first.def.district} — ادخل المبنى وطهّر الموقع` : 'الفصل الأول — ادخل المبنى وطهّر الموقع'
+    );
     setTimeout(() => {
       if (state.phase === 'playing') {
-        toast('الفصل الأول: ادخل المبنى الإداري الموجّه بالعمود الضوئي', 'success');
+        const where = first ? ` في ${first.def.district}` : '';
+        toast(`الفصل الأول: ادخل المبنى الإداري${where} — اتبع العمود الضوئي`, 'success');
       }
     }, 2200);
   }
@@ -158,7 +187,7 @@ class ChapterSystem {
         const target = bossAlive ? this.boss.group.position : (this.villa ? this.villa.trigger : null);
         return {
           title: 'الفصل الخامس: أسقط الجلاد',
-          detail: bossAlive ? 'الجلاد يطاردك — لا تدعه يمسك بك' : 'الجلاد يسقط… انتهى الليل',
+          detail: bossAlive ? 'الجلاد يطاردك داخل فيلا 13 — لا تدعه يمسك بك' : 'الجلاد يسقط… انتهى الليل',
           target,
           count: countLabel,
           kills: 1,
@@ -168,7 +197,7 @@ class ChapterSystem {
       const gate = this.villa && this.villa.gate ? this.villa.gate : null;
       return {
         title: 'الفصل الخامس: ادخل فيلا 13',
-        detail: gate ? `بوابة الفيلا على بعد ${Math.round(Math.hypot(gate.x - player.x, gate.z - player.z))} م — الجلاد ينتظر` : 'اتجه إلى فيلا 13',
+        detail: gate ? `الموقع: الحي الجنوبي — بوابة الفيلا على بعد ${Math.round(Math.hypot(gate.x - player.x, gate.z - player.z))} م` : 'اتجه إلى فيلا 13 في الحي الجنوبي',
         target: gate,
         count: countLabel
       };
@@ -203,7 +232,7 @@ class ChapterSystem {
 
     return {
       title: site.chapterTitle,
-      detail: `${site.name} على بعد ${distTo(site.entrance)} م — اتبع العمود الضوئي وادخل`,
+      detail: `الموقع: ${site.def.district} — ${site.name} على بعد ${distTo(site.entrance)} م، اتبع العمود الضوئي وادخل`,
       target: site.entrance,
       count: countLabel
     };
@@ -261,18 +290,22 @@ class ChapterSystem {
       site.coreGlow.position.y = site.core.position.y;
       site.pedestalTrim.rotation.z += dt * 0.25;
       site.haloMat.opacity = (site.status === 'locked' ? 0.32 : 0.7) + Math.sin(t * 2.2 + site.chapter) * 0.16;
+      if (site.chapterSprite) {
+        site.chapterSprite.position.y = 16.4 + Math.sin(t * 1.1 + site.chapter) * 0.28;
+      }
       if (site.sealField.visible) {
         site.sealMat.opacity = 0.38 + Math.sin(t * 3.1 + site.chapter) * 0.14;
-      }
-      if (site.glow && site.glow.visible) {
-        site.glow.intensity = 10 + Math.sin(t * 4 + site.chapter) * 3;
       }
     }
   }
 
   animateVillaSeal(dt) {
-    if (!this._bossSealField || !this._bossSealField.visible) return;
     const t = GAME.time;
+    if (this._villaMarker) {
+      this._villaMarker.position.y = 12.4 + Math.sin(t * 1.2) * 0.3;
+      this._villaMarker.material.opacity = 0.82 + Math.sin(t * 2.2) * 0.18;
+    }
+    if (!this._bossSealField || !this._bossSealField.visible) return;
     this._bossSealMat.opacity = 0.38 + Math.sin(t * 3.7) * 0.16;
     if (this._bossSealSprite) {
       this._bossSealSprite.position.y = 8.2 + Math.sin(t * 1.3) * 0.35;
@@ -306,7 +339,7 @@ class ChapterSystem {
       GAME.fx.shockwave(site.roomCenter.clone().setY(0.15), 0xff465c, 6);
     }
     this.panicCivilians(site.roomCenter, 55, 9);
-    this.showBanner(`CHAPTER 0${site.chapter} // ${site.def.subSign}`, site.name, 'طهّر الموقع ثم فعّل الختم الهولوجرامي');
+    this.showBanner(`CHAPTER 0${site.chapter} // ${site.def.subSign}`, site.name, `${site.def.district} — طهّر الموقع ثم فعّل الختم الهولوجرامي`);
     setTimeout(() => {
       if (state.phase === 'playing') toast('سكان الحي يفرّون! طهّر الموقع من كائنات الظلام', 'danger');
     }, 900);
@@ -364,7 +397,7 @@ class ChapterSystem {
       GAME.fx.ring(site.artifact.clone().setY(0.3), 0xffd166, 3.4, 0.7);
       GAME.fx.shockwave(site.artifact.clone().setY(0.2), 0xffd166, 4);
     }
-    this.showBanner(`CHAPTER 0${site.chapter} // CLEARED`, site.name, 'الموقع مُطهّر — اقترب من الختم واضغط E');
+    this.showBanner(`CHAPTER 0${site.chapter} // CLEARED`, site.name, `${site.def.district} — اقترب من الختم واضغط E`);
     toast('الموقع مُطهّر — فعّل الختم الهولوجرامي بالضغط على E', 'success');
   }
 
@@ -400,8 +433,8 @@ class ChapterSystem {
         const d = Math.round(Math.hypot(next.entrance.x - GAME.player.position.x, next.entrance.z - GAME.player.position.z));
         setTimeout(() => {
           if (state.phase === 'playing') {
-            toast(`الفصل ${next.chapter}: اتجه إلى ${next.name} — ${d} م`, 'amber');
-            this.showBanner(`CHAPTER 0${next.chapter} // ${next.def.subSign}`, next.name, `الفصل ${next.chapter} مفتوح الآن — ادخل الموقع`);
+            toast(`الفصل ${next.chapter}: اتجه إلى ${next.name} في ${next.def.district} — ${d} م`, 'amber');
+            this.showBanner(`CHAPTER 0${next.chapter} // ${next.def.subSign}`, next.name, `الموقع: ${next.def.district} — ادخل الموقع`);
           }
         }, 2600);
       }
@@ -415,7 +448,7 @@ class ChapterSystem {
       setTimeout(() => {
         if (state.phase === 'playing') {
           toast('انفتحت بوابة فيلا 13 — الفصل الخامس: الجلاد', 'danger');
-          this.showBanner('CHAPTER 05 // VILLA 13', 'الجلاد', 'ادخل فيلا 13 وواجه الزعيم');
+          this.showBanner('CHAPTER 05 // VILLA 13', 'الجلاد', 'الموقع: الحي الجنوبي — ادخل فيلا 13 وواجه الزعيم');
         }
       }, 2800);
     }
@@ -444,7 +477,7 @@ class ChapterSystem {
       GAME.fx.shockwave(this.villa.trigger.clone().setY(0.15), 0xff354e, 7);
     }
     this.panicCivilians(this.villa.gate || this.villa.trigger, 65, 11);
-    this.showBanner('CHAPTER 05 // FINAL', 'الجلاد', 'أسقط زعيم الظلام — لا ترحمه');
+    this.showBanner('CHAPTER 05 // FINAL', 'الجلاد', 'الموقع: الحي الجنوبي — أسقط زعيم الظلام');
     toast('اقتربت من فيلا 13... الجلاد استيقظ!', 'danger');
   }
 

@@ -5,9 +5,9 @@
 
 const LANDMARK_BLOCKS = {
   '2,5': 'office',
-  '4,5': 'hospital',
-  '5,4': 'house',
-  '4,2': 'school'
+  '0,4': 'hospital',
+  '1,0': 'house',
+  '5,0': 'school'
 };
 
 const LANDMARK_DEFS = {
@@ -16,6 +16,7 @@ const LANDMARK_DEFS = {
     chapter: 1,
     name: 'المبنى الإداري',
     chapterTitle: 'الفصل الأول — المبنى الإداري',
+    district: 'الحي الشمالي',
     sign: 'المبنى الإداري',
     subSign: 'MUNICIPAL ARCHIVE',
     color: 0x58e6ff,
@@ -30,6 +31,7 @@ const LANDMARK_DEFS = {
     chapter: 2,
     name: 'المستشفى',
     chapterTitle: 'الفصل الثاني — المستشفى',
+    district: 'الحي الغربي',
     sign: 'مستشفى المدينة',
     subSign: 'EMERGENCY WARD',
     color: 0x70ffb0,
@@ -44,6 +46,7 @@ const LANDMARK_DEFS = {
     chapter: 3,
     name: 'البيت المهجور',
     chapterTitle: 'الفصل الثالث — البيت المهجور',
+    district: 'الحي الجنوبي الغربي',
     sign: 'بيت آل الرمادي',
     subSign: 'CONDEMNED',
     color: 0xffb066,
@@ -58,6 +61,7 @@ const LANDMARK_DEFS = {
     chapter: 4,
     name: 'المدرسة',
     chapterTitle: 'الفصل الرابع — المدرسة',
+    district: 'الحي الجنوبي الشرقي',
     sign: 'مدرسة الأفق',
     subSign: 'AFTER HOURS',
     color: 0xff8f6b,
@@ -487,6 +491,24 @@ Object.assign(CityBuilder.prototype, {
     halo.position.y = 14.2;
     halo.scale.set(2.6, 2.6, 1);
     bis.add(halo);
+    // رقم الفصل المضيء فوق الموقع — يُرى من بعيد ويحدد مكان الفصل
+    const chapterSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: makeTextTexture(`0${def.chapter}`, {
+        w: 256,
+        h: 256,
+        size: 168,
+        color: '#ffffff',
+        glow: def.accent,
+        stroke: def.accent
+      }),
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false
+    }));
+    chapterSprite.position.y = 16.4;
+    chapterSprite.scale.set(3.6, 3.6, 1);
+    chapterSprite.renderOrder = 6;
+    bis.add(chapterSprite);
     group.add(bis);
     this.landmarkDynamic.add(bis);
 
@@ -533,6 +555,7 @@ Object.assign(CityBuilder.prototype, {
       coreGlow,
       beam,
       halo,
+      chapterSprite,
       coreMat,
       ringMat,
       markerMat: beamMat,
@@ -563,19 +586,13 @@ Object.assign(CityBuilder.prototype, {
         beamMat.opacity = status === 'locked' ? 0.025 : 0.05;
         haloMat.color.setHex(color);
         haloMat.opacity = status === 'locked' ? 0.35 : 0.8;
+        chapterSprite.material.opacity = done ? 0.28 : status === 'locked' ? 0.72 : 1;
         innerLight.visible = active || ready;
         innerLight.color.setHex(done ? 0x7bffc2 : def.innerLight);
-        glow.visible = active || ready || done;
         sealLabel.material.opacity = ready ? 1 : 0.25;
         if (done) sealField.visible = false;
       }
     };
-    const glow = new THREE.PointLight(def.color, 12, 9, 2);
-    glow.position.set(cx, 1.8, cz - 5.1);
-    glow.visible = false;
-    this.scene.add(glow);
-    site.glow = glow;
-
     // تفاعل الختم — يبقى معطلاً حتى يُطهّر الموقع
     site.interactable = {
       id: `chapter-${def.chapter}`,

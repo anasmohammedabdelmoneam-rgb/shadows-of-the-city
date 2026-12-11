@@ -254,7 +254,8 @@ const SETTINGS = {
   quality: 'balanced',
   sensitivity: 1,
   volume: 0.75,
-  shake: true
+  shake: true,
+  autoPerformance: true
 };
 
 try {
@@ -263,6 +264,7 @@ try {
     if (typeof saved.sensitivity === 'number') SETTINGS.sensitivity = clamp(saved.sensitivity, 0.3, 2);
     if (typeof saved.volume === 'number') SETTINGS.volume = clamp(saved.volume, 0, 1);
     if (typeof saved.shake === 'boolean') SETTINGS.shake = saved.shake;
+    if (typeof saved.autoPerformance === 'boolean') SETTINGS.autoPerformance = saved.autoPerformance;
     if (['low', 'balanced', 'high'].includes(saved.quality)) SETTINGS.quality = saved.quality;
   }
 } catch (e) { /* تخزين محلي غير متاح */ }

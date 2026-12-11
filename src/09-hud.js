@@ -662,7 +662,7 @@ class HUDSystem {
       countText = objective.count || `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)} / ${CHAPTER_COUNT}`;
       filled = clamp(state.chaptersDone, 0, CHAPTER_COUNT);
     } else if (state.gateUnlocked) {
-      text = 'بوابة الاستخراج مفتوحة — اتجه شمالاً واعبر';
+      text = 'بوابة الاستخراج مفتوحة — اتجه جنوباً واعبر';
       distText = `المسافة إلى البوابة: ${Math.max(0, Math.round(Math.hypot(-playerPos.x, -129 - playerPos.z)))} م`;
     } else if (GAME.stationSystem) {
       const nearest = GAME.stationSystem.nearestMain(this._mapPos);

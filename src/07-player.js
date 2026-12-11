@@ -516,7 +516,7 @@ class PlayerController {
     const item = this.currentInteractable;
     if (!item) return;
     if (item.isGate) {
-      if (state.gateUnlocked) toast('البوابة مفتوحة — اعبر شمالاً للهروب', 'success');
+      if (state.gateUnlocked) toast('البوابة مفتوحة — اعبر جنوباً للهروب', 'success');
       else toast('بوابة الاستخراج مقفلة حتى يسقط الجلاد في فيلا 13', 'danger');
       return;
     }

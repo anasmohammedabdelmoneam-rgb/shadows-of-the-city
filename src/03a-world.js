@@ -13,19 +13,47 @@ function mulberry32(seed) {
   };
 }
 
+function maxPixelRatioForQuality(quality) {
+  return quality === 'low' ? 0.8 : quality === 'high' ? 1.35 : 1.0;
+}
+
+function applyShadowQuality(quality) {
+  const renderer = GAME.renderer;
+  if (!renderer) return;
+  renderer.shadowMap.enabled = quality !== 'low';
+  renderer.shadowMap.type = quality === 'high'
+    ? THREE.PCFSoftShadowMap
+    : quality === 'low'
+      ? THREE.BasicShadowMap
+      : THREE.PCFShadowMap;
+  renderer.shadowMap.needsUpdate = true;
+  const moon = GAME.moonLight;
+  if (moon) {
+    const size = quality === 'high' ? 2048 : quality === 'low' ? 512 : 1024;
+    if (moon.shadow.mapSize.x !== size) {
+      moon.shadow.mapSize.set(size, size);
+      if (moon.shadow.map) {
+        moon.shadow.map.dispose();
+        moon.shadow.map = null;
+      }
+    }
+    moon.castShadow = quality !== 'low';
+  }
+}
+
 function createRenderer() {
   const canvas = $('game-canvas');
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    // البوابة النهائية للرسم لا تستفيد من MSAA عند استخدام المؤثرات، لذا نعطّله لتوفير الذاكرة والوقت
+    antialias: false,
     powerPreference: 'high-performance',
     stencil: false
   });
-  const maxRatio = SETTINGS.quality === 'low' ? 1 : SETTINGS.quality === 'high' ? 1.4 : 1.15;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatioForQuality(SETTINGS.quality)));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = SETTINGS.quality !== 'low';
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = SETTINGS.quality === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.14;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -235,6 +263,7 @@ function buildEnvironment(scene, renderer) {
   GAME.moonTarget = moonTarget;
   GAME.moonDir = moonDir;
   GAME.lightningFlash = 0;
+  applyShadowQuality(SETTINGS.quality);
 }
 
 function updateMoon(playerPos) {
@@ -246,19 +275,29 @@ function updateMoon(playerPos) {
 
 /* ------------------------------- بركة إضاءة الشوارع ------------------------------- */
 class StreetLightPool {
-  constructor(scene, candidates, count = 10) {
+  constructor(scene, candidates, count = 6) {
     this.candidates = candidates;
     this.lights = [];
     this.timer = 0;
     this.time = 0;
-    for (let i = 0; i < count; i++) {
+    this.count = count;
+    for (let i = 0; i < 10; i++) {
       const light = new THREE.PointLight(0xffb46a, 0, 26, 1.7);
       light.castShadow = false;
       light.visible = false;
       scene.add(light);
       this.lights.push(light);
     }
-    this._sorted = candidates.slice();
+    this.setCount(count);
+  }
+
+  setCount(count) {
+    this.count = clamp(Math.round(count), 0, this.lights.length);
+    for (let i = this.count; i < this.lights.length; i++) {
+      this.lights[i].visible = false;
+      this.lights[i].intensity = 0;
+    }
+    this.timer = 1;
   }
 
   update(playerPos, dt, time) {
@@ -274,7 +313,7 @@ class StreetLightPool {
       .sort((a, b) => a.d - b.d);
     for (let i = 0; i < this.lights.length; i++) {
       const light = this.lights[i];
-      const item = ranking[i];
+      const item = i < this.count ? ranking[i] : null;
       if (!item) { light.visible = false; continue; }
       const c = item.c;
       light.visible = true;
@@ -314,6 +353,14 @@ function setupPostProcessing() {
     GAME.composer = null;
   }
 
+  // الجودة المنخفضة ترسم مباشرة إلى الشاشة بلا أي مؤثرات ما بعد المعالجة
+  if (SETTINGS.quality === 'low') {
+    GAME.composer = null;
+    GAME.bloomPass = null;
+    GAME.ssaoPass = null;
+    return;
+  }
+
   const w = window.innerWidth;
   const h = window.innerHeight;
   const composer = new EffectComposer(renderer);
@@ -333,13 +380,17 @@ function setupPostProcessing() {
     GAME.ssaoPass = null;
   }
 
-  if (SETTINGS.quality !== 'low') {
-    const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.38, 0.5, 0.9);
-    composer.addPass(bloom);
-    GAME.bloomPass = bloom;
-  } else {
-    GAME.bloomPass = null;
+  const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.42, 0.55, 0.9);
+  if (SETTINGS.quality === 'balanced') {
+    // بلوم بنصف تقريباً من الدقة: نفس التوهج بتكلفة تعبئة أقل بكثير
+    const bloomSetSize = bloom.setSize.bind(bloom);
+    bloom.setSize = (bw, bh) => bloomSetSize(
+      Math.max(1, Math.round(bw * 0.7)),
+      Math.max(1, Math.round(bh * 0.7))
+    );
   }
+  composer.addPass(bloom);
+  GAME.bloomPass = bloom;
 
   composer.addPass(new OutputPass());
   GAME.composer = composer;
@@ -359,7 +410,7 @@ function resizeRenderer() {
 class WeatherSystem {
   constructor(scene) {
     this.scene = scene;
-    this.count = SETTINGS.quality === 'low' ? 550 : SETTINGS.quality === 'high' ? 1500 : 950;
+    this.count = SETTINGS.quality === 'low' ? 420 : SETTINGS.quality === 'high' ? 1200 : 700;
     this.drops = [];
     this.flash = 0;
     this.timer = rand(12, 28);

@@ -257,6 +257,8 @@ class CityBuilder {
     this.gate = null;
     this.time = 0;
     this.blockInfo = [];
+    this.landmarks = {};
+    this.landmarkDynamic = new Set();
   }
 
   r(min = 0, max = 1) { return min + this.rng() * (max - min); }
@@ -430,6 +432,15 @@ class CityBuilder {
     if (i === VILLA_BLOCK.i && j === VILLA_BLOCK.j) {
       info.type = 'villa';
       this.createVilla(cx, cz, info);
+      return;
+    }
+
+    // أربعة معالم مخصّصة لفصول المهمة (مبنى، مستشفى، بيت مهجور، مدرسة)
+    const landmarkKey = typeof LANDMARK_BLOCKS !== 'undefined' ? LANDMARK_BLOCKS[`${i},${j}`] : null;
+    if (landmarkKey) {
+      info.type = 'landmark';
+      info.landmarkKey = landmarkKey;
+      this.createLandmarkSite(cx, cz, info, landmarkKey);
       return;
     }
 

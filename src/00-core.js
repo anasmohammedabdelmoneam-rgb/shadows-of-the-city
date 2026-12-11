@@ -296,7 +296,11 @@ const state = {
   pausedFrom: 'playing',
   gateUnlocked: false,
   gameOver: false,
-  won: false
+  won: false,
+  chapter: 0,
+  chapterStage: 'travel',
+  chapterKills: 0,
+  chaptersDone: 0
 };
 
 const charactersState = {

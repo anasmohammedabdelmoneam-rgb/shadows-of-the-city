@@ -336,6 +336,16 @@ body.locked #game-canvas{cursor:none}
 @keyframes dmgFloat{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}14%{opacity:1;transform:translate(-50%,-58%) scale(1.08)}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-150%) scale(.94)}}
 @media (max-width:900px){#boss-bar{top:86px;width:min(380px,72vw)}}
 @media (max-width:640px){#boss-bar{top:78px;width:76vw;padding:7px 10px 9px}}
+#chapter-banner{position:fixed;left:50%;bottom:27%;transform:translate(-50%,16px);z-index:18;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:min(560px,80vw);padding:13px 40px 12px;text-align:center;background:linear-gradient(90deg,transparent,rgba(3,10,16,.82) 16%,rgba(3,10,16,.92) 50%,rgba(3,10,16,.82) 84%,transparent);border-top:1px solid rgba(88,230,255,.38);border-bottom:1px solid rgba(88,230,255,.16);opacity:0;visibility:hidden;transition:opacity .45s ease,transform .45s ease,visibility .45s}
+#chapter-banner.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#chapter-banner::before,#chapter-banner::after{content:'';position:absolute;top:-1px;width:64px;height:1px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+#chapter-banner::before{right:14%}
+#chapter-banner::after{left:14%}
+.chapter-kicker{font-family:var(--num);font-size:.58rem;letter-spacing:.34em;color:rgba(88,230,255,.82);direction:ltr;unicode-bidi:isolate;text-transform:uppercase}
+.chapter-title{font-size:1.52rem;font-weight:900;line-height:1.25;color:#f3fcff;text-shadow:0 0 30px rgba(88,230,255,.42),0 2px 8px rgba(0,0,0,.6)}
+.chapter-detail{font-size:.64rem;color:rgba(188,216,230,.84)}
+@media (max-width:900px){#chapter-banner{bottom:29%;min-width:min(460px,86vw);padding:11px 24px 10px}.chapter-title{font-size:1.25rem}}
+@media (max-width:640px){#chapter-banner{bottom:31%;min-width:88vw;padding:9px 14px 8px}.chapter-title{font-size:1.05rem}.chapter-kicker{font-size:.5rem;letter-spacing:.22em}.chapter-detail{font-size:.56rem}}
 #interaction-prompt{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:7px;background:rgba(4,12,18,.78);border:1px solid rgba(88,230,255,.35);box-shadow:0 0 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:.76rem;color:rgba(230,246,255,.9);z-index:14;animation:promptIn .2s ease both}
 @keyframes promptIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 .e-key{display:grid;place-items:center;width:25px;height:25px;border-radius:4px;background:var(--cyan);color:#031019;font-family:var(--num);font-weight:700;font-size:.72rem;box-shadow:0 0 16px rgba(88,230,255,.35)}

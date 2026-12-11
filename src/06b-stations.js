@@ -479,14 +479,8 @@ class StationSystem {
       state.shards++;
       cs.armor = Math.min(100, cs.armor + 16);
       playerStats.ammoReserve += 12;
-      toast(`شظية بيانات ${state.shards}/${SHARDS_NEEDED} — درع +16 وذخيرة +12`, 'success');
+      toast(`شظية بيانات إضافية ${state.shards}/${SHARDS_NEEDED} — درع +16 وذخيرة +12`, 'success');
       if (GAME.fx) GAME.fx.shockwave(station.group.position, 0x58e6ff, 4);
-      if (state.shards >= SHARDS_NEEDED && !state.gateUnlocked) {
-        state.gateUnlocked = true;
-        GAME.city.unlockGate();
-        if (GAME.audio) GAME.audio.gateOpen();
-        toast('تم فتح بوابة الاستخراج! اتجه شمالاً إلى نهاية المدينة', 'success');
-      }
     } else if (station.kind === 'ammo') {
       playerStats.ammoReserve += 36;
       cs.armor = Math.min(100, cs.armor + 20);

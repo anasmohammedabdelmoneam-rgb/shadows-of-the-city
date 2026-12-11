@@ -18,6 +18,7 @@ Object.assign(CityBuilder.prototype, {
     ];
     let neonIndex = 0;
     for (const b of this.buildings) {
+      if (b.isLandmark) continue;
       if (this.r() > 0.46) continue;
       const dx = b.x - b.blockCenter.x;
       const dz = b.z - b.blockCenter.z;
@@ -77,7 +78,7 @@ Object.assign(CityBuilder.prototype, {
     const posterTexts = ['لا تنظر خلفك', 'الخروج غير متاح', '18:03', 'هنا', 'لا تصدّق الضوء'];
     for (let i = 0; i < 5 && this.buildings.length > 0; i++) {
       const b = choice(this.buildings);
-      if (!b || b.h < 7) continue;
+      if (!b || b.isLandmark || b.h < 7) continue;
       const dx = b.x - b.blockCenter.x;
       const dz = b.z - b.blockCenter.z;
       const useX = Math.abs(dx) > Math.abs(dz);
@@ -109,7 +110,7 @@ Object.assign(CityBuilder.prototype, {
     // جعل واجهات بعض المباني أكثر حياة بلمبات نيون صغيرة على الشرفات
     for (let i = 0; i < 10; i++) {
       const b = choice(this.buildings);
-      if (!b) continue;
+      if (!b || b.isLandmark) continue;
       const color = chance(0.5) ? 0xff6a88 : 0x5cddff;
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6), new THREE.MeshBasicMaterial({ color, toneMapped: false }));
       bulb.position.set(b.x + this.r(-b.w / 2, b.w / 2), this.r(b.h * 0.4, b.h - 1), b.z + b.d / 2 + 0.1);

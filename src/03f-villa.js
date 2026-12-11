@@ -690,6 +690,8 @@ Object.assign(CityBuilder.prototype, {
     frontPoint.y = 0;
     const houseCenter = group.localToWorld(new THREE.Vector3(0, 0, -2.0));
     houseCenter.y = 0;
+    const gatePoint = group.localToWorld(new THREE.Vector3(-1.2, 0, 13.28));
+    gatePoint.y = 0;
 
     info.buildings.push({
       x: cx, z: cz, w: 13.4, d: 8.2, h: 6.8, mesh: null, isVilla: true
@@ -703,6 +705,7 @@ Object.assign(CityBuilder.prototype, {
       bossSpawn: bossPoint,
       front: frontPoint,
       houseCenter,
+      gate: gatePoint,
       name: 'فيلا 13',
       bossSpawned: false
     };

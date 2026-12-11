@@ -684,6 +684,7 @@ class MonsterSystem {
   onKill(monster) {
     this.totalKills++;
     state.kills++;
+    if (GAME.chapters) GAME.chapters.notifyKill(monster);
     const points = monster.isSlasher ? 350 : monster.isBrute ? 120 : 55;
     state.points += points;
     if (GAME.hud) GAME.hud.showHitmarker(true);

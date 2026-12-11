@@ -17,6 +17,7 @@ CityBuilder.prototype.optimizeStaticScene = function () {
   if (this.gate) skipTree(this.gate.group);
   for (const beacon of this.beacons || []) skipTree(beacon);
   for (const hazard of this.carHazards || []) skipTree(hazard.mesh);
+  for (const dynamic of this.landmarkDynamic || []) skipTree(dynamic);
 
   const animatedMaterials = new Set();
   for (const mat of this.signMaterials || []) animatedMaterials.add(mat.uuid);

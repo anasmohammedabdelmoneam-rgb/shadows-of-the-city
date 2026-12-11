@@ -89,20 +89,23 @@ function startGame(charKey) {
     for (const m of GAME.monsterSystem.list) m.dispose();
     GAME.monsterSystem.list.length = 0;
     GAME.monsterSystem.spawnCount = 0;
-    GAME.monsterSystem.populate(player.position, 5);
+    GAME.monsterSystem.populate(player.position, 3);
   }
 
   if (GAME.hud) {
     GAME.hud.showHUD();
     GAME.hud.refreshCharacterUI();
   }
+
+  if (GAME.chapters) GAME.chapters.start();
+
   if (GAME.audio) {
     GAME.audio.setVolume(SETTINGS.volume);
     GAME.audio.uiClick();
   }
   setTimeout(() => {
     if (state.phase === 'playing') {
-      toast('المهمة بدأت. اتبع الأعمدة الهولوجرامية واجمع 5 شظايا للهروب.', 'success');
+      toast('تحرك بحذر. السكان يفرّون من الوحوش، والفصول الخمسة بانتظارك.', 'success');
       if (!document.pointerLockElement) {
         toast('انقر على الشاشة لتفعيل التحكم بالكاميرا', 'amber');
       }
@@ -169,6 +172,7 @@ function applyQuality(quality, silent = false) {
       });
     }
   }
+  if (GAME.civilians) GAME.civilians.setQuality(q);
   if (GAME.scene) {
     GAME.scene.traverse((o) => {
       if (!o.isMesh) return;
@@ -201,23 +205,6 @@ function updateMenuCamera(dt) {
   if (GAME.moonLight) updateMoon(MENU_FOCUS);
 }
 
-function updateVillaEncounter() {
-  const villa = GAME.city && GAME.city.villa;
-  if (!villa || villa.bossSpawned || state.phase !== 'playing') return;
-  if (!GAME.player || !GAME.monsterSystem) return;
-  if (GAME.player.position.distanceTo(villa.trigger) > 5.6) return;
-  villa.bossSpawned = true;
-  const boss = GAME.monsterSystem.spawn(villa.bossSpawn, 'slasher');
-  if (!boss) return;
-  boss.alert(GAME.player.position);
-  if (GAME.audio) GAME.audio.monsterScream(0, 0.55);
-  if (GAME.fx) {
-    GAME.fx.ring(villa.bossSpawn.clone().setY(0.2), 0xff7a3c, 3.4, 0.7);
-    GAME.fx.ring(villa.trigger.clone().setY(0.15), 0xff354e, 2.2, 0.55);
-  }
-  toast('اقتربت من فيلا 13... الجلاد استيقظ!', 'danger');
-}
-
 function updatePlaying(dt) {
   const player = GAME.player;
   if (!player) return;
@@ -239,7 +226,7 @@ function updatePlaying(dt) {
 
   if (GAME.stationSystem) GAME.stationSystem.update(dt, GAME.time, player.position);
   if (GAME.city) GAME.city.update(dt, GAME.time);
-  updateVillaEncounter();
+  if (GAME.chapters) GAME.chapters.update(dt);
   if (GAME.fx) GAME.fx.update(dt);
   updatePickups(dt, player.position);
 
@@ -263,6 +250,8 @@ function animate() {
   } else if (state.phase === 'paused') {
     if (GAME.hud) GAME.hud.update(dt);
   }
+
+  if (GAME.civilians) GAME.civilians.update(dt);
 
   if (GAME.composer) GAME.composer.render();
   else if (GAME.renderer && GAME.scene && GAME.camera) GAME.renderer.render(GAME.scene, GAME.camera);
@@ -300,6 +289,7 @@ async function boot() {
 
     setLoading('بناء شبكة التنقل وذكاء الكائنات...', 38);
     GAME.nav = new NavGrid(GAME.city.colliders, { cell: 2, margin: 0.55 });
+    GAME.civilians = new CivilianSystem(GAME.scene, GAME.nav, GAME.city);
     GAME.lightPool = new StreetLightPool(
       GAME.scene,
       GAME.city.lampCandidates,
@@ -311,6 +301,7 @@ async function boot() {
     setLoading('تركيب المحطات الهولوجرامية والألغاز...', 50);
     GAME.fx = new EffectsSystem(GAME.scene);
     GAME.stationSystem = new StationSystem(GAME.scene);
+    GAME.chapters = new ChapterSystem();
     await yieldFrame();
 
     setLoading('تجميع البطلين وتجهيز الأسلحة والمهارات...', 63);

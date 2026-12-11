@@ -348,6 +348,16 @@ body.locked #game-canvas{cursor:none}
 @keyframes dmgFloat{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}14%{opacity:1;transform:translate(-50%,-58%) scale(1.08)}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-150%) scale(.94)}}
 @media (max-width:900px){#boss-bar{top:86px;width:min(380px,72vw)}}
 @media (max-width:640px){#boss-bar{top:78px;width:76vw;padding:7px 10px 9px}}
+#chapter-banner{position:fixed;left:50%;bottom:27%;transform:translate(-50%,16px);z-index:18;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:min(560px,80vw);padding:13px 40px 12px;text-align:center;background:linear-gradient(90deg,transparent,rgba(3,10,16,.82) 16%,rgba(3,10,16,.92) 50%,rgba(3,10,16,.82) 84%,transparent);border-top:1px solid rgba(88,230,255,.38);border-bottom:1px solid rgba(88,230,255,.16);opacity:0;visibility:hidden;transition:opacity .45s ease,transform .45s ease,visibility .45s}
+#chapter-banner.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#chapter-banner::before,#chapter-banner::after{content:'';position:absolute;top:-1px;width:64px;height:1px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+#chapter-banner::before{right:14%}
+#chapter-banner::after{left:14%}
+.chapter-kicker{font-family:var(--num);font-size:.58rem;letter-spacing:.34em;color:rgba(88,230,255,.82);direction:ltr;unicode-bidi:isolate;text-transform:uppercase}
+.chapter-title{font-size:1.52rem;font-weight:900;line-height:1.25;color:#f3fcff;text-shadow:0 0 30px rgba(88,230,255,.42),0 2px 8px rgba(0,0,0,.6)}
+.chapter-detail{font-size:.64rem;color:rgba(188,216,230,.84)}
+@media (max-width:900px){#chapter-banner{bottom:29%;min-width:min(460px,86vw);padding:11px 24px 10px}.chapter-title{font-size:1.25rem}}
+@media (max-width:640px){#chapter-banner{bottom:31%;min-width:88vw;padding:9px 14px 8px}.chapter-title{font-size:1.05rem}.chapter-kicker{font-size:.5rem;letter-spacing:.22em}.chapter-detail{font-size:.56rem}}
 #interaction-prompt{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:7px;background:rgba(4,12,18,.78);border:1px solid rgba(88,230,255,.35);box-shadow:0 0 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:.76rem;color:rgba(230,246,255,.9);z-index:14;animation:promptIn .2s ease both}
 @keyframes promptIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 .e-key{display:grid;place-items:center;width:25px;height:25px;border-radius:4px;background:var(--cyan);color:#031019;font-family:var(--num);font-weight:700;font-size:.72rem;box-shadow:0 0 16px rgba(88,230,255,.35)}
@@ -582,7 +592,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-10T19:01:53.554Z — 24 source modules */
+/* Built 2026-12-11T19:33:09.246Z — 27 source modules */
 </style>
 <script type="importmap">
 {
@@ -738,15 +748,15 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     </div>
 
     <div class="objective-card glass">
-      <div class="obj-label"><span class="pulse-dot"></span> المهمة الحالية <em id="hud-stage">الأول متوسط</em></div>
-      <div class="obj-text" id="objective-text">اخترق المحطات الهولوجرامية لجمع الشظايا</div>
+      <div class="obj-label"><span class="pulse-dot"></span> الفصل الحالي <em id="hud-stage">الأول متوسط</em></div>
+      <div class="obj-text" id="objective-text">ادخل المبنى الإداري وطهّر الموقع</div>
       <div class="obj-progress">
         <div class="shard-track" id="shard-track">
           <span></span><span></span><span></span><span></span><span></span>
         </div>
         <em id="objective-count">0 / 5</em>
       </div>
-      <div class="obj-dist" id="objective-dist">ابحث عن الإشارة القريبة</div>
+      <div class="obj-dist" id="objective-dist">اتبع العمود الضوئي وادخل الموقع</div>
     </div>
 
     <div class="hud-right">
@@ -775,6 +785,12 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   </div>
 
   <div id="damage-numbers"></div>
+
+  <div id="chapter-banner">
+    <span class="chapter-kicker" id="chapter-kicker">CHAPTER 01 // MUNICIPAL OFFICE</span>
+    <b class="chapter-title" id="chapter-title">المبنى الإداري</b>
+    <span class="chapter-detail" id="chapter-detail">الفصل الأول — ادخل المبنى وطهّر الموقع</span>
+  </div>
 
   <div class="hud-bottom">
     <div class="hud-bl">
@@ -914,7 +930,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     <div class="pause-help">
       <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / لغز</span>
     </div>
-    <div class="pause-foot">نصيحة: الإجابة الصحيحة على محطة رئيسية تمنحك شظية بيانات. اجمع 5 شظايا لفتح بوابة الاستخراج.</div>
+    <div class="pause-foot">نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.</div>
   </div>
 </div>
 
@@ -1268,7 +1284,11 @@ const state = {
   pausedFrom: 'playing',
   gateUnlocked: false,
   gameOver: false,
-  won: false
+  won: false,
+  chapter: 0,
+  chapterStage: 'travel',
+  chapterKills: 0,
+  chaptersDone: 0
 };
 
 const charactersState = {
@@ -2937,6 +2957,8 @@ class CityBuilder {
     this.gate = null;
     this.time = 0;
     this.blockInfo = [];
+    this.landmarks = {};
+    this.landmarkDynamic = new Set();
   }
 
   r(min = 0, max = 1) { return min + this.rng() * (max - min); }
@@ -3110,6 +3132,15 @@ class CityBuilder {
     if (i === VILLA_BLOCK.i && j === VILLA_BLOCK.j) {
       info.type = 'villa';
       this.createVilla(cx, cz, info);
+      return;
+    }
+
+    // أربعة معالم مخصّصة لفصول المهمة (مبنى، مستشفى، بيت مهجور، مدرسة)
+    const landmarkKey = typeof LANDMARK_BLOCKS !== 'undefined' ? LANDMARK_BLOCKS[`${i},${j}`] : null;
+    if (landmarkKey) {
+      info.type = 'landmark';
+      info.landmarkKey = landmarkKey;
+      this.createLandmarkSite(cx, cz, info, landmarkKey);
       return;
     }
 
@@ -3315,6 +3346,7 @@ Object.assign(CityBuilder.prototype, {
     ];
     let neonIndex = 0;
     for (const b of this.buildings) {
+      if (b.isLandmark) continue;
       if (this.r() > 0.46) continue;
       const dx = b.x - b.blockCenter.x;
       const dz = b.z - b.blockCenter.z;
@@ -3374,7 +3406,7 @@ Object.assign(CityBuilder.prototype, {
     const posterTexts = ['لا تنظر خلفك', 'الخروج غير متاح', '18:03', 'هنا', 'لا تصدّق الضوء'];
     for (let i = 0; i < 5 && this.buildings.length > 0; i++) {
       const b = choice(this.buildings);
-      if (!b || b.h < 7) continue;
+      if (!b || b.isLandmark || b.h < 7) continue;
       const dx = b.x - b.blockCenter.x;
       const dz = b.z - b.blockCenter.z;
       const useX = Math.abs(dx) > Math.abs(dz);
@@ -3406,7 +3438,7 @@ Object.assign(CityBuilder.prototype, {
     // جعل واجهات بعض المباني أكثر حياة بلمبات نيون صغيرة على الشرفات
     for (let i = 0; i < 10; i++) {
       const b = choice(this.buildings);
-      if (!b) continue;
+      if (!b || b.isLandmark) continue;
       const color = chance(0.5) ? 0xff6a88 : 0x5cddff;
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 6), new THREE.MeshBasicMaterial({ color, toneMapped: false }));
       bulb.position.set(b.x + this.r(-b.w / 2, b.w / 2), this.r(b.h * 0.4, b.h - 1), b.z + b.d / 2 + 0.1);
@@ -5149,6 +5181,8 @@ Object.assign(CityBuilder.prototype, {
     frontPoint.y = 0;
     const houseCenter = group.localToWorld(new THREE.Vector3(0, 0, -2.0));
     houseCenter.y = 0;
+    const gatePoint = group.localToWorld(new THREE.Vector3(-1.2, 0, 13.28));
+    gatePoint.y = 0;
 
     info.buildings.push({
       x: cx, z: cz, w: 13.4, d: 8.2, h: 6.8, mesh: null, isVilla: true
@@ -5162,6 +5196,7 @@ Object.assign(CityBuilder.prototype, {
       bossSpawn: bossPoint,
       front: frontPoint,
       houseCenter,
+      gate: gatePoint,
       name: 'فيلا 13',
       bossSpawned: false
     };
@@ -5189,6 +5224,7 @@ CityBuilder.prototype.optimizeStaticScene = function () {
   if (this.gate) skipTree(this.gate.group);
   for (const beacon of this.beacons || []) skipTree(beacon);
   for (const hazard of this.carHazards || []) skipTree(hazard.mesh);
+  for (const dynamic of this.landmarkDynamic || []) skipTree(dynamic);
 
   const animatedMaterials = new Set();
   for (const mat of this.signMaterials || []) animatedMaterials.add(mat.uuid);
@@ -5385,6 +5421,615 @@ function mergeCharacterRig(character) {
   }
 }
 
+
+
+/* ==================== 03h-landmarks.js ==================== */
+/* =========================================================================
+   معالم الفصول — مبنى إداري، مستشفى، بيت مهجور، مدرسة
+   أربعة مواقع قابلة للدخول، لكل منها فناء وختم هولوجرامي وبوابة طاقة
+   ========================================================================= */
+
+const LANDMARK_BLOCKS = {
+  '2,5': 'office',
+  '4,5': 'hospital',
+  '5,4': 'house',
+  '4,2': 'school'
+};
+
+const LANDMARK_DEFS = {
+  office: {
+    key: 'office',
+    chapter: 1,
+    name: 'المبنى الإداري',
+    chapterTitle: 'الفصل الأول — المبنى الإداري',
+    sign: 'المبنى الإداري',
+    subSign: 'MUNICIPAL ARCHIVE',
+    color: 0x58e6ff,
+    accent: '#58e6ff',
+    killGoal: 3,
+    wall: 0x232e38,
+    trim: 0x0c1218,
+    innerLight: 0x86d8ff
+  },
+  hospital: {
+    key: 'hospital',
+    chapter: 2,
+    name: 'المستشفى',
+    chapterTitle: 'الفصل الثاني — المستشفى',
+    sign: 'مستشفى المدينة',
+    subSign: 'EMERGENCY WARD',
+    color: 0x70ffb0,
+    accent: '#70ffb0',
+    killGoal: 4,
+    wall: 0x5f6d70,
+    trim: 0x173238,
+    innerLight: 0xa8ffe6
+  },
+  house: {
+    key: 'house',
+    chapter: 3,
+    name: 'البيت المهجور',
+    chapterTitle: 'الفصل الثالث — البيت المهجور',
+    sign: 'بيت آل الرمادي',
+    subSign: 'CONDEMNED',
+    color: 0xffb066,
+    accent: '#ffb066',
+    killGoal: 3,
+    wall: 0x3a2a20,
+    trim: 0x1b120c,
+    innerLight: 0xffc27a
+  },
+  school: {
+    key: 'school',
+    chapter: 4,
+    name: 'المدرسة',
+    chapterTitle: 'الفصل الرابع — المدرسة',
+    sign: 'مدرسة الأفق',
+    subSign: 'AFTER HOURS',
+    color: 0xff8f6b,
+    accent: '#ff8f6b',
+    killGoal: 4,
+    wall: 0x554a38,
+    trim: 0x18313c,
+    innerLight: 0xffd49a
+  }
+};
+
+function makeLandmarkSealTexture() {
+  return makeCanvasTexture(64, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, 'rgba(255,255,255,0.02)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.24)');
+    g.addColorStop(0.55, 'rgba(255,255,255,0.5)');
+    g.addColorStop(1, 'rgba(255,255,255,0.02)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.36)';
+    for (let y = 0; y < h; y += 14) ctx.fillRect(0, y, w, 1);
+    for (let x = 0; x < w; x += 16) ctx.fillRect(x, 0, 1, h);
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(2, 2, w - 4, h - 4);
+  }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping });
+}
+
+Object.assign(CityBuilder.prototype, {
+  landmarkMaterials() {
+    if (this._landmarkMats) return this._landmarkMats;
+    const M = this.materials;
+    this._landmarkMats = {
+      officeWall: new THREE.MeshStandardMaterial({ color: 0x232e38, roughness: 0.52, metalness: 0.32, envMapIntensity: 0.55 }),
+      hospitalWall: new THREE.MeshStandardMaterial({ color: 0x5f6d70, roughness: 0.74, metalness: 0.08, envMapIntensity: 0.4 }),
+      houseWall: new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.9, metalness: 0.03 }),
+      schoolWall: new THREE.MeshStandardMaterial({ color: 0x554a38, roughness: 0.82, metalness: 0.06 }),
+      plaster: new THREE.MeshStandardMaterial({ color: 0x8a938f, roughness: 0.8, metalness: 0.04 }),
+      trim: new THREE.MeshStandardMaterial({ color: 0x111820, roughness: 0.38, metalness: 0.78, envMapIntensity: 0.6 }),
+      wood: new THREE.MeshStandardMaterial({ color: 0x24170f, roughness: 0.94, metalness: 0.02 }),
+      white: new THREE.MeshStandardMaterial({ color: 0xb7bfbd, roughness: 0.72, metalness: 0.08 }),
+      rust: M.rust,
+      dark: M.darkMetal,
+      base: M.base,
+      glass: M.glass,
+      roof: M.roof,
+      glowWarm: new THREE.MeshBasicMaterial({ color: 0xffc987, toneMapped: false }),
+      glowCold: new THREE.MeshBasicMaterial({ color: 0x9be8ff, toneMapped: false }),
+      glowGreen: new THREE.MeshBasicMaterial({ color: 0x7bffc2, toneMapped: false }),
+      red: new THREE.MeshBasicMaterial({ color: 0xff445a, toneMapped: false }),
+      chalk: new THREE.MeshStandardMaterial({ color: 0x1d3a2d, roughness: 0.9, metalness: 0.02 }),
+      paper: new THREE.MeshStandardMaterial({ color: 0x9ca48f, roughness: 0.92, metalness: 0.02 })
+    };
+    this._landmarkSealTexture = makeLandmarkSealTexture();
+    return this._landmarkMats;
+  },
+
+  createLandmarkSite(cx, cz, info, key) {
+    const def = LANDMARK_DEFS[key];
+    if (!def) return;
+    const M = this.landmarkMaterials();
+    const group = new THREE.Group();
+    group.name = `landmark-${key}`;
+    group.position.set(cx, 0, cz);
+    this.scene.add(group);
+    this.landmarks = this.landmarks || {};
+
+    const wallMat = key === 'office' ? M.officeWall : key === 'hospital' ? M.hospitalWall : key === 'house' ? M.houseWall : M.schoolWall;
+    const wallTrim = M.trim;
+    const box = (w, h, d, x, y, z, mat, cast = true, receive = true) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = cast && SETTINGS.quality !== 'low';
+      mesh.receiveShadow = receive;
+      group.add(mesh);
+      return mesh;
+    };
+    const cyl = (rt, rb, h, seg, x, y, z, mat, cast = true) => {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = cast && SETTINGS.quality !== 'low';
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      return mesh;
+    };
+    const addCollider = (x, y, z, w, h, d) => {
+      this.addStaticBox(cx + x, y, cz + z, w, h, d);
+    };
+
+    /* ------------------------------ الأرض والمدخل ------------------------------ */
+    box(26.5, 0.07, 26.5, 0, 0.035, 0, M.base, false, true);
+    const path = box(6.4, 0.05, 7.2, 0, 0.075, 11.3, M.plaster, false, true);
+    path.receiveShadow = true;
+    // خطوط إرشاد أرضية
+    for (let i = 0; i < 4; i++) {
+      box(0.16, 0.02, 6.2, -2.3 + i * 1.52, 0.105, 11.2, M.red, false, false);
+    }
+
+    /* ------------------------------ هيكل المبنى ------------------------------ */
+    const W = 20;
+    const D = 15;
+    const H = 5.45;
+    const T = 0.62;
+    // الجدار الخلفي والجانبي
+    box(W, H, T, 0, H / 2, -D / 2, wallMat, true, true);
+    box(T, H, D, -W / 2, H / 2, 0, wallMat, true, true);
+    box(T, H, D, W / 2, H / 2, 0, wallMat, true, true);
+    // الجدار الأمامي مع فتحة مدخل 6 أمتار
+    box(7, H, T, -6.5, H / 2, D / 2, wallMat, true, true);
+    box(7, H, T, 6.5, H / 2, D / 2, wallMat, true, true);
+    // اصطدامات الجدران — تترك فتحة المدخل سالكة بعد رفع الختم
+    addCollider(0, H / 2, -D / 2, W, H, T);
+    addCollider(-W / 2, H / 2, 0, T, H, D);
+    addCollider(W / 2, H / 2, 0, T, H, D);
+    addCollider(-6.5, H / 2, D / 2, 7, H, T);
+    addCollider(6.5, H / 2, D / 2, 7, H, T);
+    // عتب علوي فوق المدخل
+    box(6.6, 1.05, T + 0.12, 0, H - 0.52, D / 2, wallTrim, true, true);
+    // سقف + إفريز
+    const roof = box(W + 0.9, 0.55, D + 0.9, 0, H + 0.25, 0, M.roof, true, true);
+    this.cameraColliders.push(roof);
+    this.raycastMeshes.push(roof);
+    box(W + 1.2, 0.22, D + 1.2, 0, H + 0.02, 0, wallTrim, false, true);
+    this.cameraColliders.push(group.children[group.children.length - 1]);
+
+    // أعمدة المدخل
+    for (const side of [-1, 1]) {
+      box(0.62, 4.6, 0.62, side * 3.55, 2.3, D / 2 + 0.55, wallTrim, true, true);
+      this.raycastMeshes.push(group.children[group.children.length - 1]);
+      box(0.9, 0.24, 0.9, side * 3.55, 4.72, D / 2 + 0.55, M.plaster, true, true);
+      this.lampCandidates.push({
+        position: new THREE.Vector3(cx + side * 3.55, 1.7, cz + D / 2 + 1.35),
+        color: def.color,
+        intensity: 24,
+        distance: 9
+      });
+    }
+
+    /* ------------------------------ واجهة مميزة لكل موقع ------------------------------ */
+    if (key === 'office') {
+      // شبكة زجاجية وجسور معدنية
+      for (let i = -1; i <= 1; i++) {
+        box(4.8, 2.7, 0.1, i * 5.15, 3.55, D / 2 + 0.33, M.glass, false, false);
+      }
+      for (let i = 0; i < 5; i++) {
+        box(0.12, 2.7, 0.16, -9.2 + i * 4.6, 3.55, D / 2 + 0.36, wallTrim, false, false);
+      }
+      box(20.2, 0.16, 0.22, 0, 2.18, D / 2 + 0.38, M.glowCold, false, false);
+    } else if (key === 'hospital') {
+      // لافتة طبية وشرائط إضاءة
+      box(8.4, 0.16, 0.24, 0, 3.0, D / 2 + 0.37, M.glowGreen, false, false);
+      const crossV = box(0.52, 1.5, 0.12, 6.7, 4.0, D / 2 + 0.38, M.red, false, false);
+      const crossH = box(1.5, 0.52, 0.12, 6.7, 4.0, D / 2 + 0.39, M.red, false, false);
+      void crossV; void crossH;
+      for (let i = 0; i < 4; i++) {
+        box(3.3, 1.4, 0.08, -7.2 + i * 4.8, 1.2, D / 2 + 0.33, M.glass, false, false);
+      }
+    } else if (key === 'house') {
+      // ألواح خشبية ممزقة وسقف مائل مكسور
+      for (let i = 0; i < 7; i++) {
+        const plank = box(0.34, 3.6 + (i % 3) * 0.4, 0.08, -8.6 + i * 2.85, 2.0, D / 2 + 0.36, M.wood, false, false);
+        plank.rotation.z = rand(-0.05, 0.05);
+      }
+      const brokenBeam = box(8.8, 0.22, 0.26, -5.3, 4.5, D / 2 + 0.62, M.wood, true, true);
+      brokenBeam.rotation.z = -0.12;
+      this.raycastMeshes.push(brokenBeam);
+      // نوافذ مظلمة
+      for (const side of [-5.8, 5.6]) {
+        box(3.1, 1.8, 0.09, side, 2.3, D / 2 + 0.34, M.dark, false, false);
+      }
+    } else {
+      // مدرسة: لوحة كبيرة وشرائط صفراء
+      box(9.2, 1.9, 0.1, -5.3, 3.55, D / 2 + 0.34, M.chalk, false, false);
+      box(9.4, 0.12, 0.16, -5.3, 2.52, D / 2 + 0.4, M.glowWarm, false, false);
+      box(4.2, 1.2, 0.1, 6.6, 3.55, D / 2 + 0.34, M.glass, false, false);
+      box(4.4, 0.12, 0.16, 6.6, 2.9, D / 2 + 0.4, M.glowCold, false, false);
+    }
+
+    // لوحة اسم الموقع
+    const signTex = makeTextTexture(def.sign, {
+      w: 1024,
+      h: 220,
+      size: 92,
+      color: '#ffffff',
+      glow: def.accent,
+      stroke: def.accent,
+      background: 'rgba(3,8,12,0.62)'
+    });
+    const signMat = new THREE.MeshBasicMaterial({
+      map: signTex,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false
+    });
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 1.9), signMat);
+    sign.position.set(0, 6.35, D / 2 + 0.72);
+    sign.renderOrder = 4;
+    group.add(sign);
+    const subTex = makeTextTexture(def.subSign, {
+      w: 768,
+      h: 96,
+      size: 40,
+      color: '#b9d7e0',
+      glow: def.accent
+    });
+    const subSign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.52), new THREE.MeshBasicMaterial({
+      map: subTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, opacity: 0.8
+    }));
+    subSign.position.set(0, 5.25, D / 2 + 0.73);
+    group.add(subSign);
+
+    /* ------------------------------ الداخل ------------------------------ */
+    box(W - 1.2, 0.05, D - 1.2, 0, 0.09, 0, M.base, false, true);
+    // شرائط إضاءة بالسقف
+    for (let i = 0; i < 3; i++) {
+      box(3.8, 0.06, 0.2, 0, H - 0.18, -4.7 + i * 4.2, M.glowWarm, false, false);
+    }
+    // أعمدة داخلية خفيفة
+    for (const x of [-7.6, 7.6]) {
+      for (const z of [-4.2, 3.4]) {
+        cyl(0.16, 0.2, H - 0.2, 8, x, (H - 0.2) / 2, z, wallTrim, true);
+      }
+    }
+
+    const prop = (w, h, d, x, y, z, mat = M.dark) => box(w, h, d, x, y, z, mat, true, true);
+
+    if (key === 'office') {
+      // استقبال + خزائن ملفات
+      prop(4.2, 0.95, 0.9, -4.4, 0.52, 4.05, M.wood);
+      prop(0.18, 0.44, 0.7, -4.4, 1.2, 4.05, M.glowCold);
+      for (let i = 0; i < 3; i++) prop(1.1, 2.1, 0.7, -8.8, 1.05, -4.8 + i * 1.0, M.dark);
+      prop(4.2, 0.16, 1.4, 4.7, 0.95, -4.0, M.wood);
+      for (let i = 0; i < 3; i++) prop(0.12, 0.9, 0.12, 3.4 + i * 1.3, 0.45, -4.0, M.trim);
+      for (let i = 0; i < 5; i++) prop(0.32, 0.02, 0.42, 4.2 + i * 0.3, 1.04, -4.0, M.paper);
+      // طاولة بوسط الغرفة
+      prop(2.4, 0.12, 1.2, 0, 0.92, 1.0, M.wood);
+      for (const x of [-0.9, 0.9]) for (const z of [0.55, 1.45]) prop(0.1, 0.88, 0.1, x, 0.44, z, M.trim);
+      addCollider(-4.4, 0.52, 4.05, 4.2, 1.0, 0.9);
+      addCollider(0, 0.5, 1.0, 2.4, 1.0, 1.2);
+    } else if (key === 'hospital') {
+      // أسرّة وأجهزة مراقبة
+      for (const z of [-3.6, 1.4]) {
+        prop(3.5, 0.22, 1.25, 5.5, 0.7, z, M.white);
+        for (const x of [4.1, 6.9]) for (const dz of [-0.5, 0.5]) prop(0.09, 0.62, 0.09, x, 0.31, z + dz, M.trim);
+        prop(0.8, 0.18, 0.55, 5.5, 1.0, z, M.plaster);
+      }
+      for (let i = 0; i < 3; i++) {
+        prop(0.5, 2.4, 0.4, -8.7, 1.2, -4.6 + i * 1.7, M.plaster);
+        cyl(0.03, 0.03, 2.4, 6, -8.7, 1.2, -4.6 + i * 1.7, M.trim, false);
+      }
+      prop(4.6, 0.9, 0.8, -4.7, 0.45, 4.0, M.white);
+      prop(4.7, 0.08, 0.9, -4.7, 0.95, 4.0, M.glass);
+      addCollider(5.5, 0.7, -3.6, 3.5, 1.0, 1.25);
+      addCollider(5.5, 0.7, 1.4, 3.5, 1.0, 1.25);
+      addCollider(-4.7, 0.45, 4.0, 4.6, 0.95, 0.8);
+    } else if (key === 'house') {
+      // أثاث مكسور ومقعد بجانب المدفأة
+      prop(3.4, 0.85, 1.4, -5.9, 0.45, -2.4, M.wood);
+      prop(3.5, 0.12, 1.5, -5.9, 0.93, -2.4, M.dark);
+      prop(1.3, 0.7, 1.3, 7.2, 0.4, -3.1, M.wood);
+      prop(0.7, 0.8, 0.7, 8.3, 0.4, 3.4, M.rust);
+      prop(2.2, 1.8, 0.3, 8.5, 0.95, -5.3, M.dark);
+      // ألواح وجذوع ملقاة
+      for (let i = 0; i < 6; i++) {
+        const plank = box(rand(1.0, 2.6), 0.09, rand(0.3, 0.5), rand(-7, 7), 0.14, rand(-5.6, 5.5), M.wood, false, true);
+        plank.rotation.y = rand(0, Math.PI);
+      }
+      // شموع
+      for (const [x, z] of [[-4.1, 0.8], [4.8, -1.7]]) {
+        cyl(0.06, 0.07, 0.4, 7, x, 0.22, z, M.plaster, false);
+        const flame = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), M.glowWarm);
+        flame.position.set(x, 0.5, z);
+        group.add(flame);
+        this.lampCandidates.push({
+          position: new THREE.Vector3(cx + x, 1.0, cz + z),
+          color: 0xffa85e, intensity: 14, distance: 6
+        });
+      }
+      addCollider(-5.9, 0.45, -2.4, 3.4, 0.95, 1.4);
+      addCollider(7.5, 0.9, -5.3, 2.2, 1.8, 0.4);
+    } else {
+      // مقاعد مدرسية وسبورة
+      const rows = 2;
+      const cols = 2;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = -5.4 + c * 3.0;
+          const z = -3.5 + r * 3.2;
+          prop(1.6, 0.09, 0.85, x, 0.7, z, M.wood);
+          prop(0.09, 0.68, 0.1, x - 0.65, 0.34, z + 0.28, M.trim);
+          prop(0.09, 0.68, 0.1, x + 0.65, 0.34, z + 0.28, M.trim);
+          prop(1.6, 0.06, 0.3, x, 1.0, z - 0.3, M.wood);
+        }
+      }
+      prop(7.8, 2.5, 0.16, 0, 3.2, -7.15, M.chalk);
+      for (let i = 0; i < 4; i++) prop(0.06, 2.55, 0.2, -4 + i * 2.65, 3.2, -7.12, M.wood);
+      prop(2.2, 0.85, 0.8, 6.8, 0.45, 4.4, M.wood);
+      prop(0.8, 0.12, 0.8, 5.2, 0.45, 5.2, M.plaster);
+      addCollider(-5.4, 0.7, -3.5, 1.6, 1.0, 0.85);
+      addCollider(-2.4, 0.7, -3.5, 1.6, 1.0, 0.85);
+      addCollider(-5.4, 0.7, -0.3, 1.6, 1.0, 0.85);
+      addCollider(-2.4, 0.7, -0.3, 1.6, 1.0, 0.85);
+    }
+
+    // حاويات/تفاصيل على الأطراف
+    for (const side of [-1, 1]) {
+      prop(0.8, 1.2, 0.8, side * 8.9, 0.62, 4.8, key === 'house' ? M.wood : M.dark);
+    }
+
+    // إضاءة داخلية تُشغّل فقط حين يكون الفصل هو النشط
+    const innerLight = new THREE.PointLight(def.innerLight, 0, 19, 1.8);
+    innerLight.position.set(cx, H - 0.55, cz);
+    innerLight.visible = false;
+    this.scene.add(innerLight);
+
+    /* ------------------------------ بوابة الطاقة ------------------------------ */
+    const sealMat = new THREE.MeshBasicMaterial({
+      map: this._landmarkSealTexture,
+      color: 0xff3d58,
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false
+    });
+    const sealField = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 4.35), sealMat);
+    sealField.position.set(0, 2.25, D / 2 + 0.02);
+    sealField.renderOrder = 5;
+    group.add(sealField);
+    const sealFrame = box(6.0, 0.1, 0.12, 0, 4.46, D / 2 + 0.02, M.red, false, false);
+    const sealFrameBottom = box(6.0, 0.08, 0.12, 0, 0.05, D / 2 + 0.02, M.red, false, false);
+    void sealFrame; void sealFrameBottom;
+
+    const sealBody = new CANNON.Body({
+      mass: 0,
+      shape: new CANNON.Box(new CANNON.Vec3(3.0, 2.3, 0.32)),
+      position: new CANNON.Vec3(cx, 2.3, cz + D / 2)
+    });
+    this.world.addBody(sealBody);
+    this.landmarkDynamic.add(sealField);
+
+    /* ------------------------------ الختم الهولوجرامي ------------------------------ */
+    const artifact = new THREE.Group();
+    artifact.position.set(0, 0, -5.1);
+    group.add(artifact);
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.45, 0.32, 12), M.dark);
+    pedestal.position.y = 0.16;
+    pedestal.castShadow = true;
+    pedestal.receiveShadow = true;
+    artifact.add(pedestal);
+    const pedestalTrim = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.035, 5, 32), new THREE.MeshBasicMaterial({
+      color: def.color, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false
+    }));
+    pedestalTrim.rotation.x = -Math.PI / 2;
+    pedestalTrim.position.y = 0.34;
+    artifact.add(pedestalTrim);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0x102027,
+      emissive: new THREE.Color(def.color),
+      emissiveIntensity: 0.7,
+      roughness: 0.18,
+      metalness: 0.35,
+      transparent: true,
+      opacity: 0.92
+    });
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), coreMat);
+    core.position.y = 1.42;
+    artifact.add(core);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: def.color,
+      transparent: true,
+      opacity: 0.5,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      toneMapped: false
+    });
+    const ringA = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.018, 5, 30), ringMat);
+    ringA.position.y = 1.42;
+    ringA.rotation.x = Math.PI / 2;
+    artifact.add(ringA);
+    const ringB = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.012, 4, 28), ringMat.clone());
+    ringB.position.y = 1.42;
+    ringB.rotation.x = Math.PI / 2;
+    ringB.rotation.z = 0.7;
+    artifact.add(ringB);
+    const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: makeGlowTexture('rgba(255,255,255,.9)', 'rgba(40,190,230,0)'),
+      color: def.color,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false
+    }));
+    coreGlow.position.y = 1.42;
+    coreGlow.scale.set(2.2, 2.2, 1);
+    artifact.add(coreGlow);
+    this.landmarkDynamic.add(artifact);
+
+    // علامة ضوئية بعيدة
+    const bis = new THREE.Group();
+    bis.position.set(0, 0, -5.1);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: def.color,
+      transparent: true,
+      opacity: 0.045,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false
+    });
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.42, 14, 10, 1, true), beamMat);
+    beam.position.y = 7;
+    bis.add(beam);
+    const haloMat = new THREE.SpriteMaterial({
+      map: makeGlowTexture('rgba(255,255,255,.9)', 'rgba(30,170,220,0)'),
+      color: def.color,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false
+    });
+    const halo = new THREE.Sprite(haloMat);
+    halo.position.y = 14.2;
+    halo.scale.set(2.6, 2.6, 1);
+    bis.add(halo);
+    group.add(bis);
+    this.landmarkDynamic.add(bis);
+
+    // لوحة الختم فوق المنصة
+    const sealLabel = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.82), new THREE.MeshBasicMaterial({
+      map: makeTextTexture('ختم الفصل', { w: 512, h: 128, size: 64, color: '#e8fbff', glow: def.accent, background: 'rgba(2,8,12,.55)' }),
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false
+    }));
+    sealLabel.position.set(0, 3.1, -5.1);
+    sealLabel.rotation.y = 0;
+    group.add(sealLabel);
+
+    /* ------------------------------ بيانات الموقع ------------------------------ */
+    const artifactWorld = new THREE.Vector3(cx, 0.6, cz - 5.1);
+    const site = {
+      key,
+      def,
+      group,
+      x: cx,
+      z: cz,
+      chapter: def.chapter,
+      name: def.name,
+      chapterTitle: def.chapterTitle,
+      entrance: new THREE.Vector3(cx, 0, cz + D / 2 + 2.2),
+      roomCenter: new THREE.Vector3(cx, 0, cz),
+      artifact: artifactWorld,
+      spawnPoints: [
+        new THREE.Vector3(cx - 4.4, 0, cz - 3.4),
+        new THREE.Vector3(cx + 4.4, 0, cz - 3.4),
+        new THREE.Vector3(cx - 4.2, 0, cz + 2.6),
+        new THREE.Vector3(cx + 4.2, 0, cz + 2.6)
+      ],
+      sealField,
+      sealMat,
+      sealBody,
+      innerLight,
+      core,
+      ringA,
+      ringB,
+      pedestalTrim,
+      coreGlow,
+      beam,
+      halo,
+      coreMat,
+      ringMat,
+      markerMat: beamMat,
+      haloMat,
+      sealLabel,
+      status: 'locked',
+      openSeal: () => {
+        if (site.sealBody) {
+          this.world.removeBody(site.sealBody);
+          site.sealBody = null;
+        }
+        sealField.visible = false;
+      },
+      setStatus: (status) => {
+        site.status = status;
+        const done = status === 'done';
+        const active = status === 'active';
+        const ready = status === 'seal';
+        const color = done ? 0x70ffb0 : ready ? 0xffd166 : active ? def.color : 0xff3d58;
+        sealMat.color.setHex(status === 'locked' ? 0xff3d58 : 0x62ffc0);
+        if (status !== 'locked') site.openSeal();
+        coreMat.emissive.setHex(color);
+        coreMat.emissiveIntensity = ready ? 2.2 : done ? 1.2 : active ? 1.3 : 0.35;
+        coreMat.color.setHex(done ? 0x123527 : ready ? 0x2b2614 : 0x102027);
+        ringMat.color.setHex(color);
+        ringB.material.color.setHex(color);
+        beamMat.color.setHex(color);
+        beamMat.opacity = status === 'locked' ? 0.025 : 0.05;
+        haloMat.color.setHex(color);
+        haloMat.opacity = status === 'locked' ? 0.35 : 0.8;
+        innerLight.visible = active || ready;
+        innerLight.color.setHex(done ? 0x7bffc2 : def.innerLight);
+        glow.visible = active || ready || done;
+        sealLabel.material.opacity = ready ? 1 : 0.25;
+        if (done) sealField.visible = false;
+      }
+    };
+    const glow = new THREE.PointLight(def.color, 12, 9, 2);
+    glow.position.set(cx, 1.8, cz - 5.1);
+    glow.visible = false;
+    this.scene.add(glow);
+    site.glow = glow;
+
+    // تفاعل الختم — يبقى معطلاً حتى يُطهّر الموقع
+    site.interactable = {
+      id: `chapter-${def.chapter}`,
+      label: `ختم ${def.name}`,
+      kind: 'chapter',
+      chapterId: def.chapter,
+      radius: 3.5,
+      enabled: false,
+      position: artifactWorld.clone(),
+      site
+    };
+    GAME.interactables.push(site.interactable);
+
+    this.landmarks[key] = site;
+
+    info.buildings.push({
+      x: cx,
+      z: cz,
+      w: W,
+      d: D,
+      h: H,
+      mesh: null,
+      isLandmark: true,
+      landmarkKey: key,
+      blockCenter: { x: cx, z: cz }
+    });
+  }
+});
 
 
 /* ==================== 04a-character-core.js ==================== */
@@ -8216,6 +8861,7 @@ class MonsterSystem {
   onKill(monster) {
     this.totalKills++;
     state.kills++;
+    if (GAME.chapters) GAME.chapters.notifyKill(monster);
     const points = monster.isSlasher ? 350 : monster.isBrute ? 120 : 55;
     state.points += points;
     if (GAME.hud) GAME.hud.showHitmarker(true);
@@ -9761,14 +10407,8 @@ class StationSystem {
       state.shards++;
       cs.armor = Math.min(100, cs.armor + 16);
       playerStats.ammoReserve += 12;
-      toast(`شظية بيانات ${state.shards}/${SHARDS_NEEDED} — درع +16 وذخيرة +12`, 'success');
+      toast(`شظية بيانات إضافية ${state.shards}/${SHARDS_NEEDED} — درع +16 وذخيرة +12`, 'success');
       if (GAME.fx) GAME.fx.shockwave(station.group.position, 0x58e6ff, 4);
-      if (state.shards >= SHARDS_NEEDED && !state.gateUnlocked) {
-        state.gateUnlocked = true;
-        GAME.city.unlockGate();
-        if (GAME.audio) GAME.audio.gateOpen();
-        toast('تم فتح بوابة الاستخراج! اتجه شمالاً إلى نهاية المدينة', 'success');
-      }
     } else if (station.kind === 'ammo') {
       playerStats.ammoReserve += 36;
       cs.armor = Math.min(100, cs.armor + 20);
@@ -9810,6 +10450,911 @@ class StationSystem {
   update(dt, time, playerPos) {
     for (const s of this.stations) s.update(dt, time);
     for (const t of this.traps) t.update(dt, time, playerPos);
+  }
+}
+
+
+/* ==================== 06c-chapters.js ==================== */
+/* =========================================================================
+   نظام الفصول — خمسة فصول متتابعة: مبنى، مستشفى، بيت مهجور، مدرسة، الزعيم
+   لا يُفتح فصل إلا بعد إتمام الذي قبله، ولكل موقع ختم هولوجرامي وبوابة طاقة
+   ========================================================================= */
+
+const CHAPTER_COUNT = 5;
+
+class ChapterSystem {
+  constructor() {
+    this.sites = (GAME.city && GAME.city.landmarks) || {};
+    this.villa = GAME.city ? GAME.city.villa : null;
+    this.byChapter = {};
+    for (const site of Object.values(this.sites)) this.byChapter[site.chapter] = site;
+    this.boss = null;
+    this.bossSealed = true;
+    this._ending = false;
+    this._clearSpawnTimer = 0;
+    this._villaHintAt = -99;
+    this._siteAnim = 0;
+    this._bossSealMat = null;
+    this._bossSealField = null;
+    this._bossSealBody = null;
+    this._bossSealSprite = null;
+    this.createVillaSeal();
+    for (const site of Object.values(this.sites)) site.setStatus('locked');
+    GAME.chapters = this;
+  }
+
+  createVillaSeal() {
+    if (!this.villa || !this.villa.gate) return;
+    const gate = this.villa.gate;
+    const mat = new THREE.MeshBasicMaterial({
+      map: makeLandmarkSealTexture(),
+      color: 0xff3d58,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false
+    });
+    const field = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 4.4), mat);
+    field.position.set(gate.x, 2.25, gate.z);
+    field.rotation.y = Math.PI / 2;
+    field.renderOrder = 5;
+    GAME.scene.add(field);
+    this._bossSealMat = mat;
+    this._bossSealField = field;
+
+    const body = new CANNON.Body({
+      mass: 0,
+      shape: new CANNON.Box(new CANNON.Vec3(0.32, 2.3, 2.75)),
+      position: new CANNON.Vec3(gate.x, 2.3, gate.z)
+    });
+    GAME.physics.addBody(body);
+    this._bossSealBody = body;
+
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: makeGlowTexture('rgba(255,120,140,1)', 'rgba(255,30,60,0)'),
+      color: 0xff3d58,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false
+    }));
+    sprite.position.set(gate.x, 8.2, gate.z);
+    sprite.scale.set(5.2, 5.2, 1);
+    GAME.scene.add(sprite);
+    this._bossSealSprite = sprite;
+  }
+
+  openVillaSeal() {
+    if (!this._bossSealBody) return;
+    GAME.physics.removeBody(this._bossSealBody);
+    this._bossSealBody = null;
+    this.bossSealed = false;
+    if (this._bossSealMat) {
+      this._bossSealMat.color.setHex(0x62ffc0);
+      this._bossSealMat.opacity = 0.12;
+    }
+    if (this._bossSealField) this._bossSealField.visible = false;
+    if (this._bossSealSprite) {
+      this._bossSealSprite.material.color.setHex(0xffb45c);
+      this._bossSealSprite.scale.set(7, 7, 1);
+    }
+    if (this.villa) this.villa.sealed = false;
+  }
+
+  start() {
+    state.chapter = 1;
+    state.chapterStage = 'travel';
+    state.chapterKills = 0;
+    state.chaptersDone = 0;
+    state.gateUnlocked = false;
+    this.boss = null;
+    this._ending = false;
+    this._clearSpawnTimer = 0;
+    for (const site of Object.values(this.sites)) {
+      site.setStatus('locked');
+      site.interactable.enabled = false;
+    }
+    const first = this.byChapter[1];
+    if (first) first.setStatus('active');
+    this.bossSealed = true;
+    this.openVillaSealIfDone(false);
+    this.showBanner('CHAPTER 01 // MUNICIPAL OFFICE', 'المبنى الإداري', 'الفصل الأول — ادخل المبنى وطهّر الموقع');
+    setTimeout(() => {
+      if (state.phase === 'playing') {
+        toast('الفصل الأول: ادخل المبنى الإداري الموجّه بالعمود الضوئي', 'success');
+      }
+    }, 2200);
+  }
+
+  openVillaSealIfDone(done) {
+    if (done) return;
+    // أثناء البداية نُغلق بوابة فيلا 13 حتى يكتمل الفصل الرابع
+  }
+
+  showBanner(kicker, title, detail) {
+    if (GAME.hud && GAME.hud.showChapterBanner) GAME.hud.showChapterBanner(kicker, title, detail);
+  }
+
+  currentSite() {
+    return this.byChapter[state.chapter] || null;
+  }
+
+  currentDef() {
+    if (state.chapter >= 5) {
+      return {
+        chapter: 5,
+        name: 'فيلا 13',
+        chapterTitle: 'الفصل الخامس — الجلاد',
+        accent: '#ff7a5c'
+      };
+    }
+    const site = this.currentSite();
+    return site ? site.def : null;
+  }
+
+  getObjective() {
+    const player = GAME.player ? GAME.player.position : { x: 0, z: 116 };
+    const doneCount = clamp(state.chaptersDone || 0, 0, CHAPTER_COUNT);
+    const countLabel = `${doneCount} / ${CHAPTER_COUNT}`;
+
+    if (!state.chapter || state.chapterStage === 'done') {
+      return {
+        title: 'اكتملت الفصول الخمسة — المدينة حرة',
+        detail: 'سقط الجلاد وانتهى الليل',
+        target: null,
+        count: `${CHAPTER_COUNT} / ${CHAPTER_COUNT}`,
+        done: true
+      };
+    }
+
+    if (state.chapter >= 5) {
+      if (state.chapterStage === 'boss') {
+        const bossAlive = this.boss && !this.boss.dead;
+        const target = bossAlive ? this.boss.group.position : (this.villa ? this.villa.trigger : null);
+        return {
+          title: 'الفصل الخامس: أسقط الجلاد',
+          detail: bossAlive ? 'الجلاد يطاردك — لا تدعه يمسك بك' : 'الجلاد يسقط… انتهى الليل',
+          target,
+          count: countLabel,
+          kills: 1,
+          goal: 1
+        };
+      }
+      const gate = this.villa && this.villa.gate ? this.villa.gate : null;
+      return {
+        title: 'الفصل الخامس: ادخل فيلا 13',
+        detail: gate ? `بوابة الفيلا على بعد ${Math.round(Math.hypot(gate.x - player.x, gate.z - player.z))} م — الجلاد ينتظر` : 'اتجه إلى فيلا 13',
+        target: gate,
+        count: countLabel
+      };
+    }
+
+    const site = this.currentSite();
+    if (!site) {
+      return { title: 'ابحث عن موقع الفصل', detail: 'اتبع العمود الضوئي', target: null, count: countLabel };
+    }
+    const distTo = (v) => (v ? Math.round(Math.hypot(v.x - player.x, v.z - player.z)) : 0);
+
+    if (state.chapterStage === 'clear') {
+      const remaining = Math.max(0, site.def.killGoal - (state.chapterKills || 0));
+      return {
+        title: `الفصل ${state.chapter}: طهّر ${site.name}`,
+        detail: remaining > 0 ? `بقي ${remaining} من كائنات الظلام داخل الموقع` : 'الموقع مُطهّر — فعّل الختم',
+        target: site.roomCenter,
+        count: `${Math.min(state.chapterKills || 0, site.def.killGoal)} / ${site.def.killGoal}`,
+        kills: state.chapterKills || 0,
+        goal: site.def.killGoal
+      };
+    }
+
+    if (state.chapterStage === 'seal') {
+      return {
+        title: `الفصل ${state.chapter}: فعّل ختم ${site.name}`,
+        detail: `اقترب من المنصة الهولوجرامية داخل ${site.name} واضغط E`,
+        target: site.artifact,
+        count: countLabel
+      };
+    }
+
+    return {
+      title: site.chapterTitle,
+      detail: `${site.name} على بعد ${distTo(site.entrance)} م — اتبع العمود الضوئي وادخل`,
+      target: site.entrance,
+      count: countLabel
+    };
+  }
+
+  update(dt) {
+    if (state.phase !== 'playing') return;
+    this.animateSites(dt);
+    this.animateVillaSeal(dt);
+
+    if (!state.chapter || state.chapterStage === 'done') return;
+    const player = GAME.player;
+    if (!player) return;
+
+    if (state.chapterStage === 'travel') {
+      if (state.chapter <= 4) {
+        const site = this.currentSite();
+        if (!site) return;
+        if (player.position.distanceTo(site.roomCenter) < 8.7) this.beginEncounter(site);
+      } else {
+        this.updateBossTravel(player);
+      }
+      return;
+    }
+
+    if (state.chapterStage === 'clear') {
+      this.updateClear(dt);
+      return;
+    }
+
+    if (state.chapterStage === 'seal') {
+      const site = this.currentSite();
+      if (site && !site.interactable.enabled) site.interactable.enabled = true;
+      return;
+    }
+
+    if (state.chapterStage === 'boss') {
+      if (this.boss && this.boss.dead) this.finishBoss();
+    }
+  }
+
+  animateSites(dt) {
+    const t = GAME.time;
+    this._siteAnim += dt;
+    for (const site of Object.values(this.sites)) {
+      if (!site.core) continue;
+      const active = site.status === 'active' || site.status === 'seal';
+      site.core.rotation.y += dt * (active ? 1.2 : 0.35);
+      site.core.rotation.x = Math.sin(t * 0.7 + site.chapter) * 0.18;
+      site.core.position.y = 1.42 + Math.sin(t * 1.7 + site.chapter) * 0.05;
+      site.ringA.rotation.z += dt * (active ? 1.1 : 0.3);
+      site.ringB.rotation.z -= dt * (active ? 0.8 : 0.2);
+      site.ringA.position.y = site.core.position.y;
+      site.ringB.position.y = site.core.position.y;
+      site.coreGlow.position.y = site.core.position.y;
+      site.pedestalTrim.rotation.z += dt * 0.25;
+      site.haloMat.opacity = (site.status === 'locked' ? 0.32 : 0.7) + Math.sin(t * 2.2 + site.chapter) * 0.16;
+      if (site.sealField.visible) {
+        site.sealMat.opacity = 0.38 + Math.sin(t * 3.1 + site.chapter) * 0.14;
+      }
+      if (site.glow && site.glow.visible) {
+        site.glow.intensity = 10 + Math.sin(t * 4 + site.chapter) * 3;
+      }
+    }
+  }
+
+  animateVillaSeal(dt) {
+    if (!this._bossSealField || !this._bossSealField.visible) return;
+    const t = GAME.time;
+    this._bossSealMat.opacity = 0.38 + Math.sin(t * 3.7) * 0.16;
+    if (this._bossSealSprite) {
+      this._bossSealSprite.position.y = 8.2 + Math.sin(t * 1.3) * 0.35;
+      this._bossSealSprite.material.opacity = 0.65 + Math.sin(t * 2.5) * 0.2;
+    }
+    void dt;
+  }
+
+  updateBossTravel(player) {
+    if (!this.villa) return;
+    const gate = this.villa.gate;
+    if (gate && player.position.distanceTo(gate) < 10 && GAME.time - this._villaHintAt > 9) {
+      this._villaHintAt = GAME.time;
+      toast('بوابة فيلا 13 مختومة — عليك إتمام الفصول الأربعة أولاً', 'danger');
+    }
+    if (this.villa.bossSpawned || this.boss) return;
+    if (player.position.distanceTo(this.villa.trigger) < 5.8) this.beginBoss();
+  }
+
+  beginEncounter(site) {
+    if (state.chapterStage !== 'travel') return;
+    state.chapterStage = 'clear';
+    state.chapterKills = 0;
+    this._clearSpawnTimer = 0;
+    site.setStatus('active');
+    if (site.innerLight) site.innerLight.visible = true;
+    const spawned = this.spawnWave(site, site.def.killGoal);
+    if (GAME.audio) GAME.audio.alarm();
+    if (GAME.fx) {
+      GAME.fx.ring(site.roomCenter.clone().setY(0.2), 0xff465c, 5.2, 0.8);
+      GAME.fx.shockwave(site.roomCenter.clone().setY(0.15), 0xff465c, 6);
+    }
+    this.panicCivilians(site.roomCenter, 55, 9);
+    this.showBanner(`CHAPTER 0${site.chapter} // ${site.def.subSign}`, site.name, 'طهّر الموقع ثم فعّل الختم الهولوجرامي');
+    setTimeout(() => {
+      if (state.phase === 'playing') toast('سكان الحي يفرّون! طهّر الموقع من كائنات الظلام', 'danger');
+    }, 900);
+    void spawned;
+  }
+
+  spawnWave(site, count) {
+    if (!GAME.monsterSystem) return 0;
+    let spawned = 0;
+    for (let i = 0; i < count; i++) {
+      const base = site.spawnPoints[i % site.spawnPoints.length];
+      const walkable = GAME.nav ? GAME.nav.nearestWalkableWorld(base.x, base.z) : base;
+      const variant = site.chapter === 4 && i === count - 1 ? 'brute' : 'stalker';
+      const monster = GAME.monsterSystem.spawn(walkable, variant);
+      if (!monster) break;
+      monster.chapterId = site.chapter;
+      monster.alert(GAME.player ? GAME.player.position : site.roomCenter);
+      if (GAME.fx) GAME.fx.ring(monster.group.position, 0xff2f48, 1.5, 0.4);
+      spawned++;
+    }
+    return spawned;
+  }
+
+  taggedAlive(chapter) {
+    if (!GAME.monsterSystem) return 0;
+    let n = 0;
+    for (const m of GAME.monsterSystem.list) {
+      if (!m.dead && m.chapterId === chapter) n++;
+    }
+    return n;
+  }
+
+  updateClear(dt) {
+    const site = this.currentSite();
+    if (!site) return;
+    const goal = site.def.killGoal;
+    const kills = state.chapterKills || 0;
+    this._clearSpawnTimer -= dt;
+    const alive = this.taggedAlive(site.chapter);
+    if (kills + alive < goal && this._clearSpawnTimer <= 0) {
+      const missing = Math.min(2, goal - kills - alive);
+      this.spawnWave(site, missing);
+      this._clearSpawnTimer = 2.2;
+    }
+    if (kills >= goal) this.enterSeal(site);
+  }
+
+  enterSeal(site) {
+    if (state.chapterStage !== 'clear') return;
+    state.chapterStage = 'seal';
+    site.setStatus('seal');
+    site.interactable.enabled = true;
+    if (GAME.audio) GAME.audio.unlock();
+    if (GAME.fx) {
+      GAME.fx.ring(site.artifact.clone().setY(0.3), 0xffd166, 3.4, 0.7);
+      GAME.fx.shockwave(site.artifact.clone().setY(0.2), 0xffd166, 4);
+    }
+    this.showBanner(`CHAPTER 0${site.chapter} // CLEARED`, site.name, 'الموقع مُطهّر — اقترب من الختم واضغط E');
+    toast('الموقع مُطهّر — فعّل الختم الهولوجرامي بالضغط على E', 'success');
+  }
+
+  completeSeal(chapterId) {
+    const site = this.byChapter[chapterId];
+    if (!site || state.chapterStage !== 'seal' || state.chapter !== chapterId) return false;
+    site.interactable.enabled = false;
+    site.setStatus('done');
+    state.chapterKills = site.def.killGoal;
+    state.chaptersDone = Math.max(state.chaptersDone || 0, chapterId);
+    state.points += 260;
+    const cs = charactersState[state.activeKey];
+    if (cs) cs.armor = Math.min(100, cs.armor + 18);
+    playerStats.ammoReserve += 18;
+    if (GAME.audio) {
+      GAME.audio.unlock();
+      setTimeout(() => { if (GAME.audio) GAME.audio.correct(); }, 220);
+    }
+    if (GAME.fx) {
+      GAME.fx.shockwave(site.artifact.clone().setY(0.2), 0x70ffb0, 8);
+      GAME.fx.ring(site.roomCenter.clone().setY(0.16), 0x70ffb0, 7, 0.9);
+    }
+    this.showBanner(`CHAPTER 0${chapterId} // COMPLETE`, site.name, 'اكتمل الفصل — الطريق إلى الموقع التالي مفتوح');
+    toast(`اكتمل ${site.chapterTitle} — +260 نقطة، درع +18، ذخيرة +18`, 'success');
+
+    if (chapterId < 4) {
+      const next = this.byChapter[chapterId + 1];
+      state.chapter = chapterId + 1;
+      state.chapterStage = 'travel';
+      state.chapterKills = 0;
+      if (next) {
+        next.setStatus('active');
+        const d = Math.round(Math.hypot(next.entrance.x - GAME.player.position.x, next.entrance.z - GAME.player.position.z));
+        setTimeout(() => {
+          if (state.phase === 'playing') {
+            toast(`الفصل ${next.chapter}: اتجه إلى ${next.name} — ${d} م`, 'amber');
+            this.showBanner(`CHAPTER 0${next.chapter} // ${next.def.subSign}`, next.name, `الفصل ${next.chapter} مفتوح الآن — ادخل الموقع`);
+          }
+        }, 2600);
+      }
+    } else {
+      // اكتمل الفصل الرابع: افتح بوابة فيلا 13 وابدأ الفصل الخامس
+      this.openVillaSeal();
+      state.chapter = 5;
+      state.chapterStage = 'travel';
+      state.chapterKills = 0;
+      if (GAME.audio) setTimeout(() => { if (GAME.audio) GAME.audio.gateOpen(); }, 700);
+      setTimeout(() => {
+        if (state.phase === 'playing') {
+          toast('انفتحت بوابة فيلا 13 — الفصل الخامس: الجلاد', 'danger');
+          this.showBanner('CHAPTER 05 // VILLA 13', 'الجلاد', 'ادخل فيلا 13 وواجه الزعيم');
+        }
+      }, 2800);
+    }
+    return true;
+  }
+
+  beginBoss() {
+    if (!this.villa || state.chapterStage !== 'travel' || state.chapter !== 5) return;
+    if (!GAME.monsterSystem) return;
+    state.chapterStage = 'boss';
+    state.chapterKills = 0;
+    this.villa.bossSpawned = true;
+    const boss = GAME.monsterSystem.spawn(this.villa.bossSpawn, 'slasher');
+    if (!boss) {
+      state.chapterStage = 'travel';
+      this.villa.bossSpawned = false;
+      return;
+    }
+    this.boss = boss;
+    boss.chapterId = 5;
+    boss.alert(GAME.player.position);
+    if (GAME.audio) GAME.audio.monsterScream(0, 0.55);
+    if (GAME.fx) {
+      GAME.fx.ring(this.villa.bossSpawn.clone().setY(0.2), 0xff7a3c, 3.6, 0.8);
+      GAME.fx.ring(this.villa.trigger.clone().setY(0.15), 0xff354e, 2.4, 0.6);
+      GAME.fx.shockwave(this.villa.trigger.clone().setY(0.15), 0xff354e, 7);
+    }
+    this.panicCivilians(this.villa.gate || this.villa.trigger, 65, 11);
+    this.showBanner('CHAPTER 05 // FINAL', 'الجلاد', 'أسقط زعيم الظلام — لا ترحمه');
+    toast('اقتربت من فيلا 13... الجلاد استيقظ!', 'danger');
+  }
+
+  finishBoss() {
+    if (this._ending) return;
+    this._ending = true;
+    state.chapterStage = 'done';
+    state.chaptersDone = CHAPTER_COUNT;
+    state.chapterKills = 1;
+    state.points += 500;
+    state.gateUnlocked = true;
+    const cs = charactersState[state.activeKey];
+    if (cs) cs.armor = Math.min(100, cs.armor + 25);
+    playerStats.ammoReserve += 20;
+    if (GAME.city) GAME.city.unlockGate();
+    if (GAME.audio) {
+      GAME.audio.gateOpen();
+      setTimeout(() => { if (GAME.audio) GAME.audio.correct(); }, 650);
+    }
+    if (GAME.fx) {
+      const p = GAME.player ? GAME.player.position : this.villa.trigger;
+      GAME.fx.shockwave(new THREE.Vector3(p.x, 0.2, p.z), 0x70ffb0, 13);
+      GAME.fx.ring(new THREE.Vector3(p.x, 0.16, p.z), 0xffc46b, 10, 1.1);
+    }
+    this.showBanner('CHAPTER 05 // COMPLETE', 'انتهى الليل', 'اكتملت الفصول الخمسة — المدينة حرة');
+    toast('سقط الجلاد — اكتملت الفصول الخمسة!', 'success');
+    setTimeout(() => {
+      if (state.phase === 'playing') endGame(true);
+    }, 3200);
+  }
+
+  notifyKill(monster) {
+    if (!monster || state.chapterStage !== 'clear') return;
+    if (monster.chapterId !== state.chapter) return;
+    const site = this.currentSite();
+    if (!site) return;
+    state.chapterKills = Math.min(site.def.killGoal, (state.chapterKills || 0) + 1);
+    if (GAME.hud) toast(`طهّرت ${state.chapterKills} / ${site.def.killGoal} من كائنات ${site.name}`, 'amber');
+    if (state.chapterKills >= site.def.killGoal) this.enterSeal(site);
+  }
+
+  panicCivilians(position, radius = 48, duration = 8) {
+    if (GAME.civilians && GAME.civilians.panicAt) {
+      GAME.civilians.panicAt(position, radius, duration);
+    }
+  }
+}
+
+
+/* ==================== 06d-civilians.js ==================== */
+/* =========================================================================
+   السكان والمدنيون — نماذج خفيفة بالكامل عبر InstancedMesh
+   يتجولون في المدينة، ويفرّون ويهرعون عند ظهور الوحوش أو سماع إطلاق النار
+   ========================================================================= */
+
+function makeCivilianBodyGeometry() {
+  const parts = [];
+  const add = (geo, x, y, z) => {
+    geo.translate(x, y, z);
+    parts.push(geo);
+  };
+  // ساقان
+  add(new THREE.BoxGeometry(0.16, 0.78, 0.18), -0.11, 0.39, 0);
+  add(new THREE.BoxGeometry(0.16, 0.78, 0.18), 0.11, 0.39, 0);
+  // حذاءان
+  add(new THREE.BoxGeometry(0.18, 0.1, 0.28), -0.11, 0.05, 0.04);
+  add(new THREE.BoxGeometry(0.18, 0.1, 0.28), 0.11, 0.05, 0.04);
+  // جذع بسيط
+  add(new THREE.BoxGeometry(0.46, 0.62, 0.26), 0, 1.09, 0);
+  // ياقة/كتفان
+  add(new THREE.BoxGeometry(0.55, 0.12, 0.28), 0, 1.36, 0);
+  // ذراعان
+  add(new THREE.BoxGeometry(0.12, 0.58, 0.16), -0.3, 1.06, 0);
+  add(new THREE.BoxGeometry(0.12, 0.58, 0.16), 0.3, 1.06, 0);
+  // حقيبة ظهر لبعض السكان
+  add(new THREE.BoxGeometry(0.3, 0.34, 0.14), 0, 1.08, -0.2);
+  const merged = mergeGeometries(parts, false);
+  for (const g of parts) g.dispose();
+  return merged;
+}
+
+function makeCivilianHeadGeometry() {
+  const parts = [];
+  const skull = new THREE.SphereGeometry(0.125, 10, 8);
+  skull.translate(0, 1.57, 0);
+  parts.push(skull);
+  const neck = new THREE.CylinderGeometry(0.055, 0.06, 0.1, 7);
+  neck.translate(0, 1.45, 0);
+  parts.push(neck);
+  const nose = new THREE.BoxGeometry(0.035, 0.06, 0.05);
+  nose.translate(0, 1.56, 0.12);
+  parts.push(nose);
+  const merged = mergeGeometries(parts, false);
+  for (const g of parts) g.dispose();
+  return merged;
+}
+
+function makeCivilianHairGeometry() {
+  const hair = new THREE.SphereGeometry(0.135, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.58);
+  hair.scale(1, 0.9, 1);
+  hair.translate(0, 1.6, -0.01);
+  return hair;
+}
+
+class CivilianSystem {
+  constructor(scene, nav, city) {
+    this.scene = scene;
+    this.nav = nav;
+    this.city = city;
+    this.list = [];
+    this.total = 28;
+    this.dummy = new THREE.Object3D();
+    this._threatTimer = 0;
+    this._startleAt = -9;
+    this._panicSprite = null;
+    this._panicTarget = null;
+    this._tmp = new THREE.Vector3();
+
+    const bodyGeo = makeCivilianBodyGeometry();
+    const headGeo = makeCivilianHeadGeometry();
+    const hairGeo = makeCivilianHairGeometry();
+    const bodyMat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0.04 });
+    const headMat = new THREE.MeshStandardMaterial({ roughness: 0.74, metalness: 0.02 });
+    const hairMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0.02 });
+    this.bodyMat = bodyMat;
+    this.headMat = headMat;
+    this.hairMat = hairMat;
+
+    this.bodies = new THREE.InstancedMesh(bodyGeo, bodyMat, this.total);
+    this.heads = new THREE.InstancedMesh(headGeo, headMat, this.total);
+    this.hairs = new THREE.InstancedMesh(hairGeo, hairMat, this.total);
+    for (const mesh of [this.bodies, this.heads, this.hairs]) {
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.frustumCulled = false;
+      mesh.castShadow = SETTINGS.quality !== 'low';
+      mesh.receiveShadow = false;
+      scene.add(mesh);
+    }
+    // نحتاج لوناً لكل نسخة
+    this.bodies.instanceColor = null;
+    this.heads.instanceColor = null;
+    this.hairs.instanceColor = null;
+
+    this.spawnPopulation();
+    this.buildPanicSprite();
+    GAME.civilians = this;
+  }
+
+  buildPanicSprite() {
+    const tex = makeTextTexture('!', { w: 96, h: 128, size: 102, color: '#ffe1e5', glow: '#ff354e', stroke: '#ff354e' });
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false
+    }));
+    sprite.scale.set(0.62, 0.82, 1);
+    sprite.visible = false;
+    sprite.renderOrder = 8;
+    this.scene.add(sprite);
+    this._panicSprite = sprite;
+  }
+
+  spawnPopulation() {
+    const anchors = [
+      [0, 109], [6, 103], [-7, 99], [11, 111], [-13, 108], [3, 87],
+      [-12, 82], [15, 91], [-21, 113], [20, 101], [-3, 118], [26, 112]
+    ];
+    for (const site of Object.values(this.city.landmarks || {})) {
+      anchors.push([site.x - 4.5, site.z + 11.5]);
+      anchors.push([site.x + 5, site.z + 12.5]);
+    }
+    const villa = this.city.villa;
+    if (villa && villa.gate) {
+      anchors.push([villa.gate.x - 3, villa.gate.z + 5]);
+      anchors.push([villa.gate.x - 6, villa.gate.z - 5]);
+    }
+    while (anchors.length < this.total) {
+      anchors.push([rand(-110, 110), rand(-110, 110)]);
+    }
+
+    const clothes = [
+      0x495a70, 0x6b4a3d, 0x3d5646, 0x6f6049, 0x50445f, 0x2f4658,
+      0x5a3b42, 0x3a3f45, 0x77584b, 0x445c62, 0x5c5140, 0x2c3b4d,
+      0x6a5a52, 0x384f43, 0x55455e, 0x4d5b55
+    ];
+    const skins = [0xe8bd98, 0xd6a67c, 0xb98358, 0x96603f, 0x74452e, 0xf0c9a7];
+    const hairs = [0x17110d, 0x25180f, 0x3a2918, 0x0d0c0b, 0x4a3320, 0x2a2a2a];
+
+    const used = [];
+    for (let i = 0; i < this.total; i++) {
+      const [ax, az] = anchors[i];
+      let point = this.nav.nearestWalkableWorld(ax, az);
+      if (!point) point = this.nav.randomWalkableInBounds(10);
+      let guard = 0;
+      while (guard++ < 12 && used.some((u) => Math.hypot(u.x - point.x, u.z - point.z) < 2.2)) {
+        point = this.nav.randomWalkableNear(point, 3, 12);
+      }
+      used.push(point.clone());
+      const scale = rand(0.88, 1.06);
+      const civ = {
+        index: i,
+        x: point.x,
+        z: point.z,
+        yaw: rand(0, Math.PI * 2),
+        scale,
+        walkPhase: rand(0, Math.PI * 2),
+        state: 'wander',
+        wait: rand(0, 5),
+        targetX: point.x,
+        targetZ: point.z,
+        speed: rand(1.1, 1.7),
+        runSpeed: rand(3.2, 4.2),
+        panicUntil: 0,
+        retarget: 0,
+        threatX: 0,
+        threatZ: 0,
+        wanderRadius: rand(9, 22),
+        bob: rand(0, 1)
+      };
+      this.pickWanderTarget(civ);
+      this.list.push(civ);
+      this.bodies.setColorAt(i, new THREE.Color(choice(clothes)));
+      this.heads.setColorAt(i, new THREE.Color(choice(skins)));
+      this.hairs.setColorAt(i, new THREE.Color(choice(hairs)));
+    }
+    if (this.bodies.instanceColor) this.bodies.instanceColor.needsUpdate = true;
+    if (this.heads.instanceColor) this.heads.instanceColor.needsUpdate = true;
+    if (this.hairs.instanceColor) this.hairs.instanceColor.needsUpdate = true;
+    this.writeMatrices();
+  }
+
+  writeMatrices() {
+    for (let i = 0; i < this.list.length; i++) {
+      const civ = this.list[i];
+      const bob = civ.state === 'flee'
+        ? Math.abs(Math.sin(civ.walkPhase * 2.6)) * 0.05
+        : Math.abs(Math.sin(civ.walkPhase * 1.6)) * 0.018;
+      this.dummy.position.set(civ.x, bob, civ.z);
+      this.dummy.rotation.set(0, civ.yaw, civ.state === 'flee' ? Math.sin(civ.walkPhase * 3.2) * 0.06 : 0);
+      this.dummy.scale.set(civ.scale, civ.scale, civ.scale);
+      this.dummy.updateMatrix();
+      this.bodies.setMatrixAt(i, this.dummy.matrix);
+      this.heads.setMatrixAt(i, this.dummy.matrix);
+      this.hairs.setMatrixAt(i, this.dummy.matrix);
+    }
+    this.bodies.instanceMatrix.needsUpdate = true;
+    this.heads.instanceMatrix.needsUpdate = true;
+    this.hairs.instanceMatrix.needsUpdate = true;
+  }
+
+  pickWanderTarget(civ) {
+    for (let i = 0; i < 18; i++) {
+      const angle = rand(0, Math.PI * 2);
+      const dist = rand(4, civ.wanderRadius);
+      const tx = civ.x + Math.cos(angle) * dist;
+      const tz = civ.z + Math.sin(angle) * dist;
+      if (Math.abs(tx) > 128 || Math.abs(tz) > 132) continue;
+      if (!this.nav.isWalkableWorld(tx, tz)) continue;
+      civ.targetX = tx;
+      civ.targetZ = tz;
+      civ.retarget = rand(3.5, 7);
+      return;
+    }
+    const p = this.nav.randomWalkableNear(new THREE.Vector3(civ.x, 0, civ.z), 4, civ.wanderRadius);
+    civ.targetX = p.x;
+    civ.targetZ = p.z;
+    civ.retarget = rand(3.5, 7);
+  }
+
+  pickFleeTarget(civ) {
+    const awayX = civ.x - civ.threatX;
+    const awayZ = civ.z - civ.threatZ;
+    const baseAngle = Math.atan2(awayZ, awayX);
+    for (let i = 0; i < 20; i++) {
+      const angle = baseAngle + rand(-0.85, 0.85);
+      const dist = rand(9, 24);
+      const tx = civ.x + Math.cos(angle) * dist;
+      const tz = civ.z + Math.sin(angle) * dist;
+      if (Math.abs(tx) > 128 || Math.abs(tz) > 132) continue;
+      if (!this.nav.isWalkableWorld(tx, tz)) continue;
+      civ.targetX = tx;
+      civ.targetZ = tz;
+      civ.retarget = rand(1.6, 2.8);
+      return;
+    }
+    const p = this.nav.randomWalkableNear(new THREE.Vector3(civ.x, 0, civ.z), 5, 16);
+    civ.targetX = p.x;
+    civ.targetZ = p.z;
+    civ.retarget = 2.2;
+  }
+
+  panic(civ, threatX, threatZ, duration = 6) {
+    civ.state = 'flee';
+    civ.wait = 0;
+    civ.threatX = threatX;
+    civ.threatZ = threatZ;
+    civ.panicUntil = Math.max(civ.panicUntil, GAME.time + duration);
+    this.pickFleeTarget(civ);
+  }
+
+  panicAt(position, radius = 48, duration = 8) {
+    if (!position) return;
+    for (const civ of this.list) {
+      if (Math.hypot(civ.x - position.x, civ.z - position.z) <= radius) {
+        this.panic(civ, position.x, position.z, duration);
+      }
+    }
+  }
+
+  startle(position, radius = 34) {
+    if (!position) return;
+    if (GAME.time - this._startleAt < 0.25) return;
+    this._startleAt = GAME.time;
+    for (const civ of this.list) {
+      const dist = Math.hypot(civ.x - position.x, civ.z - position.z);
+      if (dist <= radius) this.panic(civ, position.x, position.z, rand(4.5, 7.5));
+    }
+  }
+
+  refreshThreats() {
+    if (!GAME.monsterSystem) return;
+    const monsters = GAME.monsterSystem.list;
+    for (const civ of this.list) {
+      let nearest = null;
+      let nearestD = 24;
+      for (const m of monsters) {
+        if (m.dead) continue;
+        const d = Math.hypot(m.group.position.x - civ.x, m.group.position.z - civ.z);
+        if (d < nearestD) {
+          nearestD = d;
+          nearest = m;
+        }
+      }
+      if (nearest) {
+        this.panic(civ, nearest.group.position.x, nearest.group.position.z, 5);
+        civ.panicUntil = Math.max(civ.panicUntil, GAME.time + 4.5);
+      } else if (state.chapterStage === 'clear' || state.chapterStage === 'boss') {
+        const site = GAME.chapters && GAME.chapters.currentSite();
+        const center = site ? site.roomCenter : null;
+        if (center && Math.hypot(civ.x - center.x, civ.z - center.z) < 28) {
+          this.panic(civ, center.x, center.z, 4);
+        }
+      }
+    }
+  }
+
+  update(dt) {
+    if (state.phase !== 'playing' && state.phase !== 'menu') return;
+    if (state.phase === 'menu') {
+      this.writeMatrices();
+      return;
+    }
+    this._threatTimer -= dt;
+    if (this._threatTimer <= 0) {
+      this._threatTimer = 0.28;
+      this.refreshThreats();
+    }
+
+    for (const civ of this.list) {
+      const fleeing = civ.state === 'flee' && GAME.time < civ.panicUntil;
+      if (civ.state === 'flee' && !fleeing) {
+        civ.state = 'wander';
+        civ.wait = rand(0.6, 2.6);
+        civ.retarget = 0;
+      }
+
+      civ.retarget -= dt;
+      if (civ.retarget <= 0) {
+        if (civ.state === 'flee') this.pickFleeTarget(civ);
+        else this.pickWanderTarget(civ);
+      }
+
+      let moving = false;
+      if (civ.wait > 0) {
+        civ.wait -= dt;
+        civ.walkPhase += dt * 0.75;
+      } else {
+        const dx = civ.targetX - civ.x;
+        const dz = civ.targetZ - civ.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist < 0.5) {
+          if (civ.state === 'flee') {
+            this.pickFleeTarget(civ);
+          } else {
+            civ.wait = rand(2.4, 6.5);
+            civ.retarget = 0;
+          }
+        } else {
+          const speed = (civ.state === 'flee' ? civ.runSpeed : civ.speed) * (0.92 + Math.sin(civ.bob * 8.2) * 0.08);
+          const step = Math.min(dist, speed * dt);
+          const nx = civ.x + (dx / dist) * step;
+          const nz = civ.z + (dz / dist) * step;
+          if (this.nav.isWalkableWorld(nx, nz)) {
+            civ.x = nx;
+            civ.z = nz;
+            const targetYaw = Math.atan2(dx, dz);
+            civ.yaw = dampAngle(civ.yaw, targetYaw, civ.state === 'flee' ? 9 : 6, dt);
+            civ.walkPhase += dt * (civ.state === 'flee' ? 17 : 8.4);
+            moving = true;
+          } else {
+            civ.retarget = 0;
+            if (civ.state === 'flee') this.pickFleeTarget(civ);
+            else this.pickWanderTarget(civ);
+          }
+        }
+      }
+      if (!moving && civ.wait <= 0 && civ.state !== 'flee') {
+        civ.walkPhase += dt * 0.6;
+      }
+      // اهتزاز خفيف عند الفزع
+      if (civ.state === 'flee') {
+        civ.yaw += Math.sin(GAME.time * 8 + civ.bob) * 0.012;
+      }
+    }
+
+    this.writeMatrices();
+    this.updatePanicSprite();
+  }
+
+  updatePanicSprite() {
+    if (!this._panicSprite) return;
+    const player = GAME.player;
+    let best = null;
+    let bestD = 40;
+    if (player) {
+      for (const civ of this.list) {
+        if (civ.state !== 'flee' || GAME.time >= civ.panicUntil) continue;
+        const d = Math.hypot(civ.x - player.position.x, civ.z - player.position.z);
+        if (d < bestD) {
+          bestD = d;
+          best = civ;
+        }
+      }
+    }
+    if (!best) {
+      this._panicSprite.visible = false;
+      this._panicTarget = null;
+      return;
+    }
+    this._panicTarget = best;
+    this._panicSprite.visible = true;
+    this._panicSprite.position.set(best.x, 2.12 * best.scale, best.z);
+    this._panicSprite.material.opacity = 0.75 + Math.sin(GAME.time * 9) * 0.25;
+    this._panicSprite.scale.setScalar(0.58 + Math.sin(GAME.time * 7) * 0.06);
+    this._panicSprite.scale.y = 0.88;
+  }
+
+  setQuality(quality) {
+    const cast = quality !== 'low';
+    for (const mesh of [this.bodies, this.heads, this.hairs]) {
+      if (mesh) mesh.castShadow = cast;
+    }
   }
 }
 
@@ -10166,10 +11711,10 @@ class PlayerController {
 
     // حالة القدرة
     GAME.focusActive = state.activeKey === 'male' && cs.abilityActiveUntil > now;
-    if (this.gateInteractable && state.shards >= SHARDS_NEEDED) {
-      this.gateInteractable.label = state.gateUnlocked ? 'اعبر بوابة الاستخراج' : 'بوابة الاستخراج';
-    } else if (this.gateInteractable) {
-      this.gateInteractable.label = 'بوابة الاستخراج — تحتاج 5 شظايا';
+    if (this.gateInteractable) {
+      this.gateInteractable.label = state.gateUnlocked
+        ? 'اعبر بوابة الاستخراج'
+        : 'بوابة الاستخراج — مقفلة حتى سقوط الجلاد';
     }
     void speedMultiplier;
   }
@@ -10333,12 +11878,16 @@ class PlayerController {
     const item = this.currentInteractable;
     if (!item) return;
     if (item.isGate) {
-      if (state.shards >= SHARDS_NEEDED) toast('البوابة مفتوحة — اعبر شمالاً للهروب', 'success');
-      else toast(`تحتاج ${SHARDS_NEEDED - state.shards} شظايا بيانات إضافية لفتح البوابة`, 'danger');
+      if (state.gateUnlocked) toast('البوابة مفتوحة — اعبر شمالاً للهروب', 'success');
+      else toast('بوابة الاستخراج مقفلة حتى يسقط الجلاد في فيلا 13', 'danger');
       return;
     }
     if (GAME.quiz && item.station) {
       GAME.quiz.open(item.station);
+      return;
+    }
+    if (item.kind === 'chapter' && GAME.chapters) {
+      GAME.chapters.completeSeal(item.chapterId);
     }
   }
 
@@ -10396,6 +11945,7 @@ class PlayerController {
     playerStats.ammoMag--;
     state.shotsFired++;
     if (GAME.audio) GAME.audio.gunshot();
+    if (GAME.civilians) GAME.civilians.startle(this.body.position, 40);
     char.flashMuzzle();
     this.addShake(0.28);
     this.spread = Math.min(0.055, this.spread + 0.012);
@@ -10874,6 +12424,10 @@ class HUDSystem {
       crosshair: $('crosshair'),
       hitmarker: $('hitmarker'),
       damageNumbers: $('damage-numbers'),
+      chapterBanner: $('chapter-banner'),
+      chapterKicker: $('chapter-kicker'),
+      chapterTitle: $('chapter-title'),
+      chapterDetail: $('chapter-detail'),
       bossBar: $('boss-bar'),
       bossFill: $('boss-fill'),
       bossHp: $('boss-hp'),
@@ -10933,6 +12487,7 @@ class HUDSystem {
     this._mapTmp = new THREE.Vector3();
     this._dmgVec = new THREE.Vector3();
     this._bossEngaged = false;
+    this._chapterTimer = 0;
 
     this.buildModalSubjects();
     this.restoreSelections();
@@ -11445,31 +13000,43 @@ class HUDSystem {
     const playerPos = GAME.player ? GAME.player.position : { x: 0, z: 116 };
     this._mapPos.set(playerPos.x, 0, playerPos.z);
 
-    if (this.el.hudStage) this.el.hudStage.textContent = stageForGrade(state.grade).label;
-    const filled = clamp(state.shards, 0, SHARDS_NEEDED);
-    if (this.el.shardSegments) {
-      this.el.shardSegments.forEach((seg, i) => seg.classList.toggle('filled', i < filled));
+    const chapterSystem = GAME.chapters;
+    const inChapters = chapterSystem && state.chapter > 0;
+    const chapterNo = inChapters ? clamp(state.chapter, 1, CHAPTER_COUNT) : 0;
+    if (this.el.hudStage) {
+      this.el.hudStage.textContent = inChapters
+        ? `الفصل ${chapterNo}/5 • ${stageForGrade(state.grade).short}`
+        : stageForGrade(state.grade).label;
     }
-    if (this.el.objectiveCount) this.el.objectiveCount.textContent = `${filled} / ${SHARDS_NEEDED}`;
 
     let text = 'ابحث عن الإشارة الهولوجرامية القريبة';
     let distText = 'تلميح: أعمدة الضوء تظهر من بعيد';
-    let target = null;
+    let countText = `${clamp(state.shards, 0, SHARDS_NEEDED)} / ${SHARDS_NEEDED}`;
+    let filled = clamp(state.shards, 0, SHARDS_NEEDED);
 
-    if (state.gateUnlocked) {
+    if (inChapters) {
+      const objective = chapterSystem.getObjective();
+      text = objective.title;
+      distText = objective.detail;
+      countText = objective.count || `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)} / ${CHAPTER_COUNT}`;
+      filled = clamp(state.chaptersDone, 0, CHAPTER_COUNT);
+    } else if (state.gateUnlocked) {
       text = 'بوابة الاستخراج مفتوحة — اتجه شمالاً واعبر';
-      target = { x: 0, z: -129 };
-      distText = `المسافة إلى البوابة: ${Math.max(0, Math.round(Math.hypot(target.x - playerPos.x, target.z - playerPos.z)))} م`;
+      distText = `المسافة إلى البوابة: ${Math.max(0, Math.round(Math.hypot(-playerPos.x, -129 - playerPos.z)))} م`;
     } else if (GAME.stationSystem) {
       const nearest = GAME.stationSystem.nearestMain(this._mapPos);
       if (nearest) {
-        target = nearest.group.position;
-        text = `اخترق ${nearest.label} — إجابة صحيحة = شظية`;
+        const target = nearest.group.position;
+        text = `اخترق ${nearest.label} — إجابة صحيحة = شظية إضافية`;
         const dist = Math.round(Math.hypot(target.x - playerPos.x, target.z - playerPos.z));
         distText = `الإشارة على بعد ${dist} م • اتبع العمود الضوئي`;
       }
     }
 
+    if (this.el.shardSegments) {
+      this.el.shardSegments.forEach((seg, i) => seg.classList.toggle('filled', i < filled));
+    }
+    if (this.el.objectiveCount) this.el.objectiveCount.textContent = countText;
     if (this.el.objective.textContent !== text) this.el.objective.textContent = text;
     if (this.el.objectiveDist && this.el.objectiveDist.textContent !== distText) {
       this.el.objectiveDist.textContent = distText;
@@ -11594,6 +13161,8 @@ class HUDSystem {
     ctx.fillStyle = '#162a35';
     for (const b of GAME.city.buildings) {
       if (Math.abs(b.x - playerPos.x) > range + 20 || Math.abs(b.z - playerPos.z) > range + 20) continue;
+      if (b.isLandmark) ctx.fillStyle = '#1d3a45';
+      else ctx.fillStyle = '#162a35';
       ctx.fillRect(b.x * scale - (b.w * scale) / 2, b.z * scale - (b.d * scale) / 2, b.w * scale, b.d * scale);
     }
 
@@ -11612,6 +13181,47 @@ class HUDSystem {
       ctx.beginPath();
       ctx.arc(vx, vz, 2.4, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // مواقع الفصول الخمسة
+    if (GAME.city && GAME.city.landmarks) {
+      const siteList = Object.values(GAME.city.landmarks);
+      const currentSite = state.chapter >= 1 && state.chapter <= 4
+        ? siteList.find((s) => s.chapter === state.chapter)
+        : null;
+      for (const site of siteList) {
+        const dx = site.x - playerPos.x;
+        const dz = site.z - playerPos.z;
+        if (Math.abs(dx) > range + 14 || Math.abs(dz) > range + 14) continue;
+        const x = site.x * scale;
+        const y = site.z * scale;
+        const locked = site.status === 'locked';
+        const done = site.status === 'done';
+        const ready = site.status === 'seal';
+        const color = done ? '#70ffb0' : ready ? '#ffd166' : locked ? '#ff5364' : site.def.accent;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = 'rgba(5,14,20,.92)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(-5, -5, 10, 10);
+        ctx.strokeRect(-5, -5, 10, 10);
+        ctx.fillStyle = color;
+        ctx.font = '700 7px Rajdhani, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(site.chapter), 0, 0.5);
+        if (site === currentSite || ready) {
+          const pulse = 0.5 + Math.sin(GAME.time * 4.2) * 0.5;
+          ctx.globalAlpha = 0.3 + pulse * 0.4;
+          ctx.strokeStyle = ready ? '#ffd166' : '#ffffff';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, 9 + pulse * 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
     }
 
     // المحطات
@@ -11849,6 +13459,23 @@ class HUDSystem {
     if (GAME.audio) GAME.audio.correct();
   }
 
+  /* ------------------------------- الفصول ------------------------------- */
+  showChapterBanner(kicker, title, detail) {
+    const el = this.el.chapterBanner;
+    if (!el) return;
+    if (this.el.chapterKicker) this.el.chapterKicker.textContent = kicker || '';
+    if (this.el.chapterTitle) this.el.chapterTitle.textContent = title || '';
+    if (this.el.chapterDetail) this.el.chapterDetail.textContent = detail || '';
+    el.classList.remove('show');
+    // إجبار إعادة تشغيل الانتقال
+    void el.offsetWidth;
+    el.classList.add('show');
+    clearTimeout(this._chapterTimer);
+    this._chapterTimer = setTimeout(() => {
+      el.classList.remove('show');
+    }, 4600);
+  }
+
   /* ------------------------------- النتائج ------------------------------- */
   showResult(win) {
     state.phase = 'result';
@@ -11864,27 +13491,28 @@ class HUDSystem {
 
     const accuracy = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
     const stats = [
+      ['الفصول', `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)}/${CHAPTER_COUNT}`],
       ['النقاط', String(state.points)],
       ['الوقت', formatTime(state.elapsed)],
       ['البطل', characterDisplayName(state.activeKey)],
       ['المرحلة', stageForGrade(state.grade).label],
       ['الكائنات', String(state.kills)],
       ['الدقة', `${accuracy}%`],
-      ['الشظايا', `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],
+      ['الشظايا الإضافية', `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],
       ['أفضل تتابع', `×${state.bestStreak}`]
     ];
 
     if (this.el.resultPanel) this.el.resultPanel.classList.toggle('win', !!win);
-    if (this.el.resultKicker) this.el.resultKicker.textContent = win ? 'EXTRACTION COMPLETE // نجاة' : 'SIGNAL LOST // فشل';
-    if (this.el.resultTitle) this.el.resultTitle.textContent = win ? 'عبرت البوابة… نجوت' : 'لقد ابتلعك الظلام';
+    if (this.el.resultKicker) this.el.resultKicker.textContent = win ? 'NIGHT PROTOCOL // COMPLETE' : 'SIGNAL LOST // فشل';
+    if (this.el.resultTitle) this.el.resultTitle.textContent = win ? 'سقط الجلاد… انتهى الليل' : 'لقد ابتلعك الظلام';
     if (this.el.resultDesc) {
       this.el.resultDesc.textContent = win
-        ? 'تركت أضواء المدينة خلفك، ومعها أسئلةٌ لم تُطرح بعد. الشظايا الخمس كانت مفتاحك، والظلام لم يمسك هذه المرة.'
-        : 'نفدت ذخيرتك، أو خانتك خطوةٌ واحدة. المدينة لا ترحم من يخطئ… لكنها تمنحك فرصة أخرى.';
+        ? 'أكملت الفصول الخمسة: المبنى، المستشفى، البيت المهجور، المدرسة، ثم فيلا 13. سقط الجلاد، وعادت المدينة إلى سكانها.'
+        : 'نفدت ذخيرتك، أو خانتك خطوةٌ واحدة قبل إتمام الفصول. المدينة لا ترحم من يخطئ… لكنها تمنحك فرصة أخرى.';
     }
     if (this.el.resultQuote) {
       this.el.resultQuote.textContent = win
-        ? '«من يعرف الجواب، يعرف أين يهرب.»'
+        ? '«كان الظلام يُطارد المدينة… حتى وقف له رجلٌ واحد.»'
         : '«في مدينةٍ لا تنام، الأسئلة هي الباب الوحيد للنجاة.»';
     }
     if (this.el.resultStats) {
@@ -12124,20 +13752,23 @@ function startGame(charKey) {
     for (const m of GAME.monsterSystem.list) m.dispose();
     GAME.monsterSystem.list.length = 0;
     GAME.monsterSystem.spawnCount = 0;
-    GAME.monsterSystem.populate(player.position, 5);
+    GAME.monsterSystem.populate(player.position, 3);
   }
 
   if (GAME.hud) {
     GAME.hud.showHUD();
     GAME.hud.refreshCharacterUI();
   }
+
+  if (GAME.chapters) GAME.chapters.start();
+
   if (GAME.audio) {
     GAME.audio.setVolume(SETTINGS.volume);
     GAME.audio.uiClick();
   }
   setTimeout(() => {
     if (state.phase === 'playing') {
-      toast('المهمة بدأت. اتبع الأعمدة الهولوجرامية واجمع 5 شظايا للهروب.', 'success');
+      toast('تحرك بحذر. السكان يفرّون من الوحوش، والفصول الخمسة بانتظارك.', 'success');
       if (!document.pointerLockElement) {
         toast('انقر على الشاشة لتفعيل التحكم بالكاميرا', 'amber');
       }
@@ -12204,6 +13835,7 @@ function applyQuality(quality, silent = false) {
       });
     }
   }
+  if (GAME.civilians) GAME.civilians.setQuality(q);
   if (GAME.scene) {
     GAME.scene.traverse((o) => {
       if (!o.isMesh) return;
@@ -12236,23 +13868,6 @@ function updateMenuCamera(dt) {
   if (GAME.moonLight) updateMoon(MENU_FOCUS);
 }
 
-function updateVillaEncounter() {
-  const villa = GAME.city && GAME.city.villa;
-  if (!villa || villa.bossSpawned || state.phase !== 'playing') return;
-  if (!GAME.player || !GAME.monsterSystem) return;
-  if (GAME.player.position.distanceTo(villa.trigger) > 5.6) return;
-  villa.bossSpawned = true;
-  const boss = GAME.monsterSystem.spawn(villa.bossSpawn, 'slasher');
-  if (!boss) return;
-  boss.alert(GAME.player.position);
-  if (GAME.audio) GAME.audio.monsterScream(0, 0.55);
-  if (GAME.fx) {
-    GAME.fx.ring(villa.bossSpawn.clone().setY(0.2), 0xff7a3c, 3.4, 0.7);
-    GAME.fx.ring(villa.trigger.clone().setY(0.15), 0xff354e, 2.2, 0.55);
-  }
-  toast('اقتربت من فيلا 13... الجلاد استيقظ!', 'danger');
-}
-
 function updatePlaying(dt) {
   const player = GAME.player;
   if (!player) return;
@@ -12274,7 +13889,7 @@ function updatePlaying(dt) {
 
   if (GAME.stationSystem) GAME.stationSystem.update(dt, GAME.time, player.position);
   if (GAME.city) GAME.city.update(dt, GAME.time);
-  updateVillaEncounter();
+  if (GAME.chapters) GAME.chapters.update(dt);
   if (GAME.fx) GAME.fx.update(dt);
   updatePickups(dt, player.position);
 
@@ -12298,6 +13913,8 @@ function animate() {
   } else if (state.phase === 'paused') {
     if (GAME.hud) GAME.hud.update(dt);
   }
+
+  if (GAME.civilians) GAME.civilians.update(dt);
 
   if (GAME.composer) GAME.composer.render();
   else if (GAME.renderer && GAME.scene && GAME.camera) GAME.renderer.render(GAME.scene, GAME.camera);
@@ -12335,6 +13952,7 @@ async function boot() {
 
     setLoading('بناء شبكة التنقل وذكاء الكائنات...', 38);
     GAME.nav = new NavGrid(GAME.city.colliders, { cell: 2, margin: 0.55 });
+    GAME.civilians = new CivilianSystem(GAME.scene, GAME.nav, GAME.city);
     GAME.lightPool = new StreetLightPool(
       GAME.scene,
       GAME.city.lampCandidates,
@@ -12346,6 +13964,7 @@ async function boot() {
     setLoading('تركيب المحطات الهولوجرامية والألغاز...', 50);
     GAME.fx = new EffectsSystem(GAME.scene);
     GAME.stationSystem = new StationSystem(GAME.scene);
+    GAME.chapters = new ChapterSystem();
     await yieldFrame();
 
     setLoading('تجميع البطلين وتجهيز الأسلحة والمهارات...', 63);

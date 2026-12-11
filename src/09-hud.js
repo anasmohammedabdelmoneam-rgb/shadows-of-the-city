@@ -65,6 +65,10 @@ class HUDSystem {
       crosshair: $('crosshair'),
       hitmarker: $('hitmarker'),
       damageNumbers: $('damage-numbers'),
+      chapterBanner: $('chapter-banner'),
+      chapterKicker: $('chapter-kicker'),
+      chapterTitle: $('chapter-title'),
+      chapterDetail: $('chapter-detail'),
       bossBar: $('boss-bar'),
       bossFill: $('boss-fill'),
       bossHp: $('boss-hp'),
@@ -124,6 +128,7 @@ class HUDSystem {
     this._mapTmp = new THREE.Vector3();
     this._dmgVec = new THREE.Vector3();
     this._bossEngaged = false;
+    this._chapterTimer = 0;
 
     this.buildModalSubjects();
     this.restoreSelections();
@@ -636,31 +641,43 @@ class HUDSystem {
     const playerPos = GAME.player ? GAME.player.position : { x: 0, z: 116 };
     this._mapPos.set(playerPos.x, 0, playerPos.z);
 
-    if (this.el.hudStage) this.el.hudStage.textContent = stageForGrade(state.grade).label;
-    const filled = clamp(state.shards, 0, SHARDS_NEEDED);
-    if (this.el.shardSegments) {
-      this.el.shardSegments.forEach((seg, i) => seg.classList.toggle('filled', i < filled));
+    const chapterSystem = GAME.chapters;
+    const inChapters = chapterSystem && state.chapter > 0;
+    const chapterNo = inChapters ? clamp(state.chapter, 1, CHAPTER_COUNT) : 0;
+    if (this.el.hudStage) {
+      this.el.hudStage.textContent = inChapters
+        ? `الفصل ${chapterNo}/5 • ${stageForGrade(state.grade).short}`
+        : stageForGrade(state.grade).label;
     }
-    if (this.el.objectiveCount) this.el.objectiveCount.textContent = `${filled} / ${SHARDS_NEEDED}`;
 
     let text = 'ابحث عن الإشارة الهولوجرامية القريبة';
     let distText = 'تلميح: أعمدة الضوء تظهر من بعيد';
-    let target = null;
+    let countText = `${clamp(state.shards, 0, SHARDS_NEEDED)} / ${SHARDS_NEEDED}`;
+    let filled = clamp(state.shards, 0, SHARDS_NEEDED);
 
-    if (state.gateUnlocked) {
+    if (inChapters) {
+      const objective = chapterSystem.getObjective();
+      text = objective.title;
+      distText = objective.detail;
+      countText = objective.count || `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)} / ${CHAPTER_COUNT}`;
+      filled = clamp(state.chaptersDone, 0, CHAPTER_COUNT);
+    } else if (state.gateUnlocked) {
       text = 'بوابة الاستخراج مفتوحة — اتجه شمالاً واعبر';
-      target = { x: 0, z: -129 };
-      distText = `المسافة إلى البوابة: ${Math.max(0, Math.round(Math.hypot(target.x - playerPos.x, target.z - playerPos.z)))} م`;
+      distText = `المسافة إلى البوابة: ${Math.max(0, Math.round(Math.hypot(-playerPos.x, -129 - playerPos.z)))} م`;
     } else if (GAME.stationSystem) {
       const nearest = GAME.stationSystem.nearestMain(this._mapPos);
       if (nearest) {
-        target = nearest.group.position;
-        text = `اخترق ${nearest.label} — إجابة صحيحة = شظية`;
+        const target = nearest.group.position;
+        text = `اخترق ${nearest.label} — إجابة صحيحة = شظية إضافية`;
         const dist = Math.round(Math.hypot(target.x - playerPos.x, target.z - playerPos.z));
         distText = `الإشارة على بعد ${dist} م • اتبع العمود الضوئي`;
       }
     }
 
+    if (this.el.shardSegments) {
+      this.el.shardSegments.forEach((seg, i) => seg.classList.toggle('filled', i < filled));
+    }
+    if (this.el.objectiveCount) this.el.objectiveCount.textContent = countText;
     if (this.el.objective.textContent !== text) this.el.objective.textContent = text;
     if (this.el.objectiveDist && this.el.objectiveDist.textContent !== distText) {
       this.el.objectiveDist.textContent = distText;
@@ -785,6 +802,8 @@ class HUDSystem {
     ctx.fillStyle = '#162a35';
     for (const b of GAME.city.buildings) {
       if (Math.abs(b.x - playerPos.x) > range + 20 || Math.abs(b.z - playerPos.z) > range + 20) continue;
+      if (b.isLandmark) ctx.fillStyle = '#1d3a45';
+      else ctx.fillStyle = '#162a35';
       ctx.fillRect(b.x * scale - (b.w * scale) / 2, b.z * scale - (b.d * scale) / 2, b.w * scale, b.d * scale);
     }
 
@@ -803,6 +822,47 @@ class HUDSystem {
       ctx.beginPath();
       ctx.arc(vx, vz, 2.4, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // مواقع الفصول الخمسة
+    if (GAME.city && GAME.city.landmarks) {
+      const siteList = Object.values(GAME.city.landmarks);
+      const currentSite = state.chapter >= 1 && state.chapter <= 4
+        ? siteList.find((s) => s.chapter === state.chapter)
+        : null;
+      for (const site of siteList) {
+        const dx = site.x - playerPos.x;
+        const dz = site.z - playerPos.z;
+        if (Math.abs(dx) > range + 14 || Math.abs(dz) > range + 14) continue;
+        const x = site.x * scale;
+        const y = site.z * scale;
+        const locked = site.status === 'locked';
+        const done = site.status === 'done';
+        const ready = site.status === 'seal';
+        const color = done ? '#70ffb0' : ready ? '#ffd166' : locked ? '#ff5364' : site.def.accent;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = 'rgba(5,14,20,.92)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(-5, -5, 10, 10);
+        ctx.strokeRect(-5, -5, 10, 10);
+        ctx.fillStyle = color;
+        ctx.font = '700 7px Rajdhani, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(site.chapter), 0, 0.5);
+        if (site === currentSite || ready) {
+          const pulse = 0.5 + Math.sin(GAME.time * 4.2) * 0.5;
+          ctx.globalAlpha = 0.3 + pulse * 0.4;
+          ctx.strokeStyle = ready ? '#ffd166' : '#ffffff';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, 9 + pulse * 5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
     }
 
     // المحطات
@@ -1040,6 +1100,23 @@ class HUDSystem {
     if (GAME.audio) GAME.audio.correct();
   }
 
+  /* ------------------------------- الفصول ------------------------------- */
+  showChapterBanner(kicker, title, detail) {
+    const el = this.el.chapterBanner;
+    if (!el) return;
+    if (this.el.chapterKicker) this.el.chapterKicker.textContent = kicker || '';
+    if (this.el.chapterTitle) this.el.chapterTitle.textContent = title || '';
+    if (this.el.chapterDetail) this.el.chapterDetail.textContent = detail || '';
+    el.classList.remove('show');
+    // إجبار إعادة تشغيل الانتقال
+    void el.offsetWidth;
+    el.classList.add('show');
+    clearTimeout(this._chapterTimer);
+    this._chapterTimer = setTimeout(() => {
+      el.classList.remove('show');
+    }, 4600);
+  }
+
   /* ------------------------------- النتائج ------------------------------- */
   showResult(win) {
     state.phase = 'result';
@@ -1055,27 +1132,28 @@ class HUDSystem {
 
     const accuracy = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
     const stats = [
+      ['الفصول', `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)}/${CHAPTER_COUNT}`],
       ['النقاط', String(state.points)],
       ['الوقت', formatTime(state.elapsed)],
       ['البطل', characterDisplayName(state.activeKey)],
       ['المرحلة', stageForGrade(state.grade).label],
       ['الكائنات', String(state.kills)],
       ['الدقة', `${accuracy}%`],
-      ['الشظايا', `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],
+      ['الشظايا الإضافية', `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],
       ['أفضل تتابع', `×${state.bestStreak}`]
     ];
 
     if (this.el.resultPanel) this.el.resultPanel.classList.toggle('win', !!win);
-    if (this.el.resultKicker) this.el.resultKicker.textContent = win ? 'EXTRACTION COMPLETE // نجاة' : 'SIGNAL LOST // فشل';
-    if (this.el.resultTitle) this.el.resultTitle.textContent = win ? 'عبرت البوابة… نجوت' : 'لقد ابتلعك الظلام';
+    if (this.el.resultKicker) this.el.resultKicker.textContent = win ? 'NIGHT PROTOCOL // COMPLETE' : 'SIGNAL LOST // فشل';
+    if (this.el.resultTitle) this.el.resultTitle.textContent = win ? 'سقط الجلاد… انتهى الليل' : 'لقد ابتلعك الظلام';
     if (this.el.resultDesc) {
       this.el.resultDesc.textContent = win
-        ? 'تركت أضواء المدينة خلفك، ومعها أسئلةٌ لم تُطرح بعد. الشظايا الخمس كانت مفتاحك، والظلام لم يمسك هذه المرة.'
-        : 'نفدت ذخيرتك، أو خانتك خطوةٌ واحدة. المدينة لا ترحم من يخطئ… لكنها تمنحك فرصة أخرى.';
+        ? 'أكملت الفصول الخمسة: المبنى، المستشفى، البيت المهجور، المدرسة، ثم فيلا 13. سقط الجلاد، وعادت المدينة إلى سكانها.'
+        : 'نفدت ذخيرتك، أو خانتك خطوةٌ واحدة قبل إتمام الفصول. المدينة لا ترحم من يخطئ… لكنها تمنحك فرصة أخرى.';
     }
     if (this.el.resultQuote) {
       this.el.resultQuote.textContent = win
-        ? '«من يعرف الجواب، يعرف أين يهرب.»'
+        ? '«كان الظلام يُطارد المدينة… حتى وقف له رجلٌ واحد.»'
         : '«في مدينةٍ لا تنام، الأسئلة هي الباب الوحيد للنجاة.»';
     }
     if (this.el.resultStats) {

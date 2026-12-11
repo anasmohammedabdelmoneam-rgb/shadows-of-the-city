@@ -349,10 +349,10 @@ class PlayerController {
 
     // حالة القدرة
     GAME.focusActive = state.activeKey === 'male' && cs.abilityActiveUntil > now;
-    if (this.gateInteractable && state.shards >= SHARDS_NEEDED) {
-      this.gateInteractable.label = state.gateUnlocked ? 'اعبر بوابة الاستخراج' : 'بوابة الاستخراج';
-    } else if (this.gateInteractable) {
-      this.gateInteractable.label = 'بوابة الاستخراج — تحتاج 5 شظايا';
+    if (this.gateInteractable) {
+      this.gateInteractable.label = state.gateUnlocked
+        ? 'اعبر بوابة الاستخراج'
+        : 'بوابة الاستخراج — مقفلة حتى سقوط الجلاد';
     }
     void speedMultiplier;
   }
@@ -516,12 +516,16 @@ class PlayerController {
     const item = this.currentInteractable;
     if (!item) return;
     if (item.isGate) {
-      if (state.shards >= SHARDS_NEEDED) toast('البوابة مفتوحة — اعبر شمالاً للهروب', 'success');
-      else toast(`تحتاج ${SHARDS_NEEDED - state.shards} شظايا بيانات إضافية لفتح البوابة`, 'danger');
+      if (state.gateUnlocked) toast('البوابة مفتوحة — اعبر شمالاً للهروب', 'success');
+      else toast('بوابة الاستخراج مقفلة حتى يسقط الجلاد في فيلا 13', 'danger');
       return;
     }
     if (GAME.quiz && item.station) {
       GAME.quiz.open(item.station);
+      return;
+    }
+    if (item.kind === 'chapter' && GAME.chapters) {
+      GAME.chapters.completeSeal(item.chapterId);
     }
   }
 
@@ -579,6 +583,7 @@ class PlayerController {
     playerStats.ammoMag--;
     state.shotsFired++;
     if (GAME.audio) GAME.audio.gunshot();
+    if (GAME.civilians) GAME.civilians.startle(this.body.position, 40);
     char.flashMuzzle();
     this.addShake(0.28);
     this.spread = Math.min(0.055, this.spread + 0.012);

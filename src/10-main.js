@@ -105,7 +105,7 @@ function startGame(charKey) {
   }
   setTimeout(() => {
     if (state.phase === 'playing') {
-      toast('تحرك بحذر. السكان يفرّون من الوحوش، والفصول الخمسة بانتظارك.', 'success');
+      toast('تحرك بحذر. الفصول الخمسة بانتظارك — اضغط M لخريطة المدينة الكاملة.', 'success');
       if (!document.pointerLockElement) {
         toast('انقر على الشاشة لتفعيل التحكم بالكاميرا', 'amber');
       }

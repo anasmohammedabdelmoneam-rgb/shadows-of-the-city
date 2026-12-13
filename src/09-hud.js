@@ -38,7 +38,15 @@ class HUDSystem {
       shardTrack: $('shard-track'),
       shardSegments: $$('#shard-track span'),
       minimap: $('minimap'),
+      minimapShell: $('minimap-shell'),
       mapCoords: $('map-coords'),
+      mapOverlay: $('map-overlay'),
+      mapCanvas: $('worldmap'),
+      mapSites: $('map-sites'),
+      mapProgress: $('map-progress'),
+      mapSubtitle: $('map-subtitle'),
+      mapClose: $('map-close'),
+      pauseMapBtn: $('pause-map-btn'),
       hudSubject: $('hud-subject'),
       hudPoints: $('hud-points'),
       hudStreak: $('hud-streak'),
@@ -109,6 +117,9 @@ class HUDSystem {
     };
 
     this.minimapCtx = this.el.minimap ? this.el.minimap.getContext('2d') : null;
+    this.mapCtx = this.el.mapCanvas ? this.el.mapCanvas.getContext('2d') : null;
+    this.mapOpen = false;
+    this.mapReturn = 'playing';
     this.portraits = {};
     this.menuCharacter = 'male';
     this.pendingSubject = 'mixed';
@@ -372,6 +383,7 @@ class HUDSystem {
     }
 
     if (this.el.resumeBtn) this.el.resumeBtn.addEventListener('click', () => this.resumeGame());
+    if (this.el.pauseMapBtn) this.el.pauseMapBtn.addEventListener('click', () => this.openMap('pause'));
     if (this.el.pauseSubjectBtn) this.el.pauseSubjectBtn.addEventListener('click', () => this.openSubjectPicker());
     if (this.el.restartBtn) this.el.restartBtn.addEventListener('click', () => {
       if (GAME.audio) GAME.audio.uiClick();
@@ -380,6 +392,23 @@ class HUDSystem {
 
     if (this.el.subjectClose) this.el.subjectClose.addEventListener('click', () => this.closeSubjectPicker(false));
     if (this.el.subjectConfirm) this.el.subjectConfirm.addEventListener('click', () => this.confirmSubject());
+
+    if (this.el.mapClose) this.el.mapClose.addEventListener('click', () => this.closeMap());
+    if (this.el.mapOverlay) {
+      this.el.mapOverlay.addEventListener('mousedown', (e) => {
+        if (e.target === this.el.mapOverlay) this.closeMap();
+      });
+    }
+    if (this.el.minimapShell) {
+      this.el.minimapShell.addEventListener('click', () => {
+        if (state.phase === 'playing') this.openMap('playing');
+      });
+      this.el.minimapShell.addEventListener('keydown', (e) => {
+        if (e.code !== 'Enter' && e.code !== 'Space') return;
+        e.preventDefault();
+        if (state.phase === 'playing') this.openMap('playing');
+      });
+    }
 
     if (this.el.subject) {
       this.el.subject.addEventListener('mousedown', (e) => {
@@ -1002,6 +1031,353 @@ class HUDSystem {
     }
   }
 
+  /* --------------------------- خريطة المدينة الكاملة --------------------------- */
+  openMap(from = 'playing') {
+    if (this.mapOpen || !this.el.mapOverlay) return;
+    if (from === 'pause') {
+      if (state.phase !== 'paused') return;
+      this.mapReturn = 'pause';
+    } else {
+      if (state.phase !== 'playing') return;
+      this.mapReturn = 'playing';
+    }
+    this.mapOpen = true;
+    state.phase = 'map';
+    this.clearInput();
+    if (GAME.player) GAME.player.releaseLockForUI();
+    if (this.el.pause) this.el.pause.classList.add('hidden');
+    this.el.mapOverlay.classList.remove('hidden');
+    this.renderMap();
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  closeMap() {
+    if (!this.mapOpen) return;
+    this.mapOpen = false;
+    if (this.el.mapOverlay) this.el.mapOverlay.classList.add('hidden');
+    if (this.mapReturn === 'pause') {
+      state.phase = 'paused';
+      if (this.el.pause) this.el.pause.classList.remove('hidden');
+      this.updatePauseClock();
+    } else {
+      state.phase = 'playing';
+      this.clearInput();
+      if (GAME.player) {
+        GAME.player.suppressPauseUnlock = false;
+        GAME.player.requestLock();
+      }
+    }
+    this.mapReturn = 'playing';
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  renderMap() {
+    this.drawWorldMap();
+    this.refreshMapPanel();
+  }
+
+  mapStatusMeta(status) {
+    if (status === 'done') return { label: 'مكتمل', cls: 'done' };
+    if (status === 'seal') return { label: 'الختم جاهز', cls: 'ready' };
+    if (status === 'active') return { label: 'متاح الآن', cls: 'active' };
+    return { label: 'مغلق', cls: 'locked' };
+  }
+
+  refreshMapPanel() {
+    if (!this.el.mapSites) return;
+    const player = GAME.player ? GAME.player.position : { x: 0, z: 116 };
+    const sites = Object.values((GAME.city && GAME.city.landmarks) || {});
+    const rows = sites.map((site) => ({
+      chapter: site.chapter,
+      name: site.name,
+      district: site.def.district,
+      x: site.x,
+      z: site.z,
+      status: site.status,
+      color: site.def.accent
+    }));
+    const villa = GAME.city && GAME.city.villa;
+    if (villa) {
+      const center = villa.houseCenter || villa;
+      const done = !!state.won;
+      const active = state.chapter === 5 && !done;
+      rows.push({
+        chapter: 5,
+        name: villa.name || 'فيلا 13',
+        district: 'الحي الجنوبي',
+        x: center.x,
+        z: center.z,
+        status: done ? 'done' : active ? 'active' : 'locked',
+        color: '#ffb45c'
+      });
+    }
+    rows.sort((a, b) => a.chapter - b.chapter);
+
+    const list = this.el.mapSites;
+    list.innerHTML = '';
+    let doneCount = 0;
+    for (const row of rows) {
+      if (row.status === 'done') doneCount++;
+      const meta = this.mapStatusMeta(row.status);
+      const color = row.status === 'done' ? '#70ffb0'
+        : row.status === 'seal' ? '#ffd166'
+          : row.status === 'active' ? row.color : '#ff5364';
+      const distance = Math.round(Math.hypot(row.x - player.x, row.z - player.z));
+      const item = document.createElement('div');
+      item.className = `map-site ${meta.cls}${row.chapter === state.chapter ? ' current' : ''}`;
+      item.style.setProperty('--site-color', color);
+      item.innerHTML = `<span class="site-num">${String(row.chapter).padStart(2, '0')}</span>`
+        + `<span class="site-copy"><b>${row.name}</b><small>${row.district} · ${distance} م</small></span>`
+        + `<em class="site-state">${meta.label}</em>`;
+      list.appendChild(item);
+    }
+
+    if (this.el.mapProgress) this.el.mapProgress.textContent = `${doneCount} / 5`;
+    if (this.el.mapSubtitle) {
+      let subtitle = 'الفصول الخمسة — اتبع الأرقام المضيئة';
+      if (state.won) {
+        subtitle = 'اكتملت الفصول الخمسة — المدينة آمنة';
+      } else if (state.chapter === 5) {
+        subtitle = 'الفصل الخامس — فيلا 13 والزعيم';
+      } else {
+        const site = sites.find((s) => s.chapter === state.chapter);
+        if (site) subtitle = site.chapterTitle;
+      }
+      this.el.mapSubtitle.textContent = subtitle;
+    }
+  }
+
+  drawWorldMap() {
+    const ctx = this.mapCtx;
+    const canvas = this.el.mapCanvas;
+    if (!ctx || !canvas) return;
+    const size = canvas.width;
+    const pad = 42;
+    const extent = (typeof CITY_EXTENT === 'number' ? CITY_EXTENT : 132) + 6;
+    const scale = (size - pad * 2) / (extent * 2);
+    const toX = (x) => pad + (x + extent) * scale;
+    const toY = (z) => pad + (z + extent) * scale;
+    const player = GAME.player ? GAME.player.position : { x: 0, z: 116 };
+
+    ctx.clearRect(0, 0, size, size);
+
+    const bg = ctx.createRadialGradient(size * 0.5, size * 0.46, 40, size * 0.5, size * 0.5, size * 0.7);
+    bg.addColorStop(0, '#071722');
+    bg.addColorStop(0.62, '#041019');
+    bg.addColorStop(1, '#02070b');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+
+    // شبكة الطرق
+    ctx.strokeStyle = '#0a1a24';
+    ctx.lineWidth = 13 * scale;
+    ctx.beginPath();
+    for (const line of CITY_LINES) {
+      const l = toX(line);
+      ctx.moveTo(l, pad);
+      ctx.lineTo(l, size - pad);
+      const h = toY(line);
+      ctx.moveTo(pad, h);
+      ctx.lineTo(size - pad, h);
+    }
+    ctx.stroke();
+
+    // حدود المدينة
+    ctx.strokeStyle = 'rgba(88,230,255,.16)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(toX(-CITY_EXTENT), toY(-CITY_EXTENT), CITY_EXTENT * 2 * scale, CITY_EXTENT * 2 * scale);
+
+    // البلوكات
+    const block = CITY_BLOCK * scale;
+    for (const info of GAME.city.blockInfo) {
+      ctx.fillStyle = info.type === 'villa' ? '#10271a' : info.type === 'plaza' ? '#081720' : '#0a1721';
+      ctx.fillRect(toX(info.x) - block / 2, toY(info.z) - block / 2, block, block);
+      ctx.strokeStyle = info.type === 'villa' ? 'rgba(255,180,105,.26)' : 'rgba(90,150,180,.1)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(toX(info.x) - block / 2, toY(info.z) - block / 2, block, block);
+    }
+
+    // المباني
+    for (const b of GAME.city.buildings) {
+      const x = toX(b.x - b.w / 2);
+      const y = toY(b.z - b.d / 2);
+      const w = b.w * scale;
+      const h = b.d * scale;
+      ctx.fillStyle = b.isVilla ? '#2b2619' : b.isLandmark ? '#173b47' : '#142a36';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = b.isVilla ? 'rgba(255,190,120,.4)' : b.isLandmark ? 'rgba(88,230,255,.2)' : 'rgba(120,185,215,.07)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, w, h);
+    }
+
+    // فيلا الظلال
+    const villa = GAME.city.villa;
+    if (villa) {
+      const center = villa.houseCenter || villa;
+      const vx = toX(center.x);
+      const vy = toY(center.z);
+      ctx.fillStyle = state.won ? 'rgba(112,255,176,.2)' : state.chapter === 5 ? 'rgba(255,180,105,.18)' : 'rgba(255,83,100,.12)';
+      ctx.strokeStyle = state.won ? 'rgba(112,255,176,.7)' : state.chapter === 5 ? 'rgba(255,180,105,.75)' : 'rgba(255,83,100,.45)';
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(vx - 8 * scale, vy - 6 * scale, 16 * scale, 12 * scale);
+      ctx.strokeRect(vx - 8 * scale, vy - 6 * scale, 16 * scale, 12 * scale);
+    }
+
+    // محطات الألغاز
+    if (GAME.stationSystem) {
+      for (const station of GAME.stationSystem.stations) {
+        const sx = station.group.position.x;
+        const sz = station.group.position.z;
+        let color = '#58e6ff';
+        if (station.solved) color = '#4d7a68';
+        else if (station.kind === 'ammo') color = '#ffc46b';
+        else if (station.kind === 'trap') color = '#ff7a5c';
+        else if (station.kind === 'escape') color = '#c08cff';
+        ctx.save();
+        ctx.globalAlpha = station.solved ? 0.35 : 0.62;
+        ctx.fillStyle = color;
+        ctx.strokeStyle = 'rgba(3,9,13,.9)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const x = toX(sx);
+        const y = toY(sz);
+        ctx.moveTo(x, y - 4);
+        ctx.lineTo(x + 4, y);
+        ctx.lineTo(x, y + 4);
+        ctx.lineTo(x - 4, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // بوابة الاستخراج
+    const gateZ = -129;
+    const gateOpen = !!(state.gateUnlocked || state.won);
+    ctx.strokeStyle = gateOpen ? '#70ffb0' : '#ff5364';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(toX(-8), toY(gateZ));
+    ctx.lineTo(toX(8), toY(gateZ));
+    ctx.stroke();
+    ctx.fillStyle = gateOpen ? 'rgba(112,255,176,.85)' : 'rgba(255,83,100,.8)';
+    ctx.font = '600 12px Rajdhani, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('EXTRACTION', toX(0), toY(gateZ) - 7);
+
+    // مخروط رؤية اللاعب تحت علامات الفصول
+    const px = toX(player.x);
+    const py = toY(player.z);
+    const yaw = GAME.player ? GAME.player.yaw : 0;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(yaw);
+    const wedge = ctx.createLinearGradient(0, 0, 0, -80);
+    wedge.addColorStop(0, 'rgba(88,230,255,.24)');
+    wedge.addColorStop(1, 'rgba(88,230,255,0)');
+    ctx.fillStyle = wedge;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, 80, -Math.PI / 2 - 0.38, -Math.PI / 2 + 0.38);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // علامات الفصول
+    const sites = Object.values((GAME.city && GAME.city.landmarks) || {});
+    const drawMarker = (worldX, worldZ, number, name, color, done, current) => {
+      const x = toX(worldX);
+      const y = toY(worldZ);
+      if (current) {
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, 20, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = 'rgba(2,8,12,.92)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.fillRect(x - 13, y - 13, 26, 26);
+      ctx.strokeRect(x - 13, y - 13, 26, 26);
+      ctx.fillStyle = done ? '#9dffc8' : color;
+      ctx.font = '700 12px Rajdhani, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(number, x, y + 1);
+      ctx.font = '700 13px Cairo, sans-serif';
+      const labelWidth = ctx.measureText(name).width;
+      ctx.fillStyle = 'rgba(2,8,12,.84)';
+      ctx.fillRect(x - labelWidth / 2 - 5, y + 17, labelWidth + 10, 20);
+      ctx.fillStyle = done ? 'rgba(157,255,200,.9)' : 'rgba(226,246,255,.92)';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(name, x, y + 27);
+    };
+
+    for (const site of sites) {
+      const done = site.status === 'done';
+      const color = site.status === 'done' ? '#70ffb0'
+        : site.status === 'seal' ? '#ffd166'
+          : site.status === 'active' ? (site.def.accent || '#58e6ff') : '#ff5364';
+      drawMarker(site.x, site.z, String(site.chapter).padStart(2, '0'), site.name, color, done, site.chapter === state.chapter);
+    }
+    if (villa) {
+      const center = villa.houseCenter || villa;
+      const done = !!state.won;
+      const color = done ? '#70ffb0' : state.chapter === 5 ? '#ffb45c' : '#ff5364';
+      drawMarker(center.x, center.z, '05', villa.name || 'فيلا 13', color, done, state.chapter === 5 || done);
+    }
+
+    // سهم اللاعب فوق العلامات
+    const facing = GAME.player ? GAME.player.facing : Math.PI;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(Math.PI - facing);
+    ctx.shadowColor = 'rgba(88,230,255,.9)';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = '#e9fbff';
+    ctx.strokeStyle = 'rgba(4,20,28,.95)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -11);
+    ctx.lineTo(6.5, 7);
+    ctx.lineTo(0, 3.5);
+    ctx.lineTo(-6.5, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // مقياس المسافة
+    const bar = 50 * scale;
+    const bx = pad + 8;
+    const by = size - pad - 12;
+    ctx.strokeStyle = 'rgba(88,230,255,.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + bar, by);
+    ctx.moveTo(bx, by - 4);
+    ctx.lineTo(bx, by + 4);
+    ctx.moveTo(bx + bar, by - 4);
+    ctx.lineTo(bx + bar, by + 4);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(180,225,245,.75)';
+    ctx.font = '600 12px Rajdhani, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('50 م', bx, by - 7);
+
+    // إطار الخريطة
+    ctx.strokeStyle = 'rgba(88,230,255,.12)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+  }
+
   /* ------------------------------- الإيقاف ------------------------------- */
   clearInput() {
     if (!GAME.player) return;
@@ -1120,6 +1496,8 @@ class HUDSystem {
   /* ------------------------------- النتائج ------------------------------- */
   showResult(win) {
     state.phase = 'result';
+    this.mapOpen = false;
+    if (this.el.mapOverlay) this.el.mapOverlay.classList.add('hidden');
     if (this.el.quiz) this.el.quiz.classList.add('hidden');
     if (this.el.pause) this.el.pause.classList.add('hidden');
     if (this.el.subject) this.el.subject.classList.add('hidden');

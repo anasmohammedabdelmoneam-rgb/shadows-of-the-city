@@ -254,7 +254,9 @@ body.locked #game-canvas{cursor:none}
 .obj-progress em{font-family:var(--num);font-size:.55rem;color:var(--cyan);letter-spacing:.06em;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
 .obj-dist{font-size:.5rem;color:var(--faint);margin-top:4px}
 .hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
-.minimap-shell{position:relative;width:172px;height:172px;border-radius:50%;padding:0;overflow:hidden;border-color:rgba(125,208,244,.24);box-shadow:0 15px 45px rgba(0,0,0,.45), inset 0 0 40px rgba(0,10,16,.4)}
+.minimap-shell{position:relative;width:172px;height:172px;border-radius:50%;padding:0;overflow:hidden;border-color:rgba(125,208,244,.24);box-shadow:0 15px 45px rgba(0,0,0,.45), inset 0 0 40px rgba(0,10,16,.4);pointer-events:auto;cursor:pointer;transition:border-color .25s, box-shadow .25s}
+.minimap-shell:hover,.minimap-shell:focus-visible{border-color:rgba(88,230,255,.55);box-shadow:0 15px 45px rgba(0,0,0,.45), inset 0 0 40px rgba(0,10,16,.4), 0 0 26px rgba(88,230,255,.22)}
+.map-open-hint{position:absolute;top:14px;left:17px;z-index:3;width:17px;height:17px;border-radius:4px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(88,230,255,.42);background:rgba(3,12,18,.82);color:var(--cyan);font-family:var(--num);font-size:.6rem;font-weight:700;pointer-events:none;box-shadow:0 0 12px rgba(88,230,255,.18)}
 #minimap{width:100%;height:100%;display:block;opacity:.92}
 .minimap-ring{position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(88,230,255,.17);pointer-events:none}
 .minimap-ring::after{content:'';position:absolute;inset:10px;border-radius:50%;border:1px dashed rgba(88,230,255,.09)}
@@ -476,6 +478,68 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
 .toggle-row input:checked::after{right:19px;background:var(--cyan);box-shadow:0 0 8px rgba(88,230,255,.6)}
 .settings-note{font-size:.56rem;color:var(--faint);line-height:1.8;margin-top:13px}
 
+/* ============================ CITY MAP ============================ */
+#map-overlay{z-index:60;padding:18px;background:radial-gradient(ellipse at center, rgba(3,14,21,.7), rgba(1,4,8,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.map-panel{width:min(1100px,95vw);max-height:93vh;padding:16px 18px 18px;border-radius:14px;display:flex;flex-direction:column;animation:modalIn .32s cubic-bezier(.2,.8,.2,1) both}
+.map-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex:0 0 auto}
+.map-title h3{font-size:1.55rem;font-weight:900;letter-spacing:-.02em;margin-top:2px}
+.map-title p{font-size:.72rem;color:var(--muted);margin-top:4px}
+.map-head-side{display:flex;align-items:center;gap:16px;flex:0 0 auto}
+.map-compass{display:flex;flex-direction:column;align-items:center;gap:2px;color:rgba(156,225,247,.6)}
+.map-compass b{font-family:var(--num);font-size:.82rem;line-height:1;color:var(--cyan)}
+.map-compass i{display:block;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid rgba(88,230,255,.7)}
+.map-compass span{font-size:.48rem;letter-spacing:.08em}
+.map-body{display:grid;grid-template-columns:minmax(0,1fr) 258px;gap:16px;margin-top:12px;min-height:0;flex:1}
+.map-canvas-shell{position:relative;width:100%;max-width:calc(88vh - 165px);aspect-ratio:1/1;margin:0 auto;align-self:center;border:1px solid rgba(88,230,255,.2);background:#02070b;box-shadow:inset 0 0 90px rgba(0,22,32,.7), 0 18px 50px rgba(0,0,0,.45);overflow:hidden}
+#worldmap{width:100%;height:100%;display:block}
+.map-corner{position:absolute;width:17px;height:17px;border:0 solid rgba(88,230,255,.45);pointer-events:none;z-index:2}
+.map-corner.tl{top:0;left:0;border-top-width:1px;border-left-width:1px}
+.map-corner.tr{top:0;right:0;border-top-width:1px;border-right-width:1px}
+.map-corner.bl{bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
+.map-corner.br{bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
+.map-side{display:flex;flex-direction:column;gap:10px;min-height:0;padding:12px;border:1px solid rgba(255,255,255,.075);background:rgba(3,10,16,.52);border-radius:8px}
+.map-side-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.72rem;font-weight:700;color:var(--ink);padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.07)}
+.map-side-head em{font-family:var(--num);font-size:.8rem;color:var(--cyan);direction:ltr;unicode-bidi:isolate}
+.map-sites{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0;padding-left:2px}
+.map-site{display:flex;align-items:center;gap:9px;padding:8px 9px;border:1px solid rgba(255,255,255,.06);border-radius:6px;background:rgba(8,18,26,.55);position:relative;flex:0 0 auto}
+.map-site.current{border-color:rgba(88,230,255,.42);background:linear-gradient(90deg, rgba(88,230,255,.12), rgba(8,18,26,.5));box-shadow:inset 2px 0 0 var(--site-color, var(--cyan))}
+.map-site.locked{opacity:.62}
+.map-site.done{opacity:.86}
+.map-site .site-num{width:26px;height:26px;flex:0 0 26px;display:flex;align-items:center;justify-content:center;border:1px solid var(--site-color,var(--cyan));color:var(--site-color,var(--cyan));font-family:var(--num);font-size:.68rem;font-weight:700;border-radius:4px;background:rgba(3,10,14,.85)}
+.map-site .site-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.site-copy b{font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-copy small{font-size:.55rem;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-site .site-state{font-size:.5rem;color:var(--site-color,var(--cyan));white-space:nowrap}
+.map-legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;border-top:1px solid rgba(255,255,255,.07);padding-top:8px;font-size:.55rem;color:var(--muted)}
+.map-legend span{display:flex;align-items:center;gap:5px}
+.map-legend i{display:block;width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.lg-player{background:#e9fbff;clip-path:polygon(50% 0,100% 100%,50% 70%,0 100%)}
+.lg-active{background:#58e6ff;box-shadow:0 0 6px rgba(88,230,255,.6)}
+.lg-done{background:#70ffb0}
+.lg-locked{background:#ff5364}
+.map-foot{margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);font-size:.56rem;color:var(--faint);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.map-foot .keycap{min-width:19px;height:19px;font-size:.58rem}
+@media (max-height:680px){
+  .map-title h3{font-size:1.3rem}
+  .map-canvas-shell{max-width:calc(90vh - 150px)}
+}
+@media (max-width:980px){
+  .map-canvas-shell{max-width:calc(86vh - 190px)}
+}
+@media (max-width:720px){
+  #map-overlay{padding:8px}
+  .map-panel{padding:11px 12px 12px;max-height:96vh}
+  .map-title h3{font-size:1.2rem}
+  .map-title p{font-size:.62rem}
+  .map-body{grid-template-columns:minmax(0,1fr);gap:9px;margin-top:8px;min-width:0}
+  .map-canvas-shell{width:min(100%, 46vh);max-width:100%;min-width:0}
+  .map-side{max-height:24vh;padding:9px;gap:7px;min-width:0}
+  .map-sites{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
+  .map-site{min-width:170px}
+  .map-compass{display:none}
+  .map-legend,.map-foot{display:none}
+}
+
 /* ============================ RESULT ============================ */
 #result-overlay{z-index:55;background:radial-gradient(ellipse at center,rgba(3,8,13,.45),rgba(1,3,6,.94));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .result-panel{width:min(620px,92vw);text-align:center;padding:38px 40px;border:1px solid rgba(255,83,100,.22);background:linear-gradient(160deg,rgba(18,9,14,.75),rgba(3,6,10,.97));box-shadow:0 40px 140px rgba(0,0,0,.8);position:relative;animation:modalIn .5s cubic-bezier(.2,.8,.2,1) both}
@@ -592,7 +656,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-13T17:16:46.711Z — 27 source modules */
+/* Built 2026-12-13T18:19:25.480Z — 27 source modules */
 </style>
 <script type="importmap">
 {
@@ -718,7 +782,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
         </button>
 
         <div class="controls-mini">
-          <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>V</b> تبديل</span><span><b>E</b> تفاعل</span>
+          <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>M</b> خريطة</span><span><b>V</b> تبديل</span><span><b>E</b> تفاعل</span>
         </div>
       </section>
     </main>
@@ -760,12 +824,13 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     </div>
 
     <div class="hud-right">
-      <div class="minimap-shell glass">
+      <div class="minimap-shell glass" id="minimap-shell" role="button" tabindex="0" title="افتح خريطة المدينة (M)" aria-label="افتح خريطة المدينة">
         <canvas id="minimap" width="240" height="240"></canvas>
         <div class="minimap-sweep"></div>
         <div class="minimap-ring"></div>
         <div class="map-n">N</div>
         <div class="map-coords" id="map-coords">00 : 00</div>
+        <div class="map-open-hint">M</div>
       </div>
       <div class="edu-chips glass">
         <div class="edu-chip"><span>المادة</span><b id="hud-subject">شامل</b></div>
@@ -848,7 +913,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   <div id="reload-hint" class="hidden">تعبئة الذخيرة... <b>R</b></div>
 
   <div class="hud-help glass" id="hud-help">
-    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
+    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
   </div>
 
   <button id="mute-btn" class="icon-btn" type="button" title="كتم الصوت">◉</button>
@@ -910,6 +975,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     <div class="pause-grid">
       <div class="pause-col">
         <button id="resume-btn" class="wide-btn primary" type="button">متابعة اللعب <span>ESC</span></button>
+        <button id="pause-map-btn" class="wide-btn" type="button">خريطة المدينة <span>M</span></button>
         <button id="pause-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
         <button id="restart-btn" class="wide-btn danger" type="button">إعادة بدء المهمة</button>
       </div>
@@ -928,9 +994,43 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
       </div>
     </div>
     <div class="pause-help">
-      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / لغز</span>
+      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / لغز</span>
     </div>
     <div class="pause-foot">نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.</div>
+  </div>
+</div>
+
+<!-- ============================ CITY MAP ============================ -->
+<div id="map-overlay" class="overlay hidden">
+  <div class="map-panel glass-modal">
+    <div class="map-head">
+      <div class="map-title">
+        <span class="panel-kicker">CITY TACTICAL MAP // NIGHT PROTOCOL</span>
+        <h3>خريطة المدينة</h3>
+        <p id="map-subtitle">الفصل الأول — المبنى الإداري</p>
+      </div>
+      <div class="map-head-side">
+        <div class="map-compass" title="الشمال أعلى الخريطة"><b>N</b><i></i><span>الشمال</span></div>
+        <button class="modal-close" id="map-close" type="button" aria-label="إغلاق الخريطة">✕</button>
+      </div>
+    </div>
+    <div class="map-body">
+      <div class="map-canvas-shell">
+        <canvas id="worldmap" width="900" height="900"></canvas>
+        <span class="map-corner tl"></span><span class="map-corner tr"></span><span class="map-corner bl"></span><span class="map-corner br"></span>
+      </div>
+      <aside class="map-side">
+        <div class="map-side-head"><span>المواقع الخمسة</span><em id="map-progress">0 / 5</em></div>
+        <div class="map-sites" id="map-sites"></div>
+        <div class="map-legend">
+          <span><i class="lg-player"></i>موقعك</span>
+          <span><i class="lg-active"></i>الهدف</span>
+          <span><i class="lg-done"></i>مكتمل</span>
+          <span><i class="lg-locked"></i>مغلق</span>
+        </div>
+        <div class="map-foot"><span class="keycap">M</span> أو <span class="keycap">Esc</span> للإغلاق</div>
+      </aside>
+    </div>
   </div>
 </div>
 
@@ -12073,9 +12173,23 @@ class PlayerController {
     if (state.phase === 'quiz') return;
     if (state.phase === 'result' || state.phase === 'loading') return;
 
-    if (code === 'Escape' || code === 'KeyP') {
+    if (code === 'KeyM') {
       if (e.repeat) return;
       if (state.phase === 'playing') {
+        if (GAME.hud) GAME.hud.openMap('playing');
+      } else if (state.phase === 'map') {
+        if (GAME.hud) GAME.hud.closeMap();
+      } else if (state.phase === 'paused') {
+        if (GAME.hud) GAME.hud.openMap('pause');
+      }
+      return;
+    }
+
+    if (code === 'Escape' || code === 'KeyP') {
+      if (e.repeat) return;
+      if (state.phase === 'map') {
+        if (GAME.hud) GAME.hud.closeMap();
+      } else if (state.phase === 'playing') {
         if (GAME.hud) GAME.hud.openPause();
       } else if (state.phase === 'paused') {
         if (GAME.hud) GAME.hud.resumeGame();
@@ -12931,7 +13045,15 @@ class HUDSystem {
       shardTrack: $('shard-track'),
       shardSegments: $$('#shard-track span'),
       minimap: $('minimap'),
+      minimapShell: $('minimap-shell'),
       mapCoords: $('map-coords'),
+      mapOverlay: $('map-overlay'),
+      mapCanvas: $('worldmap'),
+      mapSites: $('map-sites'),
+      mapProgress: $('map-progress'),
+      mapSubtitle: $('map-subtitle'),
+      mapClose: $('map-close'),
+      pauseMapBtn: $('pause-map-btn'),
       hudSubject: $('hud-subject'),
       hudPoints: $('hud-points'),
       hudStreak: $('hud-streak'),
@@ -13002,6 +13124,9 @@ class HUDSystem {
     };
 
     this.minimapCtx = this.el.minimap ? this.el.minimap.getContext('2d') : null;
+    this.mapCtx = this.el.mapCanvas ? this.el.mapCanvas.getContext('2d') : null;
+    this.mapOpen = false;
+    this.mapReturn = 'playing';
     this.portraits = {};
     this.menuCharacter = 'male';
     this.pendingSubject = 'mixed';
@@ -13265,6 +13390,7 @@ class HUDSystem {
     }
 
     if (this.el.resumeBtn) this.el.resumeBtn.addEventListener('click', () => this.resumeGame());
+    if (this.el.pauseMapBtn) this.el.pauseMapBtn.addEventListener('click', () => this.openMap('pause'));
     if (this.el.pauseSubjectBtn) this.el.pauseSubjectBtn.addEventListener('click', () => this.openSubjectPicker());
     if (this.el.restartBtn) this.el.restartBtn.addEventListener('click', () => {
       if (GAME.audio) GAME.audio.uiClick();
@@ -13273,6 +13399,23 @@ class HUDSystem {
 
     if (this.el.subjectClose) this.el.subjectClose.addEventListener('click', () => this.closeSubjectPicker(false));
     if (this.el.subjectConfirm) this.el.subjectConfirm.addEventListener('click', () => this.confirmSubject());
+
+    if (this.el.mapClose) this.el.mapClose.addEventListener('click', () => this.closeMap());
+    if (this.el.mapOverlay) {
+      this.el.mapOverlay.addEventListener('mousedown', (e) => {
+        if (e.target === this.el.mapOverlay) this.closeMap();
+      });
+    }
+    if (this.el.minimapShell) {
+      this.el.minimapShell.addEventListener('click', () => {
+        if (state.phase === 'playing') this.openMap('playing');
+      });
+      this.el.minimapShell.addEventListener('keydown', (e) => {
+        if (e.code !== 'Enter' && e.code !== 'Space') return;
+        e.preventDefault();
+        if (state.phase === 'playing') this.openMap('playing');
+      });
+    }
 
     if (this.el.subject) {
       this.el.subject.addEventListener('mousedown', (e) => {
@@ -13895,6 +14038,353 @@ class HUDSystem {
     }
   }
 
+  /* --------------------------- خريطة المدينة الكاملة --------------------------- */
+  openMap(from = 'playing') {
+    if (this.mapOpen || !this.el.mapOverlay) return;
+    if (from === 'pause') {
+      if (state.phase !== 'paused') return;
+      this.mapReturn = 'pause';
+    } else {
+      if (state.phase !== 'playing') return;
+      this.mapReturn = 'playing';
+    }
+    this.mapOpen = true;
+    state.phase = 'map';
+    this.clearInput();
+    if (GAME.player) GAME.player.releaseLockForUI();
+    if (this.el.pause) this.el.pause.classList.add('hidden');
+    this.el.mapOverlay.classList.remove('hidden');
+    this.renderMap();
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  closeMap() {
+    if (!this.mapOpen) return;
+    this.mapOpen = false;
+    if (this.el.mapOverlay) this.el.mapOverlay.classList.add('hidden');
+    if (this.mapReturn === 'pause') {
+      state.phase = 'paused';
+      if (this.el.pause) this.el.pause.classList.remove('hidden');
+      this.updatePauseClock();
+    } else {
+      state.phase = 'playing';
+      this.clearInput();
+      if (GAME.player) {
+        GAME.player.suppressPauseUnlock = false;
+        GAME.player.requestLock();
+      }
+    }
+    this.mapReturn = 'playing';
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  renderMap() {
+    this.drawWorldMap();
+    this.refreshMapPanel();
+  }
+
+  mapStatusMeta(status) {
+    if (status === 'done') return { label: 'مكتمل', cls: 'done' };
+    if (status === 'seal') return { label: 'الختم جاهز', cls: 'ready' };
+    if (status === 'active') return { label: 'متاح الآن', cls: 'active' };
+    return { label: 'مغلق', cls: 'locked' };
+  }
+
+  refreshMapPanel() {
+    if (!this.el.mapSites) return;
+    const player = GAME.player ? GAME.player.position : { x: 0, z: 116 };
+    const sites = Object.values((GAME.city && GAME.city.landmarks) || {});
+    const rows = sites.map((site) => ({
+      chapter: site.chapter,
+      name: site.name,
+      district: site.def.district,
+      x: site.x,
+      z: site.z,
+      status: site.status,
+      color: site.def.accent
+    }));
+    const villa = GAME.city && GAME.city.villa;
+    if (villa) {
+      const center = villa.houseCenter || villa;
+      const done = !!state.won;
+      const active = state.chapter === 5 && !done;
+      rows.push({
+        chapter: 5,
+        name: villa.name || 'فيلا 13',
+        district: 'الحي الجنوبي',
+        x: center.x,
+        z: center.z,
+        status: done ? 'done' : active ? 'active' : 'locked',
+        color: '#ffb45c'
+      });
+    }
+    rows.sort((a, b) => a.chapter - b.chapter);
+
+    const list = this.el.mapSites;
+    list.innerHTML = '';
+    let doneCount = 0;
+    for (const row of rows) {
+      if (row.status === 'done') doneCount++;
+      const meta = this.mapStatusMeta(row.status);
+      const color = row.status === 'done' ? '#70ffb0'
+        : row.status === 'seal' ? '#ffd166'
+          : row.status === 'active' ? row.color : '#ff5364';
+      const distance = Math.round(Math.hypot(row.x - player.x, row.z - player.z));
+      const item = document.createElement('div');
+      item.className = `map-site ${meta.cls}${row.chapter === state.chapter ? ' current' : ''}`;
+      item.style.setProperty('--site-color', color);
+      item.innerHTML = `<span class="site-num">${String(row.chapter).padStart(2, '0')}</span>`
+        + `<span class="site-copy"><b>${row.name}</b><small>${row.district} · ${distance} م</small></span>`
+        + `<em class="site-state">${meta.label}</em>`;
+      list.appendChild(item);
+    }
+
+    if (this.el.mapProgress) this.el.mapProgress.textContent = `${doneCount} / 5`;
+    if (this.el.mapSubtitle) {
+      let subtitle = 'الفصول الخمسة — اتبع الأرقام المضيئة';
+      if (state.won) {
+        subtitle = 'اكتملت الفصول الخمسة — المدينة آمنة';
+      } else if (state.chapter === 5) {
+        subtitle = 'الفصل الخامس — فيلا 13 والزعيم';
+      } else {
+        const site = sites.find((s) => s.chapter === state.chapter);
+        if (site) subtitle = site.chapterTitle;
+      }
+      this.el.mapSubtitle.textContent = subtitle;
+    }
+  }
+
+  drawWorldMap() {
+    const ctx = this.mapCtx;
+    const canvas = this.el.mapCanvas;
+    if (!ctx || !canvas) return;
+    const size = canvas.width;
+    const pad = 42;
+    const extent = (typeof CITY_EXTENT === 'number' ? CITY_EXTENT : 132) + 6;
+    const scale = (size - pad * 2) / (extent * 2);
+    const toX = (x) => pad + (x + extent) * scale;
+    const toY = (z) => pad + (z + extent) * scale;
+    const player = GAME.player ? GAME.player.position : { x: 0, z: 116 };
+
+    ctx.clearRect(0, 0, size, size);
+
+    const bg = ctx.createRadialGradient(size * 0.5, size * 0.46, 40, size * 0.5, size * 0.5, size * 0.7);
+    bg.addColorStop(0, '#071722');
+    bg.addColorStop(0.62, '#041019');
+    bg.addColorStop(1, '#02070b');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+
+    // شبكة الطرق
+    ctx.strokeStyle = '#0a1a24';
+    ctx.lineWidth = 13 * scale;
+    ctx.beginPath();
+    for (const line of CITY_LINES) {
+      const l = toX(line);
+      ctx.moveTo(l, pad);
+      ctx.lineTo(l, size - pad);
+      const h = toY(line);
+      ctx.moveTo(pad, h);
+      ctx.lineTo(size - pad, h);
+    }
+    ctx.stroke();
+
+    // حدود المدينة
+    ctx.strokeStyle = 'rgba(88,230,255,.16)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(toX(-CITY_EXTENT), toY(-CITY_EXTENT), CITY_EXTENT * 2 * scale, CITY_EXTENT * 2 * scale);
+
+    // البلوكات
+    const block = CITY_BLOCK * scale;
+    for (const info of GAME.city.blockInfo) {
+      ctx.fillStyle = info.type === 'villa' ? '#10271a' : info.type === 'plaza' ? '#081720' : '#0a1721';
+      ctx.fillRect(toX(info.x) - block / 2, toY(info.z) - block / 2, block, block);
+      ctx.strokeStyle = info.type === 'villa' ? 'rgba(255,180,105,.26)' : 'rgba(90,150,180,.1)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(toX(info.x) - block / 2, toY(info.z) - block / 2, block, block);
+    }
+
+    // المباني
+    for (const b of GAME.city.buildings) {
+      const x = toX(b.x - b.w / 2);
+      const y = toY(b.z - b.d / 2);
+      const w = b.w * scale;
+      const h = b.d * scale;
+      ctx.fillStyle = b.isVilla ? '#2b2619' : b.isLandmark ? '#173b47' : '#142a36';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = b.isVilla ? 'rgba(255,190,120,.4)' : b.isLandmark ? 'rgba(88,230,255,.2)' : 'rgba(120,185,215,.07)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, w, h);
+    }
+
+    // فيلا الظلال
+    const villa = GAME.city.villa;
+    if (villa) {
+      const center = villa.houseCenter || villa;
+      const vx = toX(center.x);
+      const vy = toY(center.z);
+      ctx.fillStyle = state.won ? 'rgba(112,255,176,.2)' : state.chapter === 5 ? 'rgba(255,180,105,.18)' : 'rgba(255,83,100,.12)';
+      ctx.strokeStyle = state.won ? 'rgba(112,255,176,.7)' : state.chapter === 5 ? 'rgba(255,180,105,.75)' : 'rgba(255,83,100,.45)';
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(vx - 8 * scale, vy - 6 * scale, 16 * scale, 12 * scale);
+      ctx.strokeRect(vx - 8 * scale, vy - 6 * scale, 16 * scale, 12 * scale);
+    }
+
+    // محطات الألغاز
+    if (GAME.stationSystem) {
+      for (const station of GAME.stationSystem.stations) {
+        const sx = station.group.position.x;
+        const sz = station.group.position.z;
+        let color = '#58e6ff';
+        if (station.solved) color = '#4d7a68';
+        else if (station.kind === 'ammo') color = '#ffc46b';
+        else if (station.kind === 'trap') color = '#ff7a5c';
+        else if (station.kind === 'escape') color = '#c08cff';
+        ctx.save();
+        ctx.globalAlpha = station.solved ? 0.35 : 0.62;
+        ctx.fillStyle = color;
+        ctx.strokeStyle = 'rgba(3,9,13,.9)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const x = toX(sx);
+        const y = toY(sz);
+        ctx.moveTo(x, y - 4);
+        ctx.lineTo(x + 4, y);
+        ctx.lineTo(x, y + 4);
+        ctx.lineTo(x - 4, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // بوابة الاستخراج
+    const gateZ = -129;
+    const gateOpen = !!(state.gateUnlocked || state.won);
+    ctx.strokeStyle = gateOpen ? '#70ffb0' : '#ff5364';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(toX(-8), toY(gateZ));
+    ctx.lineTo(toX(8), toY(gateZ));
+    ctx.stroke();
+    ctx.fillStyle = gateOpen ? 'rgba(112,255,176,.85)' : 'rgba(255,83,100,.8)';
+    ctx.font = '600 12px Rajdhani, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('EXTRACTION', toX(0), toY(gateZ) - 7);
+
+    // مخروط رؤية اللاعب تحت علامات الفصول
+    const px = toX(player.x);
+    const py = toY(player.z);
+    const yaw = GAME.player ? GAME.player.yaw : 0;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(yaw);
+    const wedge = ctx.createLinearGradient(0, 0, 0, -80);
+    wedge.addColorStop(0, 'rgba(88,230,255,.24)');
+    wedge.addColorStop(1, 'rgba(88,230,255,0)');
+    ctx.fillStyle = wedge;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, 80, -Math.PI / 2 - 0.38, -Math.PI / 2 + 0.38);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // علامات الفصول
+    const sites = Object.values((GAME.city && GAME.city.landmarks) || {});
+    const drawMarker = (worldX, worldZ, number, name, color, done, current) => {
+      const x = toX(worldX);
+      const y = toY(worldZ);
+      if (current) {
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y, 20, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = 'rgba(2,8,12,.92)';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.fillRect(x - 13, y - 13, 26, 26);
+      ctx.strokeRect(x - 13, y - 13, 26, 26);
+      ctx.fillStyle = done ? '#9dffc8' : color;
+      ctx.font = '700 12px Rajdhani, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(number, x, y + 1);
+      ctx.font = '700 13px Cairo, sans-serif';
+      const labelWidth = ctx.measureText(name).width;
+      ctx.fillStyle = 'rgba(2,8,12,.84)';
+      ctx.fillRect(x - labelWidth / 2 - 5, y + 17, labelWidth + 10, 20);
+      ctx.fillStyle = done ? 'rgba(157,255,200,.9)' : 'rgba(226,246,255,.92)';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(name, x, y + 27);
+    };
+
+    for (const site of sites) {
+      const done = site.status === 'done';
+      const color = site.status === 'done' ? '#70ffb0'
+        : site.status === 'seal' ? '#ffd166'
+          : site.status === 'active' ? (site.def.accent || '#58e6ff') : '#ff5364';
+      drawMarker(site.x, site.z, String(site.chapter).padStart(2, '0'), site.name, color, done, site.chapter === state.chapter);
+    }
+    if (villa) {
+      const center = villa.houseCenter || villa;
+      const done = !!state.won;
+      const color = done ? '#70ffb0' : state.chapter === 5 ? '#ffb45c' : '#ff5364';
+      drawMarker(center.x, center.z, '05', villa.name || 'فيلا 13', color, done, state.chapter === 5 || done);
+    }
+
+    // سهم اللاعب فوق العلامات
+    const facing = GAME.player ? GAME.player.facing : Math.PI;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(Math.PI - facing);
+    ctx.shadowColor = 'rgba(88,230,255,.9)';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = '#e9fbff';
+    ctx.strokeStyle = 'rgba(4,20,28,.95)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -11);
+    ctx.lineTo(6.5, 7);
+    ctx.lineTo(0, 3.5);
+    ctx.lineTo(-6.5, 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // مقياس المسافة
+    const bar = 50 * scale;
+    const bx = pad + 8;
+    const by = size - pad - 12;
+    ctx.strokeStyle = 'rgba(88,230,255,.6)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + bar, by);
+    ctx.moveTo(bx, by - 4);
+    ctx.lineTo(bx, by + 4);
+    ctx.moveTo(bx + bar, by - 4);
+    ctx.lineTo(bx + bar, by + 4);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(180,225,245,.75)';
+    ctx.font = '600 12px Rajdhani, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('50 م', bx, by - 7);
+
+    // إطار الخريطة
+    ctx.strokeStyle = 'rgba(88,230,255,.12)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+  }
+
   /* ------------------------------- الإيقاف ------------------------------- */
   clearInput() {
     if (!GAME.player) return;
@@ -14013,6 +14503,8 @@ class HUDSystem {
   /* ------------------------------- النتائج ------------------------------- */
   showResult(win) {
     state.phase = 'result';
+    this.mapOpen = false;
+    if (this.el.mapOverlay) this.el.mapOverlay.classList.add('hidden');
     if (this.el.quiz) this.el.quiz.classList.add('hidden');
     if (this.el.pause) this.el.pause.classList.add('hidden');
     if (this.el.subject) this.el.subject.classList.add('hidden');
@@ -14302,7 +14794,7 @@ function startGame(charKey) {
   }
   setTimeout(() => {
     if (state.phase === 'playing') {
-      toast('تحرك بحذر. السكان يفرّون من الوحوش، والفصول الخمسة بانتظارك.', 'success');
+      toast('تحرك بحذر. الفصول الخمسة بانتظارك — اضغط M لخريطة المدينة الكاملة.', 'success');
       if (!document.pointerLockElement) {
         toast('انقر على الشاشة لتفعيل التحكم بالكاميرا', 'amber');
       }

@@ -136,7 +136,7 @@
         </button>
 
         <div class="controls-mini">
-          <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>V</b> تبديل</span><span><b>E</b> تفاعل</span>
+          <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>M</b> خريطة</span><span><b>V</b> تبديل</span><span><b>E</b> تفاعل</span>
         </div>
       </section>
     </main>
@@ -178,12 +178,13 @@
     </div>
 
     <div class="hud-right">
-      <div class="minimap-shell glass">
+      <div class="minimap-shell glass" id="minimap-shell" role="button" tabindex="0" title="افتح خريطة المدينة (M)" aria-label="افتح خريطة المدينة">
         <canvas id="minimap" width="240" height="240"></canvas>
         <div class="minimap-sweep"></div>
         <div class="minimap-ring"></div>
         <div class="map-n">N</div>
         <div class="map-coords" id="map-coords">00 : 00</div>
+        <div class="map-open-hint">M</div>
       </div>
       <div class="edu-chips glass">
         <div class="edu-chip"><span>المادة</span><b id="hud-subject">شامل</b></div>
@@ -266,7 +267,7 @@
   <div id="reload-hint" class="hidden">تعبئة الذخيرة... <b>R</b></div>
 
   <div class="hud-help glass" id="hud-help">
-    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
+    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
   </div>
 
   <button id="mute-btn" class="icon-btn" type="button" title="كتم الصوت">◉</button>
@@ -328,6 +329,7 @@
     <div class="pause-grid">
       <div class="pause-col">
         <button id="resume-btn" class="wide-btn primary" type="button">متابعة اللعب <span>ESC</span></button>
+        <button id="pause-map-btn" class="wide-btn" type="button">خريطة المدينة <span>M</span></button>
         <button id="pause-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
         <button id="restart-btn" class="wide-btn danger" type="button">إعادة بدء المهمة</button>
       </div>
@@ -346,9 +348,43 @@
       </div>
     </div>
     <div class="pause-help">
-      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / لغز</span>
+      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / لغز</span>
     </div>
     <div class="pause-foot">نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.</div>
+  </div>
+</div>
+
+<!-- ============================ CITY MAP ============================ -->
+<div id="map-overlay" class="overlay hidden">
+  <div class="map-panel glass-modal">
+    <div class="map-head">
+      <div class="map-title">
+        <span class="panel-kicker">CITY TACTICAL MAP // NIGHT PROTOCOL</span>
+        <h3>خريطة المدينة</h3>
+        <p id="map-subtitle">الفصل الأول — المبنى الإداري</p>
+      </div>
+      <div class="map-head-side">
+        <div class="map-compass" title="الشمال أعلى الخريطة"><b>N</b><i></i><span>الشمال</span></div>
+        <button class="modal-close" id="map-close" type="button" aria-label="إغلاق الخريطة">✕</button>
+      </div>
+    </div>
+    <div class="map-body">
+      <div class="map-canvas-shell">
+        <canvas id="worldmap" width="900" height="900"></canvas>
+        <span class="map-corner tl"></span><span class="map-corner tr"></span><span class="map-corner bl"></span><span class="map-corner br"></span>
+      </div>
+      <aside class="map-side">
+        <div class="map-side-head"><span>المواقع الخمسة</span><em id="map-progress">0 / 5</em></div>
+        <div class="map-sites" id="map-sites"></div>
+        <div class="map-legend">
+          <span><i class="lg-player"></i>موقعك</span>
+          <span><i class="lg-active"></i>الهدف</span>
+          <span><i class="lg-done"></i>مكتمل</span>
+          <span><i class="lg-locked"></i>مغلق</span>
+        </div>
+        <div class="map-foot"><span class="keycap">M</span> أو <span class="keycap">Esc</span> للإغلاق</div>
+      </aside>
+    </div>
   </div>
 </div>
 

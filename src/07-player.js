@@ -177,9 +177,23 @@ class PlayerController {
     if (state.phase === 'quiz') return;
     if (state.phase === 'result' || state.phase === 'loading') return;
 
-    if (code === 'Escape' || code === 'KeyP') {
+    if (code === 'KeyM') {
       if (e.repeat) return;
       if (state.phase === 'playing') {
+        if (GAME.hud) GAME.hud.openMap('playing');
+      } else if (state.phase === 'map') {
+        if (GAME.hud) GAME.hud.closeMap();
+      } else if (state.phase === 'paused') {
+        if (GAME.hud) GAME.hud.openMap('pause');
+      }
+      return;
+    }
+
+    if (code === 'Escape' || code === 'KeyP') {
+      if (e.repeat) return;
+      if (state.phase === 'map') {
+        if (GAME.hud) GAME.hud.closeMap();
+      } else if (state.phase === 'playing') {
         if (GAME.hud) GAME.hud.openPause();
       } else if (state.phase === 'paused') {
         if (GAME.hud) GAME.hud.resumeGame();

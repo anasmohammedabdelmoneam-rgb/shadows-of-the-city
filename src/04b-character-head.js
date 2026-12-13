@@ -2,6 +2,84 @@
    رأس الشخصية — ملامح واقعية، عيون، شعر، لحية خفيفة، أقراط
    ========================================================================= */
 
+function createHeroHeadGeometry(isFemale, widthSegments = 32, heightSegments = 24) {
+  const geo = new THREE.SphereGeometry(1, widthSegments, heightSegments);
+  const pos = geo.attributes.position;
+  const v = new THREE.Vector3();
+  const width = isFemale ? 0.090 : 0.095;
+  const depth = isFemale ? 0.100 : 0.104;
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const ny = clamp(v.y, -1, 1);
+    const nz = v.z;
+    const lower = Math.max(0, -ny);
+    const upper = Math.max(0, ny);
+    let x = v.x * width;
+    const y = ny * 0.112;
+    let z = nz * depth;
+
+    // فك متدرج طبيعي بدل كرة الذقن المنفصلة
+    const jaw = Math.pow(lower, 1.15);
+    x *= 1 - 0.26 * jaw;
+    z *= 1 - 0.10 * jaw;
+
+    // استدارة الخدين وعظام الوجنتين
+    const cheekBand = Math.max(0, 1 - Math.abs(ny - 0.02) / 0.30);
+    x += (v.x < 0 ? -1 : 1) * 0.0032 * cheekBand * Math.min(1, Math.abs(v.x) * 1.5);
+    if (nz > 0) z += (0.003 + 0.012 * lower) * nz;
+
+    // مؤخرة الجمجمة ممتلئة والجبهة مسطحة قليلاً
+    if (nz < 0) z *= 1 + 0.05 * (-nz) * (0.35 + 0.65 * upper);
+    if (nz > 0 && upper > 0.45) z *= 0.97;
+
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* غطاء شعر مشتق من هندسة الرأس: يتبع الجمجمة بهامش خارجي وخط شعر نظيف */
+function createHairCapGeometry(isFemale) {
+  const head = createHeroHeadGeometry(isFemale, 48, 36);
+  const pos = head.attributes.position;
+  const nrm = head.attributes.normal;
+  const index = head.index;
+  const positions = [];
+  const normals = [];
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const na = new THREE.Vector3();
+  const nb = new THREE.Vector3();
+  const nc = new THREE.Vector3();
+  const pushVertex = (v, n) => {
+    positions.push(v.x + n.x * 0.0055, v.y + n.y * 0.0055, v.z + n.z * 0.0055);
+    normals.push(n.x, n.y, n.z);
+  };
+  for (let i = 0; i < index.count; i += 3) {
+    const ia = index.getX(i);
+    const ib = index.getX(i + 1);
+    const ic = index.getX(i + 2);
+    a.fromBufferAttribute(pos, ia);
+    b.fromBufferAttribute(pos, ib);
+    c.fromBufferAttribute(pos, ic);
+    const cy = (a.y + b.y + c.y) / 3;
+    const cz = (a.z + b.z + c.z) / 3;
+    const hairline = 0.008 + 0.72 * clamp(cz, -0.09, 0.062);
+    if (cy < hairline) continue;
+    na.fromBufferAttribute(nrm, ia);
+    nb.fromBufferAttribute(nrm, ib);
+    nc.fromBufferAttribute(nrm, ic);
+    pushVertex(a, na);
+    pushVertex(b, nb);
+    pushVertex(c, nc);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  return geo;
+}
+
 Character.prototype.buildHead = function () {
   const hg = this.headGroup;
   const isFemale = this.key === 'female';
@@ -9,159 +87,115 @@ Character.prototype.buildHead = function () {
   const skinDark = this.mats.skinDark;
 
   /* ----------------------------- الجمجمة والفك ----------------------------- */
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.116, 28, 22), skin);
-  skull.scale.set(0.92, 1.08, 1.0);
-  skull.position.set(0, 0.125, -0.004);
+  const skull = new THREE.Mesh(createHeroHeadGeometry(isFemale), skin);
+  skull.position.set(0, 0.115, 0);
   hg.add(skull);
   this.parts.head = skull;
 
-  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 16), skin);
-  crown.scale.set(0.98, 0.72, 0.9);
-  crown.position.set(0, 0.19, -0.022);
-  hg.add(crown);
-
-  const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.084, 22, 16), skin);
-  jaw.scale.set(0.94, 0.8, 0.86);
-  jaw.position.set(0, 0.052, 0.026);
-  hg.add(jaw);
-
-  const chin = new THREE.Mesh(new THREE.SphereGeometry(0.033, 14, 10), skin);
-  chin.scale.set(isFemale ? 1.05 : 1.24, 0.72, 0.9);
-  chin.position.set(0, 0.018, 0.09);
-  hg.add(chin);
-
-  // عظمتا الوجنتين
-  for (const side of [-1, 1]) {
-    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), skin);
-    cheek.scale.set(0.9, 0.62, 0.55);
-    cheek.position.set(side * 0.059, 0.094, 0.072);
-    hg.add(cheek);
-    const temple = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), skinDark);
-    temple.scale.set(0.55, 0.95, 0.6);
-    temple.position.set(side * 0.084, 0.15, 0.045);
-    hg.add(temple);
-  }
-
   /* --------------------------------- الأنف --------------------------------- */
-  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.027, 0.093, 0.033), skin);
-  bridge.position.set(0, 0.126, 0.102);
-  bridge.rotation.x = 0.18;
+  const bridge = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.055, 4, 10), skin);
+  bridge.scale.set(1.0, 1.0, 0.95);
+  bridge.position.set(0, 0.124, 0.096);
+  bridge.rotation.x = 0.06;
   hg.add(bridge);
-  const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 10), skin);
-  noseTip.scale.set(1.0, 0.8, 1.04);
-  noseTip.position.set(0, 0.086, 0.128);
+  const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.0155, 14, 10), skin);
+  noseTip.scale.set(1.0, 0.82, 1.02);
+  noseTip.position.set(0, 0.089, 0.104);
   hg.add(noseTip);
   for (const side of [-1, 1]) {
-    const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 8, 6), skinDark);
-    nostril.scale.set(1.1, 0.75, 0.8);
-    nostril.position.set(side * 0.017, 0.069, 0.127);
+    const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.0048, 8, 6), skinDark);
+    nostril.scale.set(1.1, 0.65, 0.6);
+    nostril.position.set(side * 0.0102, 0.0805, 0.1115);
     hg.add(nostril);
-    const wing = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), skin);
-    wing.scale.set(0.9, 0.8, 0.8);
-    wing.position.set(side * 0.031, 0.077, 0.12);
-    hg.add(wing);
   }
 
   /* --------------------------------- العيون --------------------------------- */
   this.eyeGroups = [];
   for (const side of [-1, 1]) {
     const eyeGroup = new THREE.Group();
-    eyeGroup.position.set(side * 0.0435, 0.132, 0.105);
-    eyeGroup.rotation.y = side * 0.06;
+    eyeGroup.position.set(side * 0.041, 0.132, 0.0935);
+    eyeGroup.rotation.y = side * 0.05;
     hg.add(eyeGroup);
 
-    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.0215, 18, 14), this.mats.eyeWhite);
-    sclera.scale.set(1.12, 0.74, 0.5);
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.018, 18, 14), this.mats.eyeWhite);
+    sclera.scale.set(1.15, 0.66, 0.38);
     eyeGroup.add(sclera);
 
-    const iris = new THREE.Mesh(new THREE.CircleGeometry(0.0104, 18), this.mats.iris);
-    iris.position.z = 0.0103;
+    const iris = new THREE.Mesh(new THREE.CircleGeometry(0.0086, 18), this.mats.iris);
+    iris.position.z = 0.0069;
     eyeGroup.add(iris);
 
-    const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.0047, 14), this.mats.pupil);
-    pupil.position.z = 0.0108;
+    const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.0040, 14), this.mats.pupil);
+    pupil.position.z = 0.0073;
     eyeGroup.add(pupil);
 
     const glint = new THREE.Mesh(
-      new THREE.CircleGeometry(0.0016, 8),
+      new THREE.CircleGeometry(0.0014, 8),
       new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })
     );
-    glint.position.set(-side * 0.0025, 0.003, 0.0112);
+    glint.position.set(-side * 0.0021, 0.0025, 0.0076);
     eyeGroup.add(glint);
 
-    // جفن علوي يمنح نظرة واقعية بدل كرة العين الظاهرة
-    const lid = new THREE.Mesh(new THREE.CapsuleGeometry(0.0105, 0.026, 3, 8), skin);
+    // جفن علوي رفيع بدل الكرة البارزة
+    const lid = new THREE.Mesh(new THREE.CapsuleGeometry(0.0078, 0.026, 3, 8), skin);
     lid.rotation.z = Math.PI / 2;
-    lid.position.set(0, 0.0125, 0.009);
+    lid.position.set(0, 0.0102, 0.0062);
     eyeGroup.add(lid);
 
     this.eyeGroups.push(eyeGroup);
-
-    // جفن/هالة أسفل العين
-    const under = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), skinDark);
-    under.scale.set(1.6, 0.4, 0.4);
-    under.position.set(side * 0.0435, 0.114, 0.113);
-    hg.add(under);
   }
 
   // حواجب
   for (const side of [-1, 1]) {
-    const brow = new THREE.Mesh(new THREE.BoxGeometry(isFemale ? 0.052 : 0.058, 0.011, 0.014), this.mats.brow);
-    brow.position.set(side * 0.0445, 0.166, 0.112);
-    brow.rotation.z = side * (isFemale ? -0.16 : -0.1);
-    brow.rotation.y = side * -0.08;
+    const brow = new THREE.Mesh(new THREE.BoxGeometry(isFemale ? 0.046 : 0.052, 0.008, 0.011), this.mats.brow);
+    brow.position.set(side * 0.042, 0.158, 0.094);
+    brow.rotation.z = side * (isFemale ? -0.15 : -0.09);
+    brow.rotation.y = side * -0.07;
     hg.add(brow);
   }
 
   /* -------------------------------- الشفاه -------------------------------- */
-  const upperLip = new THREE.Mesh(new THREE.SphereGeometry(0.0195, 16, 10), this.mats.lip);
-  upperLip.scale.set(1.9, 0.46, 0.52);
-  upperLip.position.set(0, 0.045, 0.119);
+  const upperLip = new THREE.Mesh(new THREE.SphereGeometry(0.0135, 16, 10), this.mats.lip);
+  upperLip.scale.set(2.05, 0.44, 0.55);
+  upperLip.position.set(0, 0.049, 0.078);
   hg.add(upperLip);
-  const lowerLip = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 10), this.mats.lip);
-  lowerLip.scale.set(1.65, 0.58, 0.55);
-  lowerLip.position.set(0, 0.027, 0.118);
+  const lowerLip = new THREE.Mesh(new THREE.SphereGeometry(0.0145, 16, 10), this.mats.lip);
+  lowerLip.scale.set(1.8, 0.5, 0.58);
+  lowerLip.position.set(0, 0.034, 0.077);
   hg.add(lowerLip);
   const mouthLine = new THREE.Mesh(
-    new THREE.BoxGeometry(0.044, 0.0032, 0.004),
+    new THREE.BoxGeometry(0.042, 0.0026, 0.0035),
     new THREE.MeshBasicMaterial({ color: 0x2a0e0e })
   );
-  mouthLine.position.set(0, 0.036, 0.13);
+  mouthLine.position.set(0, 0.042, 0.087);
   hg.add(mouthLine);
-  const philtrum = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.022, 0.01), skinDark);
-  philtrum.position.set(0, 0.062, 0.127);
-  hg.add(philtrum);
 
   /* --------------------------------- الأذنان -------------------------------- */
   for (const side of [-1, 1]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), skin);
-    ear.scale.set(0.26, 0.62, 0.45);
-    ear.position.set(side * 0.106, 0.112, 0.006);
-    ear.rotation.z = side * 0.16;
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), skin);
+    ear.scale.set(0.27, 0.7, 0.5);
+    ear.position.set(side * 0.098, 0.112, 0.0);
+    ear.rotation.z = side * 0.15;
     hg.add(ear);
-    const innerEar = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 8), skinDark);
-    innerEar.scale.set(0.2, 0.46, 0.3);
-    innerEar.position.set(side * 0.111, 0.112, 0.013);
+    const innerEar = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), skinDark);
+    innerEar.scale.set(0.22, 0.55, 0.32);
+    innerEar.position.set(side * 0.101, 0.112, 0.006);
     hg.add(innerEar);
     if (isFemale) {
-      const stud = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 8, 6), this.mats.gold);
-      stud.position.set(side * 0.113, 0.085, 0.014);
+      const stud = new THREE.Mesh(new THREE.SphereGeometry(0.0048, 8, 6), this.mats.gold);
+      stud.position.set(side * 0.105, 0.088, 0.009);
       hg.add(stud);
-      const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.003, 6, 16), this.mats.gold);
-      hoop.position.set(side * 0.118, 0.068, 0.014);
+      const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.0135, 0.0026, 6, 16), this.mats.gold);
+      hoop.position.set(side * 0.108, 0.072, 0.010);
       hg.add(hoop);
     }
   }
 
   /* --------------------------------- الشعر --------------------------------- */
-  // غلاف شعر يغطي أعلى/خلف الرأس ويترك الوجه والأذنين مكشوفين
-  const hairShell = new THREE.Mesh(
-    new THREE.SphereGeometry(0.118, 26, 20, Math.PI * 0.66, Math.PI * 1.68, 0, Math.PI * (isFemale ? 0.74 : 0.6)),
-    this.mats.hair
-  );
-  hairShell.scale.set(isFemale ? 0.88 : 0.93, isFemale ? 1.0 : 0.96, isFemale ? 1.08 : 1.06);
-  hairShell.position.set(0, 0.137, isFemale ? -0.008 : -0.004);
-  hg.add(hairShell);
+  // غطاء يتبع الجمجمة بخط شعر أمامي واضح ويغطي القفا دون لمس الوجه
+  const hairCap = new THREE.Mesh(createHairCapGeometry(isFemale), this.mats.hair);
+  hairCap.position.set(0, 0.115, 0);
+  hg.add(hairCap);
 
   if (!isFemale) {
     /* ------------------- شعر قصير + قبعة حمراء/بيضاء ممزقة ------------------- */
@@ -175,36 +209,37 @@ Character.prototype.buildHead = function () {
     }
     for (const side of [-1, 1]) {
       const sideburn = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.055, 0.026), this.mats.hair);
-      sideburn.position.set(side * 0.099, 0.135, 0.037);
+      sideburn.position.set(side * 0.102, 0.135, 0.037);
       sideburn.rotation.z = side * 0.18;
       hg.add(sideburn);
     }
 
+
     const capGroup = new THREE.Group();
-    capGroup.position.set(0, 0.0, 0.004);
+    capGroup.position.set(0, -0.007, 0.004);
     capGroup.rotation.z = -0.035;
     capGroup.rotation.x = -0.03;
     hg.add(capGroup);
 
     const crownCap = new THREE.Mesh(
-      new THREE.SphereGeometry(0.132, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.56),
+      new THREE.SphereGeometry(0.108, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.56),
       this.mats.capRed
     );
-    crownCap.scale.set(1.0, 0.84, 1.08);
-    crownCap.position.set(0, 0.183, -0.008);
+    crownCap.scale.set(1.02, 0.80, 1.07);
+    crownCap.position.set(0, 0.188, -0.008);
     capGroup.add(crownCap);
 
     const frontPanel = new THREE.Mesh(
-      new THREE.SphereGeometry(0.1335, 20, 14, Math.PI * 0.25, Math.PI * 0.5, Math.PI * 0.3, Math.PI * 0.2),
+      new THREE.SphereGeometry(0.1092, 20, 14, Math.PI * 0.25, Math.PI * 0.5, Math.PI * 0.3, Math.PI * 0.2),
       this.mats.capWhite
     );
-    frontPanel.scale.set(1.0, 0.84, 1.08);
+    frontPanel.scale.set(1.02, 0.80, 1.07);
     frontPanel.position.copy(crownCap.position);
     capGroup.add(frontPanel);
 
     // زر القبعة
-    const button = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), this.mats.capRed);
-    button.position.set(0, 0.292, -0.008);
+    const button = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), this.mats.capRed);
+    button.position.set(0, 0.278, -0.008);
     capGroup.add(button);
 
     // حافة ممزقة غير منتظمة
@@ -372,21 +407,11 @@ Character.prototype.buildHead = function () {
 
     /* ------------------------------ مكياج محدد ------------------------------ */
     for (const side of [-1, 1]) {
-      // ظلال الجفن
-      const shadow = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8), this.mats.shadow);
-      shadow.scale.set(1.45, 0.55, 0.35);
-      shadow.position.set(side * 0.0435, 0.151, 0.107);
+      // ظلال جفن رفيع جداً يندمج مع البشرة
+      const shadow = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 8), this.mats.shadow);
+      shadow.scale.set(1.35, 0.38, 0.18);
+      shadow.position.set(side * 0.041, 0.148, 0.100);
       hg.add(shadow);
-      // إضاءة عظمة الوجنة
-      const glow = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), this.mats.blush);
-      glow.scale.set(1.5, 0.55, 0.3);
-      glow.position.set(side * 0.062, 0.092, 0.104);
-      hg.add(glow);
-      // أحمر خدود خفيف
-      const blush = new THREE.Mesh(new THREE.SphereGeometry(0.019, 8, 6), this.mats.blush);
-      blush.scale.set(1.15, 0.7, 0.25);
-      blush.position.set(side * 0.058, 0.078, 0.112);
-      hg.add(blush);
     }
 
     // آيلاينر وأهداب داخل مجموعة العين حتى تتحرك مع الرمش
@@ -426,11 +451,11 @@ Character.prototype.buildHead = function () {
   // لحية خفيفة للبطل
   if (!isFemale) {
     const stubble = new THREE.Mesh(
-      new THREE.SphereGeometry(0.088, 18, 12, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.4),
+      new THREE.SphereGeometry(0.074, 18, 12, 0, Math.PI, Math.PI * 0.56, Math.PI * 0.36),
       this.mats.stubble
     );
-    stubble.scale.set(0.92, 0.86, 0.92);
-    stubble.position.set(0, 0.048, 0.02);
+    stubble.scale.set(0.94, 0.92, 0.94);
+    stubble.position.set(0, 0.045, 0.018);
     hg.add(stubble);
   }
 };

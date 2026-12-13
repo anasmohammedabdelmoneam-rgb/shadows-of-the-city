@@ -223,6 +223,11 @@ function makeCapsule(radius, length, material, segments = 10) {
   return new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 4, segments), material);
 }
 
+function makeLathe(profile, material, segments = 12) {
+  const points = profile.map(([r, y]) => new THREE.Vector2(r, y));
+  return new THREE.Mesh(new THREE.LatheGeometry(points, segments), material);
+}
+
 class Character {
   constructor(key, scene) {
     this.key = key;
@@ -299,13 +304,15 @@ class Character {
       clearcoatRoughness: 0.34,
       sheen: 0.45,
       sheenColor: isFemale ? 0x9a6d45 : 0x5d3a24,
-      sheenRoughness: 0.48
+      sheenRoughness: 0.48,
+      side: THREE.DoubleSide
     });
     this.mats.hairHighlight = new THREE.MeshPhysicalMaterial({
       color: isFemale ? 0x7c5232 : 0x38241a,
       roughness: 0.48,
       metalness: 0.08,
-      clearcoat: 0.2
+      clearcoat: 0.2,
+      side: THREE.DoubleSide
     });
     this.mats.hairTie = new THREE.MeshStandardMaterial({ color: 0x181210, roughness: 0.62, metalness: 0.12 });
     this.mats.eyeWhite = new THREE.MeshPhysicalMaterial({
@@ -333,7 +340,7 @@ class Character {
       color: 0x2b1b12,
       roughness: 0.9,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.24,
       depthWrite: false
     });
     this.mats.brow = new THREE.MeshStandardMaterial({ color: isFemale ? 0x2a1810 : 0x2d1b11, roughness: 0.8 });
@@ -520,7 +527,7 @@ class Character {
     this.spine.add(this.chest);
 
     this.headGroup = new THREE.Group();
-    this.headGroup.position.y = 0.36;
+    this.headGroup.position.y = 0.34;
     this.chest.add(this.headGroup);
 
     this.legs = {};
@@ -542,7 +549,7 @@ class Character {
     for (const side of [-1, 1]) {
       const name = side < 0 ? 'R' : 'L';
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.225, 0.25, 0);
+      shoulder.position.set(side * 0.170, 0.24, 0);
       this.chest.add(shoulder);
       const elbow = new THREE.Group();
       elbow.position.y = -0.31;
@@ -559,95 +566,103 @@ class Character {
     const limbSkin = isFemale ? this.mats.skin : this.mats.skinLimb;
     const legCloth = isFemale ? this.mats.cargoBlack : this.mats.camo;
 
-    // الحوض
-    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), legCloth);
-    pelvis.scale.set(1.18, 0.7, 0.82);
-    pelvis.position.y = 0.01;
+    // الحوض — أضيق وأكثر طبيعية من الكرة المنتفخة
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.153, 16, 12), legCloth);
+    pelvis.scale.set(1.12, 0.72, 0.84);
+    pelvis.position.y = 0.012;
     this.hips.add(pelvis);
     this.parts.pelvis = pelvis;
 
-    // جذع أساسي يمنع الفراغات تحت الملابس
-    const core = makeCapsule(0.155, 0.0, this.mats.skin, 12);
-    core.scale.set(isFemale ? 1.06 : 1.12, 1, 0.72);
-    core.position.y = 0.15;
+    // جذع أساسي رفيع يمنع الفراغات تحت القميص
+    const core = makeLathe([
+      [0.128, -0.10], [0.138, -0.03], [0.143, 0.06],
+      [0.141, 0.13], [0.124, 0.19], [0.090, 0.22]
+    ], this.mats.skin, 14);
+    core.scale.z = 0.68;
+    core.position.y = 0.02;
     this.chest.add(core);
 
-    const abdomen = makeCapsule(0.135, 0.12, this.mats.skin, 12);
-    abdomen.scale.set(isFemale ? 1.01 : 1.08, 1, 0.72);
-    abdomen.position.y = 0.12;
+    const abdomen = makeLathe([
+      [0.120, -0.08], [0.128, -0.02], [0.132, 0.06], [0.129, 0.12], [0.118, 0.17]
+    ], this.mats.skin, 14);
+    abdomen.scale.z = 0.70;
+    abdomen.position.y = 0.01;
     this.spine.add(abdomen);
 
     for (const side of [-1, 1]) {
       const name = side < 0 ? 'R' : 'L';
       const leg = this.legs[name];
-      const thigh = makeCapsule(isFemale ? 0.084 : 0.094, 0.27, isFemale ? this.mats.cargoBlack : limbSkin, 12);
-      thigh.position.y = -0.215;
-      thigh.scale.z = isFemale ? 0.94 : 1.02;
+
+      /* فخذ ناعم متدرج بأطراف مستديرة تمنع الخطوط المفصلية */
+      const thighProfile = isFemale
+        ? [[0.0, -0.438], [0.020, -0.434], [0.040, -0.429], [0.058, -0.425],
+           [0.064, -0.39], [0.071, -0.34], [0.076, -0.22], [0.081, -0.10],
+           [0.079, -0.02], [0.072, 0.025], [0.054, 0.040], [0.028, 0.048], [0.0, 0.052]]
+        : [[0.0, -0.438], [0.022, -0.433], [0.043, -0.428], [0.061, -0.425],
+           [0.067, -0.39], [0.071, -0.33], [0.082, -0.20], [0.088, -0.08],
+           [0.083, -0.01], [0.076, 0.025], [0.058, 0.042], [0.030, 0.052], [0.0, 0.056]];
+      const thigh = makeLathe(thighProfile, isFemale ? this.mats.cargoBlack : limbSkin, 14);
+      thigh.scale.z = 0.94;
       leg.hip.add(thigh);
-      const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.073 : 0.079, 10, 8), isFemale ? this.mats.cargoBlack : limbSkin);
-      kneeCap.position.y = -0.43;
-      leg.hip.add(kneeCap);
-      const shin = makeCapsule(isFemale ? 0.06 : 0.07, 0.27, isFemale ? this.mats.skin : limbSkin, 10);
-      shin.position.y = -0.2;
-      shin.scale.x = 0.94;
+
+      const shinProfile = isFemale
+        ? [[0.0, -0.408], [0.018, -0.404], [0.032, -0.396], [0.038, -0.36],
+           [0.043, -0.30], [0.050, -0.22], [0.058, -0.13], [0.061, -0.07],
+           [0.058, -0.01], [0.052, 0.028], [0.040, 0.044], [0.020, 0.053], [0.0, 0.057]]
+        : [[0.0, -0.408], [0.020, -0.403], [0.034, -0.395], [0.039, -0.36],
+           [0.041, -0.31], [0.050, -0.21], [0.062, -0.13], [0.064, -0.06],
+           [0.059, 0.0], [0.054, 0.025], [0.042, 0.043], [0.022, 0.053], [0.0, 0.057]];
+      const shin = makeLathe(shinProfile, isFemale ? this.mats.skin : limbSkin, 14);
+      shin.scale.z = 0.92;
       leg.knee.add(shin);
-      if (!isFemale) {
-        const calf = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), limbSkin);
-        calf.scale.set(0.9, 1.25, 0.95);
-        calf.position.set(0, -0.23, -0.014);
-        leg.knee.add(calf);
-      }
 
       if (isFemale) {
         /* ---------------------- حذاء قتالي بني لِلوسيا ---------------------- */
         const boot = new THREE.Group();
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.077, 0.092, 0.46, 12), this.mats.bootBrown);
-        shaft.position.set(0, 0.07, -0.005);
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.148, 0.17, 0.3), this.mats.bootBrown);
-        body.position.set(0, -0.085, 0.052);
-        const toe = new THREE.Mesh(new THREE.SphereGeometry(0.077, 12, 8), this.mats.bootBrown);
-        toe.scale.set(1.0, 0.66, 0.92);
-        toe.position.set(0, -0.12, 0.17);
-        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.055, 0.345), this.mats.bootSole);
-        sole.position.set(0, -0.183, 0.055);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.071, 0.30, 12), this.mats.bootBrown);
+        shaft.position.set(0, 0.16, -0.004);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.115, 0.24), this.mats.bootBrown);
+        body.position.set(0, -0.025, 0.035);
+        const toe = new THREE.Mesh(new THREE.SphereGeometry(0.059, 12, 8), this.mats.bootBrown);
+        toe.scale.set(1.0, 0.56, 0.9);
+        toe.position.set(0, -0.050, 0.135);
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.132, 0.032, 0.275), this.mats.bootSole);
+        sole.position.set(0, -0.075, 0.045);
         boot.add(shaft, body, toe, sole);
         for (let i = 0; i < 4; i++) {
-          const lace = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.011, 0.014), this.mats.leather);
-          lace.position.set(0, -0.035 - i * 0.035, 0.177 - i * 0.016);
-          lace.rotation.x = -0.42;
+          const lace = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.009, 0.012), this.mats.leather);
+          lace.position.set(0, 0.016 - i * 0.026, 0.135 - i * 0.012);
+          lace.rotation.x = -0.36;
           boot.add(lace);
         }
-        const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.084, 0.03, 12), this.mats.leather);
-        strap.position.set(0, 0.22, -0.004);
+        const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.068, 0.026, 12), this.mats.leather);
+        strap.position.set(0, 0.27, -0.004);
         boot.add(strap);
-        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.03, 0.012), this.mats.gold);
-        buckle.position.set(-0.078, 0.22, 0.02);
+        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.026, 0.01), this.mats.gold);
+        buckle.position.set(-0.062, 0.27, 0.016);
         boot.add(buckle);
         leg.ankle.add(boot);
       } else {
         /* ---------------- جوارب بيضاء وأحذية زرقاء لجيسون ---------------- */
         const foot = new THREE.Group();
-        const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.073, 0.077, 0.19, 10), this.mats.sock);
-        sock.position.set(0, -0.045, 0);
-        const sockTop = new THREE.Mesh(new THREE.CylinderGeometry(0.077, 0.079, 0.026, 10), this.mats.sockRed);
-        sockTop.position.set(0, 0.048, 0);
-        const sockMid = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.078, 0.022, 10), this.mats.sockBlue);
-        sockMid.position.set(0, 0.018, 0);
-        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.155, 0.105, 0.31), this.mats.shoeBlue);
-        shoe.position.set(0, -0.108, 0.055);
-        const shoeToe = new THREE.Mesh(new THREE.SphereGeometry(0.077, 12, 8), this.mats.shoeBlue);
-        shoeToe.scale.set(1.0, 0.62, 0.9);
-        shoeToe.position.set(0, -0.128, 0.173);
-        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.168, 0.045, 0.335), this.mats.shoeSole);
-        sole.position.set(0, -0.17, 0.058);
-        const toeCap = new THREE.Mesh(new THREE.SphereGeometry(0.069, 10, 8), this.mats.shoeSole);
-        toeCap.scale.set(1.0, 0.5, 0.6);
-        toeCap.position.set(0, -0.122, 0.19);
-        foot.add(sock, sockTop, sockMid, shoe, shoeToe, sole, toeCap);
+        const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.060, 0.20, 10), this.mats.sock);
+        sock.position.set(0, 0.055, 0);
+        const sockTop = new THREE.Mesh(new THREE.CylinderGeometry(0.061, 0.062, 0.022, 10), this.mats.sockRed);
+        sockTop.position.set(0, 0.155, 0);
+        const sockMid = new THREE.Mesh(new THREE.CylinderGeometry(0.060, 0.061, 0.018, 10), this.mats.sockBlue);
+        sockMid.position.set(0, 0.128, 0);
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.095, 0.255), this.mats.shoeBlue);
+        shoe.position.set(0, -0.040, 0.045);
+        const shoeToe = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 8), this.mats.shoeBlue);
+        shoeToe.scale.set(1.0, 0.58, 0.9);
+        shoeToe.position.set(0, -0.057, 0.142);
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.126, 0.028, 0.272), this.mats.shoeSole);
+        sole.position.set(0, -0.080, 0.048);
+        foot.add(sock, sockTop, sockMid, shoe, shoeToe, sole);
         // فتحة مطاطية على شكل V
         for (const side of [-1, 1]) {
-          const elastic = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.06, 0.008), this.mats.clothDark);
-          elastic.position.set(side * 0.026, -0.061, 0.112);
+          const elastic = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.05, 0.007), this.mats.clothDark);
+          elastic.position.set(side * 0.020, -0.012, 0.095);
           elastic.rotation.z = side * 0.42;
           foot.add(elastic);
         }
@@ -655,64 +670,75 @@ class Character {
       }
 
       const arm = this.arms[name];
-      const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.073 : 0.084, 12, 8), limbSkin);
-      shoulderCap.scale.set(isFemale ? 1.05 : 1.16, isFemale ? 0.9 : 0.98, 1.0);
-      shoulderCap.position.y = -0.015;
-      arm.shoulder.add(shoulderCap);
-      const upper = makeCapsule(isFemale ? 0.054 : 0.064, isFemale ? 0.195 : 0.205, limbSkin, 10);
-      upper.position.y = -0.16;
-      arm.shoulder.add(upper);
-      const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.05 : 0.057, 10, 8), limbSkin);
-      elbowJoint.position.y = -0.31;
-      arm.shoulder.add(elbowJoint);
-      const forearm = makeCapsule(isFemale ? 0.045 : 0.055, isFemale ? 0.19 : 0.2, limbSkin, 10);
-      forearm.position.y = -0.145;
-      forearm.scale.z = 0.95;
-      arm.elbow.add(forearm);
-      if (!isFemale) {
-        const flexor = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 6), limbSkin);
-        flexor.scale.set(0.95, 1.15, 0.9);
-        flexor.position.set(0, -0.08, 0.012);
-        arm.elbow.add(flexor);
-      }
 
+      // كتف مستدير يدمج الذراع مع الجذع بدل المفصل المقطوع
+      const deltoid = new THREE.Mesh(
+        new THREE.SphereGeometry(isFemale ? 0.048 : 0.055, 14, 10),
+        limbSkin
+      );
+      deltoid.scale.set(1.02, 0.92, 0.98);
+      deltoid.position.set(side * -0.007, 0.004, 0);
+      arm.shoulder.add(deltoid);
+
+      const upperProfile = isFemale
+        ? [[0.0, -0.318], [0.020, -0.314], [0.028, -0.308], [0.033, -0.305],
+           [0.035, -0.27], [0.037, -0.23], [0.040, -0.16], [0.043, -0.08],
+           [0.047, -0.02], [0.050, 0.005], [0.043, 0.018], [0.024, 0.028], [0.0, 0.032]]
+        : [[0.0, -0.318], [0.021, -0.314], [0.030, -0.307], [0.035, -0.305],
+           [0.036, -0.27], [0.039, -0.22], [0.043, -0.16], [0.047, -0.08],
+           [0.051, -0.02], [0.054, 0.005], [0.046, 0.018], [0.026, 0.028], [0.0, 0.032]];
+      const upper = makeLathe(upperProfile, limbSkin, 12);
+      upper.scale.z = 0.95;
+      arm.shoulder.add(upper);
+
+      const forearmProfile = isFemale
+        ? [[0.0, -0.294], [0.017, -0.290], [0.022, -0.284], [0.025, -0.278],
+           [0.028, -0.21], [0.032, -0.13], [0.036, -0.05], [0.038, 0.005],
+           [0.030, 0.018], [0.016, 0.024], [0.0, 0.027]]
+        : [[0.0, -0.294], [0.018, -0.290], [0.024, -0.284], [0.026, -0.278],
+           [0.030, -0.21], [0.034, -0.13], [0.039, -0.05], [0.041, 0.005],
+           [0.033, 0.019], [0.018, 0.025], [0.0, 0.028]];
+      const forearm = makeLathe(forearmProfile, limbSkin, 12);
+      forearm.scale.z = 0.92;
+      arm.elbow.add(forearm);
 
       // اليد والأصابع
-      const palm = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), this.mats.skin);
-      palm.scale.set(0.9, 1.25, 0.56);
-      palm.position.set(0, -0.048, 0.012);
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.040 : 0.044, 10, 8), this.mats.skin);
+      palm.scale.set(0.92, 1.15, 0.55);
+      palm.position.set(0, -0.042, 0.01);
       arm.wrist.add(palm);
       const fingerBase = side < 0 ? 0.55 : 0.28;
       for (let f = 0; f < 4; f++) {
-        const finger = makeCapsule(0.009, 0.042, this.mats.skin, 6);
-        finger.position.set((f - 1.5) * 0.018, -0.115, 0.02);
+        const finger = makeCapsule(isFemale ? 0.007 : 0.008, isFemale ? 0.036 : 0.04, this.mats.skin, 6);
+        finger.position.set((f - 1.5) * (isFemale ? 0.015 : 0.017), -0.100, 0.017);
         finger.rotation.x = fingerBase;
         arm.wrist.add(finger);
       }
-      const thumb = makeCapsule(0.011, 0.033, this.mats.skin, 6);
-      thumb.position.set(side * -0.052, -0.06, 0.025);
+      const thumb = makeCapsule(0.009, 0.028, this.mats.skin, 6);
+      thumb.position.set(side * -0.043, -0.052, 0.022);
       thumb.rotation.z = side * 0.8;
       thumb.rotation.x = 0.4;
       arm.wrist.add(thumb);
-      // معصم/ساعة
+      // ساعة معصم صغيرة
       if (name === 'L' && this.key === 'male') {
-        const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.035, 10), this.mats.darkMetal);
-        watch.position.y = -0.015;
+        const watch = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.024, 10), this.mats.darkMetal);
+        watch.position.y = -0.012;
         watch.rotation.x = Math.PI / 2;
         arm.wrist.add(watch);
-        const face = new THREE.Mesh(new THREE.CircleGeometry(0.033, 12), new THREE.MeshBasicMaterial({ color: 0x74d8c7, transparent: true, opacity: 0.26, toneMapped: false }));
-        face.position.set(0, -0.015, 0.02);
+        const face = new THREE.Mesh(new THREE.CircleGeometry(0.021, 12), new THREE.MeshBasicMaterial({ color: 0x74d8c7, transparent: true, opacity: 0.26, toneMapped: false }));
+        face.position.set(0, -0.012, 0.014);
         arm.wrist.add(face);
       }
     }
 
-    // رقبة
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.053, 0.066, 0.17, 10), this.mats.skin);
-    neck.position.y = -0.045;
+    // رقبة قصيرة طبيعية
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.049, 0.061, 0.125, 12), this.mats.skin);
+    neck.position.y = -0.055;
     this.headGroup.add(neck);
     if (this.key === 'male') {
-      const adam = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), this.mats.skin);
-      adam.position.set(0, -0.045, 0.052);
+      const adam = new THREE.Mesh(new THREE.SphereGeometry(0.010, 8, 6), this.mats.skin);
+      adam.scale.set(0.85, 1.25, 0.7);
+      adam.position.set(0, -0.045, 0.049);
       this.headGroup.add(adam);
     }
   }

@@ -32,7 +32,7 @@ Character.prototype.update = function (dt, time) {
   const bendAmp = moving ? (0.34 + Math.min(1.2, speedNorm) * 0.55) : 0;
   const hipBob = moving ? Math.abs(cos) * (0.012 + runNorm * 0.033) : 0;
 
-  this.hips.position.y = this.hipsBaseY - crouch * 0.3 + hipBob - landing * 0.03;
+  this.hips.position.y = this.hipsBaseY - crouch * 0.25 + hipBob - landing * 0.03;
   this.hips.rotation.y = moving ? sin * 0.055 * (0.4 + speedNorm) : 0;
   this.hips.rotation.z = moving ? cos * 0.015 * speedNorm : 0;
 
@@ -46,7 +46,7 @@ Character.prototype.update = function (dt, time) {
     leg.hip.rotation.x = hipSwing - crouch * 0.85 + aim * 0.03;
     leg.hip.rotation.z = dir * (crouch * 0.08 + 0.015);
     leg.knee.rotation.x = kneeFlex + crouch * 1.58 + Math.max(0, legSin) * 0.16;
-    leg.ankle.rotation.x = -(hipSwing + kneeFlex) * 0.58 - crouch * 0.62;
+    leg.ankle.rotation.x = -(hipSwing + kneeFlex) * (0.58 + crouch * 0.42) - crouch * 0.06;
 
     // دعم القدم على الأرض أثناء الثبات
     if (!moving) {
@@ -56,7 +56,7 @@ Character.prototype.update = function (dt, time) {
   }
 
   /* --------------------------------- الجذع --------------------------------- */
-  const lean = 0.02 + speedNorm * 0.075 + crouch * 0.17 + aim * 0.03 + this.hurtFlash * 0.18;
+  const lean = 0.02 + speedNorm * 0.075 + crouch * 0.30 + aim * 0.03 + this.hurtFlash * 0.18;
   this.spine.rotation.x = lean * 0.42 + breath * 0.006;
   this.spine.rotation.z = moving ? -sin * 0.018 * speedNorm : 0;
   this.chest.rotation.x = lean * 0.58 + breath * 0.012 + this.recoil * 0.018;
@@ -95,12 +95,12 @@ Character.prototype.update = function (dt, time) {
     ra.elbow.rotation.z = lerp(ra.elbow.rotation.z, 0.01, aim);
     ra.wrist.rotation.x = lerp(ra.wrist.rotation.x, 0, aim);
 
-    la.shoulder.rotation.x = lerp(la.shoulder.rotation.x, -1.26, aim);
-    la.shoulder.rotation.z = lerp(la.shoulder.rotation.z, -0.85, aim);
-    la.shoulder.rotation.y = lerp(la.shoulder.rotation.y, 0.18, aim);
-    la.elbow.rotation.x = lerp(la.elbow.rotation.x, -0.35, aim);
-    la.elbow.rotation.z = lerp(la.elbow.rotation.z, -0.7, aim);
-    la.wrist.rotation.z = lerp(la.wrist.rotation.z, -0.35, aim);
+    la.shoulder.rotation.x = lerp(la.shoulder.rotation.x, -1.45, aim);
+    la.shoulder.rotation.z = lerp(la.shoulder.rotation.z, -0.52, aim);
+    la.shoulder.rotation.y = lerp(la.shoulder.rotation.y, 0.10, aim);
+    la.elbow.rotation.x = lerp(la.elbow.rotation.x, -0.10, aim);
+    la.elbow.rotation.z = lerp(la.elbow.rotation.z, 0.0, aim);
+    la.wrist.rotation.z = lerp(la.wrist.rotation.z, -0.25, aim);
   }
 
   // تعبئة الذخيرة

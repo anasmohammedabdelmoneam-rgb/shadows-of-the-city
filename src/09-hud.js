@@ -141,6 +141,10 @@ class HUDSystem {
     this._dmgVec = new THREE.Vector3();
     this._bossEngaged = false;
     this._chapterTimer = 0;
+    this._uiCarry = 0;
+    this._ringKey = '';
+    this._spreadPx = -1;
+    this._aiming = null;
 
     this.buildModalSubjects();
     this.restoreSelections();
@@ -464,6 +468,7 @@ class HUDSystem {
     if (this.el.qualitySelect) {
       this.el.qualitySelect.addEventListener('change', () => {
         const quality = this.el.qualitySelect.value;
+        SETTINGS.qualityManual = true;
         if (GAME.applyQuality) GAME.applyQuality(quality);
         else {
           SETTINGS.quality = quality;
@@ -634,6 +639,30 @@ class HUDSystem {
     this.updateAbility();
   }
 
+  /* --------------------------- كتابة DOM بلا تكرار --------------------------- */
+  setText(node, value) {
+    if (!node) return;
+    if (node._hudText === value) return;
+    node._hudText = value;
+    node.textContent = value;
+  }
+
+  setWidth(node, fraction) {
+    if (!node) return;
+    const pct = Math.round(clamp(fraction, 0, 1) * 200) / 2;
+    if (node._hudPct === pct) return;
+    node._hudPct = pct;
+    node.style.width = `${pct}%`;
+  }
+
+  setToggle(node, key, className, on) {
+    if (!node) return;
+    if (!node._hudToggles) node._hudToggles = Object.create(null);
+    if (node._hudToggles[key] === on) return;
+    node._hudToggles[key] = on;
+    node.classList.toggle(className, on);
+  }
+
   updateVitals() {
     const key = state.activeKey;
     const def = CHARACTER_DEFS[key];
@@ -642,24 +671,24 @@ class HUDSystem {
     const armorFrac = clamp(cs.armor / 100, 0, 1);
     const stamina = GAME.player ? GAME.player.stamina : 100;
 
-    if (this.el.healthFill) this.el.healthFill.style.width = `${healthFrac * 100}%`;
-    if (this.el.healthText) this.el.healthText.textContent = String(Math.ceil(cs.health));
-    if (this.el.armorFill) this.el.armorFill.style.width = `${armorFrac * 100}%`;
-    if (this.el.armorText) this.el.armorText.textContent = String(Math.round(cs.armor));
-    if (this.el.staminaFill) this.el.staminaFill.style.width = `${clamp(stamina / 100, 0, 1) * 100}%`;
-    if (this.el.staminaText) this.el.staminaText.textContent = String(Math.round(stamina));
+    this.setWidth(this.el.healthFill, healthFrac);
+    this.setText(this.el.healthText, String(Math.ceil(cs.health)));
+    this.setWidth(this.el.armorFill, armorFrac);
+    this.setText(this.el.armorText, String(Math.round(cs.armor)));
+    this.setWidth(this.el.staminaFill, clamp(stamina / 100, 0, 1));
+    this.setText(this.el.staminaText, String(Math.round(stamina)));
 
     if (this.el.lowHealth) {
-      this.el.lowHealth.classList.toggle('active', healthFrac > 0 && healthFrac < 0.3);
+      this.setToggle(this.el.lowHealth, 'low', 'active', healthFrac > 0 && healthFrac < 0.3);
     }
   }
 
   updateAmmo() {
-    if (this.el.ammoMag) this.el.ammoMag.textContent = String(playerStats.ammoMag);
-    if (this.el.ammoReserve) this.el.ammoReserve.textContent = String(playerStats.ammoReserve);
+    this.setText(this.el.ammoMag, String(playerStats.ammoMag));
+    this.setText(this.el.ammoReserve, String(playerStats.ammoReserve));
     if (this.el.weaponCard) {
-      this.el.weaponCard.classList.toggle('empty', playerStats.ammoMag <= 0);
-      this.el.weaponCard.classList.toggle('reloading', playerStats.reloading);
+      this.setToggle(this.el.weaponCard, 'empty', 'empty', playerStats.ammoMag <= 0);
+      this.setToggle(this.el.weaponCard, 'reloading', 'reloading', playerStats.reloading);
     }
     if (this.el.reloadTrack) {
       let progress = 0;
@@ -667,10 +696,10 @@ class HUDSystem {
         const remaining = GAME.player.reloadEndAt - GAME.time;
         progress = 1 - clamp(remaining / Math.max(0.1, GAME.player.reloadDuration), 0, 1);
       }
-      this.el.reloadTrack.style.width = `${progress * 100}%`;
+      this.setWidth(this.el.reloadTrack, progress);
     }
     if (this.el.reloadHint) {
-      this.el.reloadHint.classList.toggle('hidden', !playerStats.reloading);
+      this.setToggle(this.el.reloadHint, 'hidden', 'hidden', !playerStats.reloading);
     }
   }
 
@@ -683,9 +712,9 @@ class HUDSystem {
     const inChapters = chapterSystem && state.chapter > 0;
     const chapterNo = inChapters ? clamp(state.chapter, 1, CHAPTER_COUNT) : 0;
     if (this.el.hudStage) {
-      this.el.hudStage.textContent = inChapters
+      this.setText(this.el.hudStage, inChapters
         ? `الفصل ${chapterNo}/5 • ${stageForGrade(state.grade).short}`
-        : stageForGrade(state.grade).label;
+        : stageForGrade(state.grade).label);
     }
 
     let text = 'ابحث عن الإشارة الهولوجرامية القريبة';
@@ -713,16 +742,14 @@ class HUDSystem {
     }
 
     if (this.el.shardSegments) {
-      this.el.shardSegments.forEach((seg, i) => seg.classList.toggle('filled', i < filled));
+      this.el.shardSegments.forEach((seg, i) => this.setToggle(seg, 'filled', 'filled', i < filled));
     }
-    if (this.el.objectiveCount) this.el.objectiveCount.textContent = countText;
-    if (this.el.objective.textContent !== text) this.el.objective.textContent = text;
-    if (this.el.objectiveDist && this.el.objectiveDist.textContent !== distText) {
-      this.el.objectiveDist.textContent = distText;
-    }
-    if (this.el.hudPoints) this.el.hudPoints.textContent = String(state.points);
-    if (this.el.hudStreak) this.el.hudStreak.textContent = `×${state.streak}`;
-    if (this.el.hudSubject) this.el.hudSubject.textContent = subjectLabel(state.subject);
+    this.setText(this.el.objectiveCount, countText);
+    this.setText(this.el.objective, text);
+    this.setText(this.el.objectiveDist, distText);
+    this.setText(this.el.hudPoints, String(state.points));
+    this.setText(this.el.hudStreak, `×${state.streak}`);
+    this.setText(this.el.hudSubject, subjectLabel(state.subject));
   }
 
   updateAbility() {
@@ -735,37 +762,44 @@ class HUDSystem {
     const cooldownMax = Math.max(1, def.ability.cooldown);
     const readyFrac = active ? 1 : (remaining <= 0 ? 1 : clamp(1 - remaining / cooldownMax, 0, 1));
 
-    if (this.el.abilityCard) this.el.abilityCard.classList.toggle('active', active);
+    if (this.el.abilityCard) this.setToggle(this.el.abilityCard, 'active', 'active', active);
     if (this.el.abilityRing) {
-      const color = active ? 'var(--amber)' : 'var(--cyan)';
       const deg = Math.round(readyFrac * 360);
-      this.el.abilityRing.style.background = `conic-gradient(${color} ${deg}deg, rgba(88,230,255,.12) ${deg}deg)`;
+      const ringKey = `${active ? 'a' : 'c'}${deg}`;
+      if (ringKey !== this._ringKey) {
+        this._ringKey = ringKey;
+        const color = active ? 'var(--amber)' : 'var(--cyan)';
+        this.el.abilityRing.style.background = `conic-gradient(${color} ${deg}deg, rgba(88,230,255,.12) ${deg}deg)`;
+      }
     }
-    if (this.el.abilityRingLabel) {
-      this.el.abilityRingLabel.textContent = active ? 'ON' : (remaining > 0 ? String(Math.ceil(remaining)) : 'Q');
-    }
+    this.setText(this.el.abilityRingLabel, active ? 'ON' : (remaining > 0 ? String(Math.ceil(remaining)) : 'Q'));
   }
 
   updateInteraction() {
     if (!this.el.interaction) return;
     const item = GAME.player ? GAME.player.currentInteractable : null;
     const show = state.phase === 'playing' && !!item;
-    this.el.interaction.classList.toggle('hidden', !show);
+    this.setToggle(this.el.interaction, 'hidden', 'hidden', !show);
     if (show && this.el.interactionLabel) {
       const label = item.isGate ? item.label : `فك القفل: ${item.label}`;
-      if (this.el.interactionLabel.textContent !== label) this.el.interactionLabel.textContent = label;
+      this.setText(this.el.interactionLabel, label);
     }
   }
 
   updatePauseClock() {
     if (!this.el.pauseClock) return;
-    const text = formatTime(state.elapsed);
-    if (text !== this.el.pauseClock.textContent) this.el.pauseClock.textContent = text;
+    this.setText(this.el.pauseClock, formatTime(state.elapsed));
   }
 
   update(dt) {
     if (state.phase === 'paused') this.updatePauseClock();
     if (state.phase !== 'playing' && state.phase !== 'paused' && state.phase !== 'quiz') return;
+
+    // تحديث الواجهة على ~13 هرتز بدل كل إطار: يقلل إعادة رسم DOM فوق المشهد
+    this._uiCarry += dt;
+    if (this._uiCarry < 0.075) return;
+    const step = this._uiCarry;
+    this._uiCarry = 0;
 
     this.updateVitals();
     this.updateAmmo();
@@ -775,12 +809,12 @@ class HUDSystem {
     this.updateBossBar();
 
     if (this._helpTimer >= 0) {
-      this._helpTimer += dt;
+      this._helpTimer += step;
       if (this._helpTimer > 22 && this.el.help) this.el.help.classList.add('hide');
     }
 
     if (state.phase === 'playing' && GAME.time >= this._minimapAt) {
-      this._minimapAt = GAME.time + 0.09;
+      this._minimapAt = GAME.time + 0.18;
       this.drawMinimap();
     }
   }
@@ -1618,7 +1652,7 @@ class HUDSystem {
     const player = GAME.player;
     const dist = player && boss ? boss.group.position.distanceTo(player.position) : 999;
     const engaged = !!boss && (boss.state === 'chase' || boss.state === 'search' || dist < 42);
-    bar.classList.toggle('hidden', !engaged);
+    this.setToggle(bar, 'hidden', 'hidden', !engaged);
     if (engaged !== this._bossEngaged) {
       this._bossEngaged = engaged;
       document.body.classList.toggle('boss-active', engaged);
@@ -1626,11 +1660,8 @@ class HUDSystem {
     }
     if (!engaged) return;
     const ratio = clamp(boss.health / boss.maxHealth, 0, 1);
-    if (this.el.bossFill) this.el.bossFill.style.width = `${(ratio * 100).toFixed(1)}%`;
-    if (this.el.bossHp) {
-      const hp = Math.max(0, Math.ceil(boss.health));
-      if (this.el.bossHp.textContent !== String(hp)) this.el.bossHp.textContent = String(hp);
-    }
+    this.setWidth(this.el.bossFill, ratio);
+    if (this.el.bossHp) this.setText(this.el.bossHp, String(Math.max(0, Math.ceil(boss.health))));
   }
 
   showDamageNumber(worldPos, amount, options = {}) {
@@ -1668,10 +1699,17 @@ class HUDSystem {
   }
 
   updateCrosshair(spread = 0, aiming = false) {
-    if (this.el.hud) this.el.hud.classList.toggle('aiming', !!aiming);
+    if (this.el.hud && aiming !== this._aiming) {
+      this._aiming = aiming;
+      this.el.hud.classList.toggle('aiming', !!aiming);
+    }
     if (this.el.crosshair) {
       const px = clamp(9 + spread * 155 - (aiming ? 4 : 0), 4, 22);
-      this.el.crosshair.style.setProperty('--spread', `${px.toFixed(1)}px`);
+      const rounded = Math.round(px * 2) / 2;
+      if (rounded !== this._spreadPx) {
+        this._spreadPx = rounded;
+        this.el.crosshair.style.setProperty('--spread', `${rounded}px`);
+      }
     }
   }
 

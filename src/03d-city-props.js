@@ -350,6 +350,7 @@ Object.assign(CityBuilder.prototype, {
 
     const gateLight = new THREE.PointLight(0xff2f48, 180, 28, 1.7);
     gateLight.position.set(0, 4.8, 1.6);
+    gateLight.userData.keepDynamic = true;
     group.add(gateLight);
 
     const barrierBody = new CANNON.Body({

@@ -708,7 +708,9 @@ class MonsterSystem {
   }
 
   update(dt, time, playerPos, crouching) {
+    const maxVisibleSq = 70 * 70;
     for (const m of [...this.list]) {
+      m.group.visible = m.group.position.distanceToSquared(playerPos) < maxVisibleSq;
       m.update(dt, time, playerPos, crouching);
     }
   }

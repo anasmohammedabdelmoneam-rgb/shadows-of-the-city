@@ -149,16 +149,14 @@ function applyQuality(quality, silent = false) {
   const q = ['low', 'balanced', 'high'].includes(quality) ? quality : 'balanced';
   SETTINGS.quality = q;
   saveSettings();
+  applyUiQuality(q);
 
   if (GAME.renderer) {
-    const maxRatio = q === 'low' ? 1 : q === 'high' ? 1.4 : 1.15;
-    GAME.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxRatio));
-    GAME.renderer.shadowMap.enabled = q !== 'low';
+    GAME.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatioForQuality(q)));
     GAME.renderer.setSize(window.innerWidth, window.innerHeight);
   }
-  if (GAME.moonLight) {
-    GAME.moonLight.castShadow = q !== 'low';
-  }
+  applyShadowQuality(q);
+  if (GAME.lightPool) GAME.lightPool.setCount(streetLightCountForQuality(q));
   if (GAME.city) {
     for (const building of GAME.city.buildings) {
       if (building.mesh) building.mesh.castShadow = q !== 'low';
@@ -173,14 +171,8 @@ function applyQuality(quality, silent = false) {
     }
   }
   if (GAME.civilians) GAME.civilians.setQuality(q);
-  if (GAME.scene) {
-    GAME.scene.traverse((o) => {
-      if (!o.isMesh) return;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      for (const mat of mats) {
-        if (mat && mat.needsUpdate !== undefined) mat.needsUpdate = true;
-      }
-    });
+  if (GAME.hud && GAME.hud.el && GAME.hud.el.qualitySelect) {
+    GAME.hud.el.qualitySelect.value = q;
   }
   if (GAME.renderer && GAME.scene && GAME.camera) setupPostProcessing();
   resizeRenderer();
@@ -234,6 +226,38 @@ function updatePlaying(dt) {
   if (GAME.hud) GAME.hud.update(dt);
 }
 
+function updateAutoQuality(dt) {
+  if (!SETTINGS.autoPerformance || SETTINGS.qualityManual || state.phase !== 'menu') return;
+  if (!GAME.perfAuto) GAME.perfAuto = { warm: 0, frames: 0, time: 0, done: false };
+  const perf = GAME.perfAuto;
+  if (perf.done) return;
+  perf.warm += dt;
+  if (perf.warm < 1.5) return;
+  perf.frames++;
+  perf.time += dt;
+  if (perf.frames < 90) return;
+  perf.done = true;
+
+  const average = perf.time / perf.frames;
+  if (average < 0.031 || SETTINGS.quality === 'low') return;
+  const next = SETTINGS.quality === 'high' ? 'balanced' : 'low';
+  applyQuality(next, true);
+  if (next !== 'low') GAME.perfAuto = { warm: 0, frames: 0, time: 0, done: false };
+  toast(next === 'low'
+    ? 'الجهاز بطيء — تم تفعيل وضع الأداء تلقائيًا لتشغيل سلس'
+    : 'تم تخفيف الجودة تلقائيًا للحفاظ على السلاسة', 'success');
+}
+
+function updateShadowSchedule() {
+  if (!GAME.renderer || !GAME.renderer.shadowMap.enabled) return;
+  if (SETTINGS.quality === 'high') {
+    GAME.renderer.shadowMap.needsUpdate = true;
+    return;
+  }
+  GAME.shadowFrame = (GAME.shadowFrame || 0) + 1;
+  if (GAME.shadowFrame % 2 === 0) GAME.renderer.shadowMap.needsUpdate = true;
+}
+
 function animate() {
   requestAnimationFrame(animate);
   if (!GAME.clock) return;
@@ -244,6 +268,7 @@ function animate() {
     updatePlaying(dt);
   } else if (state.phase === 'menu') {
     updateMenuCamera(dt);
+    updateAutoQuality(dt);
   } else if (state.phase === 'quiz') {
     if (GAME.quiz) GAME.quiz.tick();
     if (GAME.hud) GAME.hud.update(dt);
@@ -253,12 +278,15 @@ function animate() {
 
   if (GAME.civilians) GAME.civilians.update(dt);
 
+  updateShadowSchedule();
+
   if (GAME.composer) GAME.composer.render();
   else if (GAME.renderer && GAME.scene && GAME.camera) GAME.renderer.render(GAME.scene, GAME.camera);
 }
 
 async function boot() {
   try {
+    applyUiQuality(SETTINGS.quality);
     setLoading('تجهيز واجهة المستخدم والخطوط العربية...', 4);
     await Promise.race([document.fonts.ready, wait(2600)]);
     await yieldFrame();
@@ -293,7 +321,7 @@ async function boot() {
     GAME.lightPool = new StreetLightPool(
       GAME.scene,
       GAME.city.lampCandidates,
-      SETTINGS.quality === 'low' ? 6 : 10
+      streetLightCountForQuality(SETTINGS.quality)
     );
     GAME.weather = new WeatherSystem(GAME.scene);
     await yieldFrame();
@@ -321,6 +349,7 @@ async function boot() {
     GAME.activeCharacter = GAME.characters.male;
     GAME.player = new PlayerController(GAME.camera, GAME.scene, world, GAME.city, GAME.nav);
     GAME.player.setMenuMode(true);
+    poolAuxiliaryPointLights();
     await yieldFrame();
 
     setLoading('تحميل الذكاء الاصطناعي والمؤثرات الصوتية...', 76);

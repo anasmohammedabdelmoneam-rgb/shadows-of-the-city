@@ -208,6 +208,31 @@ class HoloStation {
     GAME.interactables.push(this.interactable);
   }
 
+  // مستوى التفاصيل حسب بعد اللاعب: المحطات البعيدة تعرض العلامة والعمود فقط
+  setLod(distance) {
+    const near = distance < 46;
+    if (this.kind !== 'main') {
+      const key = near ? 1 : 0;
+      if (this._lodKey === key) return;
+      this._lodKey = key;
+      this.group.visible = near;
+      return;
+    }
+    const mid = distance < 110;
+    const key = near ? 2 : mid ? 1 : 0;
+    if (this._lodKey === key) return;
+    this._lodKey = key;
+    this.group.visible = true;
+    for (const child of this.group.children) {
+      if (child.isLight || child === this.marker || child === this.labelSprite || child === this.distanceBeam) continue;
+      child.visible = near;
+    }
+    // العلامة والعمود البعيد يبقيان ظاهرين من أي مسافة — اللاعب يهتدي بهما
+    if (this.marker) this.marker.visible = !this.solved;
+    if (this.labelSprite) this.labelSprite.visible = near;
+    if (this.distanceBeam) this.distanceBeam.visible = !this.solved;
+  }
+
   markSolved() {
     const green = new THREE.Color(0x6affc0);
     this.solved = true;
@@ -520,7 +545,22 @@ class StationSystem {
   }
 
   update(dt, time, playerPos) {
-    for (const s of this.stations) s.update(dt, time);
-    for (const t of this.traps) t.update(dt, time, playerPos);
+    const focus = playerPos || (GAME.camera ? GAME.camera.position : null);
+    for (const s of this.stations) {
+      s.update(dt, time);
+      if (focus) {
+        const dx = s.group.position.x - focus.x;
+        const dz = s.group.position.z - focus.z;
+        s.setLod(Math.sqrt(dx * dx + dz * dz));
+      }
+    }
+    for (const t of this.traps) {
+      t.update(dt, time, playerPos);
+      if (focus) {
+        const dx = t.position.x - focus.x;
+        const dz = t.position.z - focus.z;
+        t.group.visible = dx * dx + dz * dz < 46 * 46;
+      }
+    }
   }
 }

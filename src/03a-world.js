@@ -14,19 +14,28 @@ function mulberry32(seed) {
 }
 
 function maxPixelRatioForQuality(quality) {
-  return quality === 'low' ? 0.8 : quality === 'high' ? 1.35 : 1.0;
+  return quality === 'low' ? 0.6 : quality === 'high' ? 1.2 : 0.7;
+}
+
+function applyUiQuality(quality) {
+  if (document.body) document.body.dataset.quality = quality;
+}
+
+function streetLightCountForQuality(quality) {
+  return quality === 'low' ? 2 : quality === 'high' ? 8 : 5;
 }
 
 function applyShadowQuality(quality) {
   const renderer = GAME.renderer;
   if (!renderer) return;
   renderer.shadowMap.enabled = quality !== 'low';
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = quality === 'high'
     ? THREE.PCFSoftShadowMap
     : quality === 'low'
       ? THREE.BasicShadowMap
       : THREE.PCFShadowMap;
-  renderer.shadowMap.needsUpdate = true;
   const moon = GAME.moonLight;
   if (moon) {
     const size = quality === 'high' ? 2048 : quality === 'low' ? 512 : 1024;
@@ -53,6 +62,8 @@ function createRenderer() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatioForQuality(SETTINGS.quality)));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = SETTINGS.quality !== 'low';
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = SETTINGS.quality === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.14;
@@ -340,6 +351,47 @@ class StreetLightPool {
   }
 }
 
+/* -------------------- تجميع الإضاءة النقطية في بركة واحدة -------------------- */
+function poolAuxiliaryPointLights() {
+  if (!GAME.lightPool || !GAME.scene) return 0;
+  const pool = GAME.lightPool;
+  const owned = new Set(pool.lights);
+  const skip = new Set();
+  for (const key of ['male', 'female']) {
+    const character = GAME.characters && GAME.characters[key];
+    if (character) character.root.traverse((o) => skip.add(o));
+  }
+
+  const world = new THREE.Vector3();
+  let moved = 0;
+  GAME.scene.traverse((o) => {
+    if (!o.isPointLight || owned.has(o) || skip.has(o)) return;
+    if (o.userData.keepDynamic || o.userData.pooled) return;
+    o.updateWorldMatrix(true, false);
+    // الأضواء المطفأة لا تدخل الحساب أصلاً — نطفيها بدل إضافتها للبركة
+    if (!(o.intensity > 0.01)) {
+      o.visible = false;
+      o.userData.pooled = true;
+      moved++;
+      return;
+    }
+    o.getWorldPosition(world);
+    pool.candidates.push({
+      position: world.clone(),
+      color: o.color.getHex(),
+      intensity: o.intensity,
+      distance: o.distance || 20
+    });
+    o.visible = false;
+    o.userData.pooled = true;
+    moved++;
+  });
+  if (moved) {
+    console.info(`[SHADOWS] light pool: ${moved} extra point lights folded into ${pool.count} dynamic lights`);
+  }
+  return moved;
+}
+
 /* ------------------------------- ما بعد المعالجة ------------------------------- */
 function setupPostProcessing() {
   const renderer = GAME.renderer;
@@ -380,13 +432,13 @@ function setupPostProcessing() {
     GAME.ssaoPass = null;
   }
 
-  const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.42, 0.55, 0.9);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.46, 0.55, 0.9);
   if (SETTINGS.quality === 'balanced') {
     // بلوم بنصف تقريباً من الدقة: نفس التوهج بتكلفة تعبئة أقل بكثير
     const bloomSetSize = bloom.setSize.bind(bloom);
     bloom.setSize = (bw, bh) => bloomSetSize(
-      Math.max(1, Math.round(bw * 0.7)),
-      Math.max(1, Math.round(bh * 0.7))
+      Math.max(1, Math.round(bw * 0.45)),
+      Math.max(1, Math.round(bh * 0.45))
     );
   }
   composer.addPass(bloom);

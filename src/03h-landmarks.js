@@ -378,6 +378,7 @@ Object.assign(CityBuilder.prototype, {
     const innerLight = new THREE.PointLight(def.innerLight, 0, 19, 1.8);
     innerLight.position.set(cx, H - 0.55, cz);
     innerLight.visible = false;
+    innerLight.userData.keepDynamic = true;
     this.scene.add(innerLight);
 
     /* ------------------------------ بوابة الطاقة ------------------------------ */

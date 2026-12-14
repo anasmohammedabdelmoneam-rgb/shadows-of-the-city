@@ -377,7 +377,7 @@ class Character {
           envMapIntensity: 0.45
         });
 
-    const tankBase = isFemale ? '#ded7c8' : '#e4ded0';
+    const tankBase = isFemale ? '#ded7c8' : '#3d4a3e';
     const tankTex = createFabricTexture(tankBase, isFemale ? 141 : 142, 'weave');
     this.mats.tank = new THREE.MeshPhysicalMaterial({
       map: tankTex,
@@ -385,7 +385,7 @@ class Character {
       roughness: 0.88,
       metalness: 0,
       sheen: 0.32,
-      sheenColor: new THREE.Color(0xf3ede0),
+      sheenColor: new THREE.Color(isFemale ? 0xf3ede0 : 0x83907f),
       sheenRoughness: 0.86
     });
     const jacketBase = '#22241f';
@@ -549,7 +549,8 @@ class Character {
     for (const side of [-1, 1]) {
       const name = side < 0 ? 'R' : 'L';
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.170, 0.24, 0);
+      const shoulderX = this.key === 'female' ? 0.166 : 0.190;
+      shoulder.position.set(side * shoulderX, 0.24, 0);
       this.chest.add(shoulder);
       const elbow = new THREE.Group();
       elbow.position.y = -0.31;
@@ -568,22 +569,27 @@ class Character {
 
     // الحوض — أضيق وأكثر طبيعية من الكرة المنتفخة
     const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.153, 16, 12), legCloth);
-    pelvis.scale.set(1.12, 0.72, 0.84);
+    pelvis.scale.set(isFemale ? 1.12 : 1.04, 0.72, 0.84);
     pelvis.position.y = 0.012;
     this.hips.add(pelvis);
     this.parts.pelvis = pelvis;
 
-    // جذع أساسي رفيع يمنع الفراغات تحت القميص
-    const core = makeLathe([
+    // جذع أساسي يمنع الفراغات تحت القميص
+    const core = makeLathe(isFemale ? [
       [0.128, -0.10], [0.138, -0.03], [0.143, 0.06],
       [0.141, 0.13], [0.124, 0.19], [0.090, 0.22]
+    ] : [
+      [0.140, -0.10], [0.150, -0.03], [0.156, 0.06],
+      [0.154, 0.13], [0.138, 0.19], [0.096, 0.22]
     ], this.mats.skin, 14);
     core.scale.z = 0.68;
     core.position.y = 0.02;
     this.chest.add(core);
 
-    const abdomen = makeLathe([
+    const abdomen = makeLathe(isFemale ? [
       [0.120, -0.08], [0.128, -0.02], [0.132, 0.06], [0.129, 0.12], [0.118, 0.17]
+    ] : [
+      [0.134, -0.08], [0.142, -0.02], [0.148, 0.06], [0.144, 0.12], [0.130, 0.17]
     ], this.mats.skin, 14);
     abdomen.scale.z = 0.70;
     abdomen.position.y = 0.01;
@@ -598,9 +604,9 @@ class Character {
         ? [[0.0, -0.438], [0.020, -0.434], [0.040, -0.429], [0.058, -0.425],
            [0.064, -0.39], [0.071, -0.34], [0.076, -0.22], [0.081, -0.10],
            [0.079, -0.02], [0.072, 0.025], [0.054, 0.040], [0.028, 0.048], [0.0, 0.052]]
-        : [[0.0, -0.438], [0.022, -0.433], [0.043, -0.428], [0.061, -0.425],
-           [0.067, -0.39], [0.071, -0.33], [0.082, -0.20], [0.088, -0.08],
-           [0.083, -0.01], [0.076, 0.025], [0.058, 0.042], [0.030, 0.052], [0.0, 0.056]];
+        : [[0.0, -0.438], [0.023, -0.433], [0.045, -0.428], [0.064, -0.425],
+           [0.070, -0.39], [0.075, -0.33], [0.087, -0.20], [0.093, -0.08],
+           [0.088, -0.01], [0.079, 0.025], [0.060, 0.042], [0.031, 0.052], [0.0, 0.056]];
       const thigh = makeLathe(thighProfile, isFemale ? this.mats.cargoBlack : limbSkin, 14);
       thigh.scale.z = 0.94;
       leg.hip.add(thigh);
@@ -609,9 +615,9 @@ class Character {
         ? [[0.0, -0.408], [0.018, -0.404], [0.032, -0.396], [0.038, -0.36],
            [0.043, -0.30], [0.050, -0.22], [0.058, -0.13], [0.061, -0.07],
            [0.058, -0.01], [0.052, 0.028], [0.040, 0.044], [0.020, 0.053], [0.0, 0.057]]
-        : [[0.0, -0.408], [0.020, -0.403], [0.034, -0.395], [0.039, -0.36],
-           [0.041, -0.31], [0.050, -0.21], [0.062, -0.13], [0.064, -0.06],
-           [0.059, 0.0], [0.054, 0.025], [0.042, 0.043], [0.022, 0.053], [0.0, 0.057]];
+        : [[0.0, -0.408], [0.021, -0.403], [0.036, -0.395], [0.041, -0.36],
+           [0.044, -0.31], [0.054, -0.21], [0.066, -0.13], [0.068, -0.06],
+           [0.062, 0.0], [0.056, 0.025], [0.044, 0.043], [0.023, 0.053], [0.0, 0.057]];
       const shin = makeLathe(shinProfile, isFemale ? this.mats.skin : limbSkin, 14);
       shin.scale.z = 0.92;
       leg.knee.add(shin);
@@ -673,7 +679,7 @@ class Character {
 
       // كتف مستدير يدمج الذراع مع الجذع بدل المفصل المقطوع
       const deltoid = new THREE.Mesh(
-        new THREE.SphereGeometry(isFemale ? 0.048 : 0.055, 14, 10),
+        new THREE.SphereGeometry(isFemale ? 0.048 : 0.058, 14, 10),
         limbSkin
       );
       deltoid.scale.set(1.02, 0.92, 0.98);
@@ -684,9 +690,9 @@ class Character {
         ? [[0.0, -0.318], [0.020, -0.314], [0.028, -0.308], [0.033, -0.305],
            [0.035, -0.27], [0.037, -0.23], [0.040, -0.16], [0.043, -0.08],
            [0.047, -0.02], [0.050, 0.005], [0.043, 0.018], [0.024, 0.028], [0.0, 0.032]]
-        : [[0.0, -0.318], [0.021, -0.314], [0.030, -0.307], [0.035, -0.305],
-           [0.036, -0.27], [0.039, -0.22], [0.043, -0.16], [0.047, -0.08],
-           [0.051, -0.02], [0.054, 0.005], [0.046, 0.018], [0.026, 0.028], [0.0, 0.032]];
+        : [[0.0, -0.318], [0.022, -0.314], [0.032, -0.307], [0.037, -0.305],
+           [0.039, -0.27], [0.043, -0.22], [0.048, -0.16], [0.052, -0.08],
+           [0.057, -0.02], [0.060, 0.005], [0.050, 0.018], [0.028, 0.028], [0.0, 0.032]];
       const upper = makeLathe(upperProfile, limbSkin, 12);
       upper.scale.z = 0.95;
       arm.shoulder.add(upper);
@@ -695,9 +701,9 @@ class Character {
         ? [[0.0, -0.294], [0.017, -0.290], [0.022, -0.284], [0.025, -0.278],
            [0.028, -0.21], [0.032, -0.13], [0.036, -0.05], [0.038, 0.005],
            [0.030, 0.018], [0.016, 0.024], [0.0, 0.027]]
-        : [[0.0, -0.294], [0.018, -0.290], [0.024, -0.284], [0.026, -0.278],
-           [0.030, -0.21], [0.034, -0.13], [0.039, -0.05], [0.041, 0.005],
-           [0.033, 0.019], [0.018, 0.025], [0.0, 0.028]];
+        : [[0.0, -0.294], [0.019, -0.290], [0.025, -0.284], [0.028, -0.278],
+           [0.032, -0.21], [0.037, -0.13], [0.042, -0.05], [0.045, 0.005],
+           [0.036, 0.019], [0.019, 0.025], [0.0, 0.028]];
       const forearm = makeLathe(forearmProfile, limbSkin, 12);
       forearm.scale.z = 0.92;
       arm.elbow.add(forearm);
@@ -732,7 +738,7 @@ class Character {
     }
 
     // رقبة قصيرة طبيعية
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.049, 0.061, 0.125, 12), this.mats.skin);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(this.key === 'male' ? 0.053 : 0.049, this.key === 'male' ? 0.066 : 0.061, 0.125, 12), this.mats.skin);
     neck.position.y = -0.055;
     this.headGroup.add(neck);
     if (this.key === 'male') {

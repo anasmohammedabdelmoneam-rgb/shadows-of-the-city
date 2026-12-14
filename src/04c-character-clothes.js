@@ -9,22 +9,31 @@ Character.prototype.buildClothes = function () {
   const hips = this.hips;
 
   /* -------------------------- قميص قطني بقصة طبيعية -------------------------- */
-  const shirtChest = new THREE.Mesh(new THREE.LatheGeometry([
+  const shirtChestProfile = isFemale ? [
     [0.148, -0.235], [0.152, -0.20], [0.160, -0.10], [0.164, -0.02],
     [0.172, 0.05], [0.180, 0.11], [0.183, 0.15], [0.184, 0.18],
     [0.182, 0.205], [0.176, 0.222], [0.155, 0.238], [0.120, 0.247], [0.085, 0.252], [0.073, 0.254]
-  ].map(([r, y]) => new THREE.Vector2(r, y)), 22), this.mats.tank);
+  ] : [
+    [0.156, -0.235], [0.162, -0.20], [0.174, -0.10], [0.182, -0.02],
+    [0.193, 0.05], [0.201, 0.11], [0.205, 0.15], [0.206, 0.18],
+    [0.202, 0.205], [0.194, 0.222], [0.180, 0.238], [0.140, 0.247], [0.095, 0.252], [0.074, 0.254]
+  ];
+  const shirtChest = new THREE.Mesh(new THREE.LatheGeometry(
+    shirtChestProfile.map(([r, y]) => new THREE.Vector2(r, y)), 22
+  ), this.mats.tank);
   shirtChest.scale.z = 0.64;
   chest.add(shirtChest);
 
-  const shirtAbdomen = new THREE.Mesh(new THREE.LatheGeometry([
+  const shirtAbdomen = new THREE.Mesh(new THREE.LatheGeometry((isFemale ? [
     [0.133, -0.02], [0.140, 0.02], [0.146, 0.08], [0.150, 0.13], [0.146, 0.16]
-  ].map(([r, y]) => new THREE.Vector2(r, y)), 18), this.mats.tank);
+  ] : [
+    [0.142, -0.02], [0.150, 0.02], [0.156, 0.08], [0.159, 0.13], [0.154, 0.16]
+  ]).map(([r, y]) => new THREE.Vector2(r, y)), 18), this.mats.tank);
   shirtAbdomen.scale.z = 0.66;
   spine.add(shirtAbdomen);
 
   // ياقة دائرية ضيقة
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.0055, 6, 24), this.mats.tank);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(isFemale ? 0.075 : 0.079, 0.0055, 6, 24), this.mats.tank);
   collar.rotation.x = Math.PI / 2;
   collar.scale.z = 0.76;
   collar.position.set(0, 0.255, 0);
@@ -33,18 +42,24 @@ Character.prototype.buildClothes = function () {
   // أكمام قصيرة متصلة بالذراعين
   for (const side of [-1, 1]) {
     const arm = this.arms[side < 0 ? 'R' : 'L'];
-    const sleeve = new THREE.Mesh(new THREE.LatheGeometry([
+    const sleeveProfile = isFemale ? [
       [0.063, -0.150], [0.066, -0.115], [0.069, -0.065],
       [0.071, -0.012], [0.069, 0.000], [0.056, 0.004], [0.030, 0.007], [0.0, 0.008]
-    ].map(([r, y]) => new THREE.Vector2(r, y)), 14), this.mats.tank);
+    ] : [
+      [0.064, -0.150], [0.067, -0.115], [0.070, -0.065],
+      [0.072, -0.012], [0.070, 0.020], [0.062, 0.048], [0.042, 0.063], [0.0, 0.068]
+    ];
+    const sleeve = new THREE.Mesh(new THREE.LatheGeometry(
+      sleeveProfile.map(([r, y]) => new THREE.Vector2(r, y)), 14
+    ), this.mats.tank);
     sleeve.scale.z = 0.95;
-    sleeve.visible = false;
+    sleeve.visible = !isFemale;
     arm.shoulder.add(sleeve);
-    const hem = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.0035, 5, 16), this.mats.tank);
+    const hem = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.004, 5, 16), this.mats.tank);
     hem.rotation.x = Math.PI / 2;
     hem.scale.z = 0.95;
     hem.position.y = -0.148;
-    hem.visible = false;
+    hem.visible = !isFemale;
     arm.shoulder.add(hem);
   }
 
@@ -70,9 +85,9 @@ Character.prototype.buildClothes = function () {
     // قلادة معدنية فضية على الصدر
     for (const side of [-1, 1]) {
       const chainCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(side * 0.050, 0.218, 0.112),
-        new THREE.Vector3(side * 0.037, 0.175, 0.113),
-        new THREE.Vector3(side * 0.012, 0.13, 0.109)
+        new THREE.Vector3(side * 0.052, 0.218, 0.128),
+        new THREE.Vector3(side * 0.038, 0.175, 0.131),
+        new THREE.Vector3(side * 0.012, 0.13, 0.130)
       ]);
       const chain = new THREE.Mesh(new THREE.TubeGeometry(chainCurve, 9, 0.0028, 5, false), this.mats.silver);
       chest.add(chain);
@@ -80,16 +95,16 @@ Character.prototype.buildClothes = function () {
     for (let i = 0; i < 2; i++) {
       const tagX = (i - 0.5) * 0.024;
       const tag = new THREE.Mesh(new THREE.BoxGeometry(0.036 - i * 0.006, 0.046 - i * 0.008, 0.004), this.mats.silver);
-      tag.position.set(tagX, 0.112 - i * 0.025, 0.111);
+      tag.position.set(tagX, 0.112 - i * 0.025, 0.132);
       tag.rotation.x = 0.07;
       tag.rotation.z = (i - 0.5) * 0.2;
       chest.add(tag);
       const stamp = new THREE.Mesh(new THREE.BoxGeometry(0.021, 0.003, 0.0014), this.mats.darkMetal);
-      stamp.position.set(tagX, tag.position.y + 0.004, 0.1135);
+      stamp.position.set(tagX, tag.position.y + 0.004, 0.1345);
       stamp.rotation.z = tag.rotation.z;
       chest.add(stamp);
       const hole = new THREE.Mesh(new THREE.CircleGeometry(0.003, 8), this.mats.darkMetal);
-      hole.position.set(tagX, tag.position.y + 0.017, 0.1135);
+      hole.position.set(tagX, tag.position.y + 0.017, 0.1345);
       hole.rotation.z = tag.rotation.z;
       chest.add(hole);
     }

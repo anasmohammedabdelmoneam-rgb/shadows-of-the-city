@@ -12,6 +12,7 @@ class HUDSystem {
       charCards: $$('#start-screen .char-card'),
       charNameMale: $('char-name-male'),
       charNameFemale: $('char-name-female'),
+      charPicked: $('char-picked'),
       photos: { male: $('photo-male'), female: $('photo-female') },
       startName: $('start-name'),
       startAge: $('start-age'),
@@ -234,6 +235,7 @@ class HUDSystem {
   syncNameCards() {
     if (this.el.charNameMale) this.el.charNameMale.textContent = characterDisplayName('male');
     if (this.el.charNameFemale) this.el.charNameFemale.textContent = characterDisplayName('female');
+    this.syncPickedHint();
   }
 
   syncNameInput() {
@@ -284,6 +286,13 @@ class HUDSystem {
     for (const card of this.el.charCards) {
       card.classList.toggle('selected', card.dataset.char === key);
     }
+    this.syncPickedHint(key);
+  }
+
+  syncPickedHint(key = this.menuCharacter) {
+    if (!this.el.charPicked) return;
+    const label = key === 'male' ? 'ولد' : 'بنت';
+    this.el.charPicked.textContent = `المختار: ${characterDisplayName(key)} — ${label}`;
   }
 
   markSubject(root, key) {

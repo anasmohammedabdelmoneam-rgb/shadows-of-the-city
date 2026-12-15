@@ -256,7 +256,8 @@ const SETTINGS = {
   volume: 0.75,
   shake: true,
   autoPerformance: true,
-  qualityManual: false
+  qualityManual: false,
+  calmMode: false
 };
 
 try {
@@ -267,6 +268,7 @@ try {
     if (typeof saved.shake === 'boolean') SETTINGS.shake = saved.shake;
     if (typeof saved.autoPerformance === 'boolean') SETTINGS.autoPerformance = saved.autoPerformance;
     if (typeof saved.qualityManual === 'boolean') SETTINGS.qualityManual = saved.qualityManual;
+    if (typeof saved.calmMode === 'boolean') SETTINGS.calmMode = saved.calmMode;
     if (['low', 'balanced', 'high'].includes(saved.quality)) SETTINGS.quality = saved.quality;
   }
 } catch (e) { /* تخزين محلي غير متاح */ }

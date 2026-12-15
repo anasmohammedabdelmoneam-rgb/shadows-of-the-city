@@ -295,7 +295,7 @@ class AudioEngine {
   }
 
   heartbeat(intensity = 0.5) {
-    if (!this.ready) return;
+    if (!this.ready || SETTINGS.calmMode) return;
     const ctx = this.ctx;
     const t = ctx.currentTime;
     const vol = clamp(0.05 + intensity * 0.22, 0.03, 0.27);
@@ -355,6 +355,7 @@ class AudioEngine {
 
   monsterScream(pan = 0, volume = 0.15) {
     if (!this.ready) return;
+    if (SETTINGS.calmMode) volume *= 0.35;
     const ctx = this.ctx;
     const t = ctx.currentTime;
     const osc = ctx.createOscillator();
@@ -416,7 +417,7 @@ class AudioEngine {
   }
 
   alarm() {
-    if (!this.ready) return;
+    if (!this.ready || SETTINGS.calmMode) return;
     for (let i = 0; i < 3; i++) {
       this.tone(620, 0.18, { type: 'square', volume: 0.03, delay: i * 0.26, filterFreq: 1500 });
       this.tone(460, 0.18, { type: 'square', volume: 0.025, delay: i * 0.26 + 0.09, filterFreq: 1200 });

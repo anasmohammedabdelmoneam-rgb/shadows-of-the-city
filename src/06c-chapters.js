@@ -135,7 +135,8 @@ class ChapterSystem {
     setTimeout(() => {
       if (state.phase === 'playing') {
         const where = first ? ` في ${first.def.district}` : '';
-        toast(`الفصل الأول: ادخل المبنى الإداري${where} — اتبع العمود الضوئي`, 'success');
+        const learn = CHAPTER_LEARNING[1];
+        toast(`الفصل الأول: ادخل المبنى الإداري${where} — اتبع العمود الضوئي${learn ? `؛ مهارة الختم: ${learn.skill}` : ''}`, 'success');
       }
     }, 2200);
   }
@@ -222,9 +223,10 @@ class ChapterSystem {
     }
 
     if (state.chapterStage === 'seal') {
+      const learn = CHAPTER_LEARNING[state.chapter];
       return {
         title: `الفصل ${state.chapter}: فعّل ختم ${site.name}`,
-        detail: `اقترب من المنصة الهولوجرامية داخل ${site.name} واضغط E`,
+        detail: `اقترب من المنصة واضغط E لتطبيق المهارة${learn ? `: ${learn.skill}` : ''}`,
         target: site.artifact,
         count: countLabel
       };
@@ -339,7 +341,8 @@ class ChapterSystem {
       GAME.fx.shockwave(site.roomCenter.clone().setY(0.15), 0xff465c, 6);
     }
     this.panicCivilians(site.roomCenter, 55, 9);
-    this.showBanner(`CHAPTER 0${site.chapter} // ${site.def.subSign}`, site.name, `${site.def.district} — طهّر الموقع ثم فعّل الختم الهولوجرامي`);
+    const learn = CHAPTER_LEARNING[site.chapter];
+    this.showBanner(`CHAPTER 0${site.chapter} // ${site.def.subSign}`, site.name, `${site.def.district} — طهّر الموقع ثم طبّق مهارة الختم${learn ? `: ${learn.skill}` : ''}`);
     setTimeout(() => {
       if (state.phase === 'playing') toast('سكان الحي يفرّون! طهّر الموقع من كائنات الظلام', 'danger');
     }, 900);
@@ -397,8 +400,20 @@ class ChapterSystem {
       GAME.fx.ring(site.artifact.clone().setY(0.3), 0xffd166, 3.4, 0.7);
       GAME.fx.shockwave(site.artifact.clone().setY(0.2), 0xffd166, 4);
     }
-    this.showBanner(`CHAPTER 0${site.chapter} // CLEARED`, site.name, `${site.def.district} — اقترب من الختم واضغط E`);
-    toast('الموقع مُطهّر — فعّل الختم الهولوجرامي بالضغط على E', 'success');
+    const learn = CHAPTER_LEARNING[site.chapter];
+    this.showBanner(`CHAPTER 0${site.chapter} // CLEARED`, site.name, `${site.def.district} — اقترب من الختم واضغط E لتطبيق المهارة`);
+    toast(`الموقع مُطهّر — فعّل الختم بتطبيق مهارة القصة${learn ? `: ${learn.skill}` : ''}`, 'success');
+  }
+
+  trySeal(chapterId) {
+    const site = this.byChapter[chapterId];
+    if (!site || state.chapterStage !== 'seal' || state.chapter !== chapterId) return false;
+    const learn = CHAPTER_LEARNING[chapterId];
+    if (learn && !learn.reflectionOnly && GAME.quiz && GAME.quiz.openChapterSeal) {
+      return GAME.quiz.openChapterSeal(chapterId, site);
+    }
+    // احتياطي آمن إن لم تُبنَ واجهة الأسئلة بعد (لا ينبغي أن يحدث في البناء الكامل)
+    return this.completeSeal(chapterId);
   }
 
   completeSeal(chapterId) {
@@ -420,8 +435,9 @@ class ChapterSystem {
       GAME.fx.shockwave(site.artifact.clone().setY(0.2), 0x70ffb0, 8);
       GAME.fx.ring(site.roomCenter.clone().setY(0.16), 0x70ffb0, 7, 0.9);
     }
-    this.showBanner(`CHAPTER 0${chapterId} // COMPLETE`, site.name, 'اكتمل الفصل — الطريق إلى الموقع التالي مفتوح');
-    toast(`اكتمل ${site.chapterTitle} — +260 نقطة، درع +18، ذخيرة +18`, 'success');
+    const learn = CHAPTER_LEARNING[chapterId];
+    this.showBanner(`CHAPTER 0${chapterId} // COMPLETE`, site.name, learn ? `اكتمل الفصل — مهارة مكتسبة: ${learn.skill}` : 'اكتمل الفصل — الطريق إلى الموقع التالي مفتوح');
+    toast(`اكتمل ${site.chapterTitle} — +260 نقطة، درع +18، ذخيرة +18${learn ? `؛ مهارة: ${learn.skill}` : ''}`, 'success');
 
     if (chapterId < 4) {
       const next = this.byChapter[chapterId + 1];

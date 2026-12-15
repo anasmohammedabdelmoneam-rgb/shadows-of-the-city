@@ -97,6 +97,8 @@ function startGame(charKey) {
     GAME.hud.refreshCharacterUI();
   }
 
+  if (typeof resetLearningState === 'function') resetLearningState();
+
   if (GAME.chapters) GAME.chapters.start();
 
   if (GAME.audio) {
@@ -105,7 +107,7 @@ function startGame(charKey) {
   }
   setTimeout(() => {
     if (state.phase === 'playing') {
-      toast('تحرك بحذر. الفصول الخمسة بانتظارك — اضغط M لخريطة المدينة الكاملة.', 'success');
+      toast('تحرك بحذر. الفصول الخمسة بانتظارك — اضغط M للخريطة وL لسجل التعلم.', 'success');
       if (!document.pointerLockElement) {
         toast('انقر على الشاشة لتفعيل التحكم بالكاميرا', 'amber');
       }
@@ -287,6 +289,7 @@ function animate() {
 async function boot() {
   try {
     applyUiQuality(SETTINGS.quality);
+    applyCalmMode();
     setLoading('تجهيز واجهة المستخدم والخطوط العربية...', 4);
     await Promise.race([document.fonts.ready, wait(2600)]);
     await yieldFrame();

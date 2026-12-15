@@ -189,6 +189,18 @@ class PlayerController {
       return;
     }
 
+    if (code === 'KeyL') {
+      if (e.repeat) return;
+      if (GAME.hud && GAME.hud.learningOpen) {
+        GAME.hud.closeLearningJournal();
+      } else if (state.phase === 'playing') {
+        if (GAME.hud) GAME.hud.openLearningJournal('playing');
+      } else if (state.phase === 'paused') {
+        if (GAME.hud) GAME.hud.openLearningJournal('pause');
+      }
+      return;
+    }
+
     if (code === 'Escape' || code === 'KeyP') {
       if (e.repeat) return;
       if (state.phase === 'map') {
@@ -539,7 +551,8 @@ class PlayerController {
       return;
     }
     if (item.kind === 'chapter' && GAME.chapters) {
-      GAME.chapters.completeSeal(item.chapterId);
+      if (typeof GAME.chapters.trySeal === 'function') GAME.chapters.trySeal(item.chapterId);
+      else GAME.chapters.completeSeal(item.chapterId);
     }
   }
 
@@ -676,7 +689,10 @@ class PlayerController {
         GAME.hud.showDamageNumber(hitData.point, damage, { headshot, kill: killed });
       }
       if (GAME.audio) GAME.audio.impact();
-      if (GAME.fx) GAME.fx.blood(hitData.point);
+      if (GAME.fx) {
+        if (SETTINGS.calmMode) GAME.fx.sparks(hitData.point.clone(), 0x9fdcff, 9, 1.2);
+        else GAME.fx.blood(hitData.point);
+      }
       if (killed && GAME.audio) GAME.audio.pickup();
       this.addShake(headshot ? 0.32 : 0.16);
     } else if (GAME.audio) {

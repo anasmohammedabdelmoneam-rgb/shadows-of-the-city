@@ -80,9 +80,17 @@ function buildQuestionFrom(subjectKey, source) {
   const correctText = source.choices[source.answer];
   const shuffled = shuffle(source.choices.map((text, i) => ({ text, correct: i === source.answer })));
   const newCorrect = shuffled.findIndex((entry) => entry.correct);
+  const track = typeof trackForSubject === 'function' ? trackForSubject(subjectKey) : null;
   return {
     subject: subjectKey,
     subjectName: SUBJECT_META[subjectKey].name,
+    skill: source.skill || (track && track.skills && track.skills[0]) || 'مهارة عامة',
+    outcome: source.outcome || (track && track.outcome) || '',
+    hint: source.hint || (track && track.mistakeHint) || '',
+    context: source.context || source.story || '',
+    story: source.story || source.context || '',
+    mistakeHint: source.mistakeHint || (track && track.mistakeHint) || '',
+    applied: !!source.applied,
     question: source.q,
     choices: shuffled.map((entry) => entry.text),
     answer: newCorrect,

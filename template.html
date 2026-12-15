@@ -55,10 +55,11 @@
         <p class="english-title">SHADOWS OF THE CITY</p>
         <p class="hero-desc">
           مدينةٌ غارقة في المطر والظلام. شابٌّ وفتاة، سلاحٌ واحد، وأسرارٌ يحرصها نظامٌ تعليمي هولوجرامي.
+          الرياضيات لغة قياس المدينة، وكل ختم فصلٍ يتطلب تطبيق مهارة قصصية حقيقية — لا مجرد سؤال جانبي.
           اخترق الأقفال، افتح الطرق، وابقَ حياً. كل إجابةٍ خاطئة لها صوت... وكل صوتٍ يجلب شيئاً في الظلام.
         </p>
         <div class="hero-tags">
-          <span>عالم مفتوح</span><span>ذكاء اصطناعي</span><span>ألغاز تعليمية</span><span>تبديل فوري</span>
+          <span>عالم مفتوح</span><span>أهداف تعليمية واضحة</span><span>تتبّع إتقان</span><span>ألغاز تطبيقية</span><span>تبديل فوري</span>
         </div>
         <div class="hero-stats">
           <div><b>05</b><small>محطات مطلوبة</small></div>
@@ -128,6 +129,23 @@
           </div>
         </div>
 
+        <div class="learning-preview" id="start-learning-preview">
+          <div class="learning-preview-head">
+            <span>ناتج التعلم</span>
+            <b id="start-learning-subject">الاختبار الشامل</b>
+            <button id="start-learning-btn" class="mini-link-btn" type="button">سجل التعلم</button>
+          </div>
+          <p id="start-learning-outcome">يدمج الطالب الرياضيات بوصفها لغة القياس مع بقية المواد في مهام قصصية متنوعة.</p>
+          <div class="learning-skills" id="start-learning-skills"></div>
+          <small id="start-learning-story"></small>
+          <label class="calm-row" for="start-calm-toggle">
+            <span>وضع التهدئة</span>
+            <input type="checkbox" id="start-calm-toggle">
+            <em>وقت أطول للأسئلة وتقليل الوميض والأصوات المفاجئة</em>
+          </label>
+          <div class="age-note">أجواء ليلية متوترة مناسبة للمرحلة المتوسطة (12–14 سنة)؛ فعّل التهدئة عند الحاجة.</div>
+        </div>
+
         <button id="start-btn" class="start-btn" type="button">
           <span class="start-btn-glow"></span>
           <span class="start-btn-main">ابدأ المهمة</span>
@@ -136,7 +154,7 @@
         </button>
 
         <div class="controls-mini">
-          <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>M</b> خريطة</span><span><b>V</b> تبديل</span><span><b>E</b> تفاعل</span>
+          <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>V</b> تبديل</span><span><b>E</b> تفاعل / تطبيق مهارة</span>
         </div>
       </section>
     </main>
@@ -267,7 +285,7 @@
   <div id="reload-hint" class="hidden">تعبئة الذخيرة... <b>R</b></div>
 
   <div class="hud-help glass" id="hud-help">
-    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
+    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
   </div>
 
   <button id="mute-btn" class="icon-btn" type="button" title="كتم الصوت">◉</button>
@@ -295,13 +313,20 @@
     </div>
     <div class="holo-body">
       <div class="quiz-station"><span id="quiz-station-kind">قفل هولوجرامي</span><em id="quiz-station-label">محطة 01</em></div>
+      <div class="quiz-outcome" id="quiz-outcome">مهارة اليوم:</div>
+      <div class="quiz-context hidden" id="quiz-context"></div>
       <h2 id="quiz-question">جارٍ فك التشفير...</h2>
       <div class="answer-grid" id="quiz-answers"></div>
+      <div class="quiz-tools">
+        <button id="quiz-hint-btn" class="hint-btn" type="button">عرض تلميح</button>
+        <span>التلميح لا يُحسب خطأً؛ استخدمه ثم فكّر في الخطوة التالية.</span>
+      </div>
+      <div class="quiz-hint hidden" id="quiz-hint"></div>
       <div class="quiz-feedback hidden" id="quiz-feedback">
         <div class="feedback-title" id="feedback-title"></div>
         <div class="feedback-body" id="feedback-body"></div>
       </div>
-      <div class="quiz-warning"><span>⚠</span> الإجابة الخاطئة تُطلق إنذاراً صوتياً يجذب الكائنات القريبة. الاختبار الشامل يمنح مكافآت مضاعفة.</div>
+      <div class="quiz-warning"><span>⚠</span><span id="quiz-warning-text">الإجابة الخاطئة تُطلق إنذاراً صوتياً يجذب الكائنات القريبة. الاختبار الشامل يمنح مكافآت مضاعفة.</span></div>
     </div>
     <div class="holo-bottom">
       <div><span class="keycap small">1</span> — <span class="keycap small">4</span> للإجابة السريعة</div>
@@ -322,6 +347,22 @@
   </div>
 </div>
 
+<!-- ============================ LEARNING JOURNAL ============================ -->
+<div id="learning-overlay" class="overlay hidden">
+  <div class="modal learning-modal glass-modal">
+    <div class="modal-head">
+      <div><span class="panel-kicker">LEARNING EVIDENCE</span><h3>سجل التعلم ونواتج التعلم</h3></div>
+      <button class="modal-close" id="learning-close" type="button" aria-label="إغلاق سجل التعلم">✕</button>
+    </div>
+    <div id="learning-body"></div>
+    <div class="learning-actions">
+      <button id="learning-copy-btn" class="small-btn" type="button">نسخ تقرير التعلم</button>
+      <button id="learning-download-btn" class="small-btn" type="button">تنزيل التقرير (.txt)</button>
+      <span>يُحفظ التقرير في متصفحك فقط ولا يُرسل لأي خادم.</span>
+    </div>
+  </div>
+</div>
+
 <!-- ============================ PAUSE ============================ -->
 <div id="pause-overlay" class="overlay hidden">
   <div class="modal pause-modal glass-modal">
@@ -330,6 +371,7 @@
       <div class="pause-col">
         <button id="resume-btn" class="wide-btn primary" type="button">متابعة اللعب <span>ESC</span></button>
         <button id="pause-map-btn" class="wide-btn" type="button">خريطة المدينة <span>M</span></button>
+        <button id="pause-learning-btn" class="wide-btn" type="button">سجل التعلم والتقرير <span>L</span></button>
         <button id="pause-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
         <button id="restart-btn" class="wide-btn danger" type="button">إعادة بدء المهمة</button>
       </div>
@@ -344,11 +386,12 @@
           </select>
         </label>
         <label class="setting-row toggle-row"><span>الاهتزاز السينمائي للكاميرا</span><input type="checkbox" id="shake-toggle" checked></label>
-        <div class="settings-note">تُطبق الجودة فوراً. قد تحتاج ثانية لإعادة بناء تأثيرات ما بعد المعالجة.</div>
+        <label class="setting-row toggle-row"><span>وضع التهدئة</span><input type="checkbox" id="calm-toggle"></label>
+        <div class="settings-note">تُطبق الجودة ووضع التهدئة فوراً. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.</div>
       </div>
     </div>
     <div class="pause-help">
-      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / لغز</span>
+      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / تطبيق مهارة</span>
     </div>
     <div class="pause-foot">نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.</div>
   </div>
@@ -398,8 +441,10 @@
     <div class="result-line"></div>
     <div class="result-actions">
       <button id="retry-btn" class="wide-btn primary" type="button">محاولة جديدة</button>
+      <button id="result-learning-btn" class="wide-btn" type="button">سجل التعلم والتقرير</button>
       <button id="result-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
     </div>
+    <div id="result-learning" class="result-learning"></div>
     <div class="result-quote" id="result-quote">«في مدينةٍ لا تنام، الأسئلة هي الباب الوحيد للنجاة.»</div>
   </div>
 </div>

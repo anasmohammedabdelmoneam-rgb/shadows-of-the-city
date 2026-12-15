@@ -61,6 +61,13 @@ body[data-quality="low"] .holo-scan{display:none!important}
 body[data-quality="low"] #hud .vital-track i,
 body[data-quality="low"] .cooldown-ring,
 body[data-quality="low"] .weapon-card.reloading .reload-track i{transition:none!important}
+/* وضع التهدئة: يخفف الوميض والنبض المزعج ويمنح وقتاً أطول للتفكير */
+body[data-calm="true"] #vignette{opacity:.55}
+body[data-calm="true"] #grain,
+body[data-calm="true"] #scanlines{display:none!important}
+body[data-calm="true"] #damage-flash{opacity:.3!important}
+body[data-calm="true"] #low-health.active{animation-duration:2.6s}
+body[data-calm="true"] .holo-scan{display:none!important}
 
 /* ============================ COMMON UI ============================ */
 .glass{
@@ -482,6 +489,83 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
 .toggle-row input:checked::after{right:19px;background:var(--cyan);box-shadow:0 0 8px rgba(88,230,255,.6)}
 .settings-note{font-size:.56rem;color:var(--faint);line-height:1.8;margin-top:13px}
 
+/* ============================ LEARNING JOURNEY ============================ */
+.learning-preview{border:1px solid rgba(112,255,176,.18);background:linear-gradient(145deg,rgba(10,31,24,.34),rgba(4,14,20,.5));border-radius:5px;padding:11px 12px;margin:0 0 14px}
+.learning-preview-head{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.learning-preview-head span{font-size:.58rem;font-weight:800;color:var(--green);letter-spacing:.04em}
+.learning-preview-head b{font-size:.68rem;color:rgba(235,255,243,.92)}
+.mini-link-btn{margin-right:auto;border:1px solid rgba(112,255,176,.28);background:rgba(112,255,176,.06);color:rgba(190,255,214,.9);border-radius:99px;padding:3px 10px;font-size:.56rem;font-weight:700;transition:.2s}
+.mini-link-btn:hover{background:rgba(112,255,176,.14);border-color:rgba(112,255,176,.55)}
+.learning-preview p{font-size:.66rem;line-height:1.8;color:rgba(219,245,230,.78);margin:0 0 8px}
+.learning-skills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.learning-skills span{font-size:.54rem;color:rgba(205,255,224,.82);border:1px solid rgba(112,255,176,.2);background:rgba(112,255,176,.05);border-radius:99px;padding:2px 8px}
+.learning-preview>small{display:block;font-size:.56rem;line-height:1.7;color:var(--faint);margin-bottom:9px}
+.calm-row{display:flex;align-items:center;gap:9px;border-top:1px solid rgba(255,255,255,.06);padding-top:9px;cursor:pointer}
+.calm-row span{font-size:.62rem;font-weight:700;color:rgba(224,240,250,.86);white-space:nowrap}
+.calm-row em{font-size:.52rem;color:var(--faint);line-height:1.6}
+.calm-row input{appearance:none;width:34px;height:17px;flex:0 0 34px;background:rgba(255,255,255,.12);border-radius:99px;position:relative;cursor:pointer;transition:.2s;margin-right:auto}
+.calm-row input::after{content:'';position:absolute;width:13px;height:13px;border-radius:50%;background:#8396a5;top:2px;right:2px;transition:.2s}
+.calm-row input:checked{background:rgba(112,255,176,.28)}
+.calm-row input:checked::after{right:19px;background:var(--green);box-shadow:0 0 8px rgba(112,255,176,.6)}
+.age-note{margin-top:8px;font-size:.52rem;line-height:1.7;color:rgba(255,196,107,.72)}
+.quiz-outcome{border:1px solid rgba(112,255,176,.22);background:rgba(112,255,176,.045);color:rgba(214,255,230,.9);border-radius:3px;padding:8px 11px;font-size:.62rem;line-height:1.8;margin-bottom:9px}
+.quiz-context{border-right:2px solid rgba(88,230,255,.45);background:rgba(88,230,255,.045);color:rgba(198,234,248,.78);padding:8px 11px;font-size:.62rem;line-height:1.8;margin-bottom:13px}
+.quiz-tools{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:.56rem;color:var(--faint)}
+.hint-btn{border:1px solid rgba(255,196,107,.4);background:rgba(255,196,107,.07);color:rgba(255,226,170,.95);border-radius:99px;padding:5px 13px;font-size:.62rem;font-weight:800;transition:.2s;white-space:nowrap}
+.hint-btn:hover:not(:disabled){background:rgba(255,196,107,.16);border-color:rgba(255,196,107,.7)}
+.hint-btn:disabled{opacity:.5;cursor:default}
+.quiz-hint{border:1px dashed rgba(255,196,107,.35);background:rgba(255,196,107,.05);color:rgba(255,236,196,.88);border-radius:3px;padding:9px 11px;font-size:.64rem;line-height:1.85;margin-top:10px}
+.feedback-body{white-space:pre-line}
+.learning-modal{width:min(900px,96vw)}
+#learning-body{display:flex;flex-direction:column;gap:16px;max-height:62vh;overflow:auto;padding-left:2px}
+.learning-section h4{font-size:.86rem;color:rgba(240,255,246,.94);margin-bottom:7px}
+.learning-section p{font-size:.72rem;line-height:1.9;color:var(--muted)}
+.learning-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.learning-kpis div{border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);border-radius:7px;padding:9px 7px;text-align:center}
+.learning-kpis b{display:block;font-family:var(--num);font-size:1.08rem;color:rgba(235,248,255,.92)}
+.learning-kpis span{font-size:.55rem;color:var(--faint)}
+.skill-row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(110px,.8fr) 92px;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.66rem;color:rgba(220,242,252,.82)}
+.skill-row small{color:var(--faint);font-size:.56rem;white-space:nowrap}
+.skill-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.skill-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--green))}
+.chapter-row{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.018);border-radius:7px;padding:9px 11px;margin-bottom:6px}
+.chapter-row b{font-size:.7rem;color:rgba(240,250,255,.9)}
+.chapter-row span{font-size:.6rem;color:var(--muted);line-height:1.7}
+.chapter-row em{margin-right:auto;font-style:normal;font-size:.56rem;font-weight:800;color:var(--amber);white-space:nowrap}
+.chapter-row.done em{color:var(--green)}
+.chapter-row.locked{opacity:.62}
+.chapter-row .chapter-num{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border:1px solid rgba(88,230,255,.35);border-radius:6px;color:var(--cyan);font-family:var(--num);font-size:.68rem}
+.learning-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.07);margin-top:18px;padding-top:15px}
+.learning-actions span{font-size:.58rem;color:var(--faint);margin-right:auto}
+.result-learning{border:1px solid rgba(112,255,176,.2);background:rgba(112,255,176,.035);border-radius:8px;padding:12px 14px;margin:16px 0 0;text-align:right}
+.result-learning h3{font-size:.82rem;color:rgba(220,255,234,.95);margin-bottom:6px}
+.result-learning p,.result-learning li{font-size:.66rem;line-height:1.85;color:rgba(211,238,226,.75)}
+.result-learning ul{margin:4px 16px 0 0}
+.result-learning .learning-next{margin-top:7px;color:rgba(255,226,170,.82)}
+@media (max-height:780px){
+  .result-panel{padding:18px 24px;max-height:calc(100vh - 24px)}
+  .result-panel h2{font-size:1.62rem;margin-bottom:5px}
+  .result-panel p{font-size:.72rem;line-height:1.65}
+  .result-stats{gap:6px;margin:12px 0}
+  .result-stats div{padding:7px 4px}
+  .result-stats b{font-size:1.05rem}
+  .result-stats small{font-size:.48rem}
+  .result-learning{padding:9px 11px;margin-bottom:12px}
+  .result-learning h3{font-size:.76rem;margin-bottom:4px}
+  .result-learning p,.result-learning li{font-size:.58rem;line-height:1.55}
+  .result-line{margin-bottom:12px}
+  .result-actions .wide-btn{padding:10px 14px;font-size:.8rem}
+  .result-quote{margin-top:12px;font-size:.57rem}
+}
+@media (max-width:720px){
+  .learning-kpis{grid-template-columns:1fr 1fr}
+  .skill-row{grid-template-columns:1fr;gap:4px}
+  .skill-row small{white-space:normal}
+  .chapter-row{align-items:flex-start}
+  .chapter-row em{margin-right:0}
+  .learning-preview{padding:10px}
+}
+
 /* ============================ CITY MAP ============================ */
 #map-overlay{z-index:60;padding:18px;background:radial-gradient(ellipse at center, rgba(2,9,14,.93), rgba(1,3,6,.99))}
 .map-panel{width:min(1100px,95vw);max-height:93vh;padding:16px 18px 18px;border-radius:14px;display:flex;flex-direction:column;animation:modalIn .32s cubic-bezier(.2,.8,.2,1) both}
@@ -546,7 +630,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
 
 /* ============================ RESULT ============================ */
 #result-overlay{z-index:55;background:radial-gradient(ellipse at center,rgba(3,8,13,.84),rgba(1,3,6,.97))}
-.result-panel{width:min(620px,92vw);text-align:center;padding:38px 40px;border:1px solid rgba(255,83,100,.22);background:linear-gradient(160deg,rgba(18,9,14,.75),rgba(3,6,10,.97));box-shadow:0 40px 140px rgba(0,0,0,.8);position:relative;animation:modalIn .5s cubic-bezier(.2,.8,.2,1) both}
+.result-panel{width:min(620px,92vw);max-height:calc(100vh - 40px);overflow:auto;text-align:center;padding:34px 40px;border:1px solid rgba(255,83,100,.22);background:linear-gradient(160deg,rgba(18,9,14,.75),rgba(3,6,10,.97));box-shadow:0 40px 140px rgba(0,0,0,.8);position:relative;animation:modalIn .5s cubic-bezier(.2,.8,.2,1) both}
 .result-panel.win{border-color:rgba(112,255,176,.25);background:linear-gradient(160deg,rgba(7,22,17,.7),rgba(2,7,10,.97))}
 .result-kicker{font-family:var(--num);font-size:.62rem;letter-spacing:.24em;color:rgba(255,83,100,.65);margin-bottom:10px}
 .result-panel.win .result-kicker{color:rgba(112,255,176,.7)}
@@ -660,7 +744,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-14T12:52:29.968Z — 27 source modules */
+/* Built 2026-12-15T10:51:57.915Z — 28 source modules */
 </style>
 <script type="importmap">
 {
@@ -705,10 +789,11 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
         <p class="english-title">SHADOWS OF THE CITY</p>
         <p class="hero-desc">
           مدينةٌ غارقة في المطر والظلام. شابٌّ وفتاة، سلاحٌ واحد، وأسرارٌ يحرصها نظامٌ تعليمي هولوجرامي.
+          الرياضيات لغة قياس المدينة، وكل ختم فصلٍ يتطلب تطبيق مهارة قصصية حقيقية — لا مجرد سؤال جانبي.
           اخترق الأقفال، افتح الطرق، وابقَ حياً. كل إجابةٍ خاطئة لها صوت... وكل صوتٍ يجلب شيئاً في الظلام.
         </p>
         <div class="hero-tags">
-          <span>عالم مفتوح</span><span>ذكاء اصطناعي</span><span>ألغاز تعليمية</span><span>تبديل فوري</span>
+          <span>عالم مفتوح</span><span>أهداف تعليمية واضحة</span><span>تتبّع إتقان</span><span>ألغاز تطبيقية</span><span>تبديل فوري</span>
         </div>
         <div class="hero-stats">
           <div><b>05</b><small>محطات مطلوبة</small></div>
@@ -778,6 +863,23 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
           </div>
         </div>
 
+        <div class="learning-preview" id="start-learning-preview">
+          <div class="learning-preview-head">
+            <span>ناتج التعلم</span>
+            <b id="start-learning-subject">الاختبار الشامل</b>
+            <button id="start-learning-btn" class="mini-link-btn" type="button">سجل التعلم</button>
+          </div>
+          <p id="start-learning-outcome">يدمج الطالب الرياضيات بوصفها لغة القياس مع بقية المواد في مهام قصصية متنوعة.</p>
+          <div class="learning-skills" id="start-learning-skills"></div>
+          <small id="start-learning-story"></small>
+          <label class="calm-row" for="start-calm-toggle">
+            <span>وضع التهدئة</span>
+            <input type="checkbox" id="start-calm-toggle">
+            <em>وقت أطول للأسئلة وتقليل الوميض والأصوات المفاجئة</em>
+          </label>
+          <div class="age-note">أجواء ليلية متوترة مناسبة للمرحلة المتوسطة (12–14 سنة)؛ فعّل التهدئة عند الحاجة.</div>
+        </div>
+
         <button id="start-btn" class="start-btn" type="button">
           <span class="start-btn-glow"></span>
           <span class="start-btn-main">ابدأ المهمة</span>
@@ -786,7 +888,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
         </button>
 
         <div class="controls-mini">
-          <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>M</b> خريطة</span><span><b>V</b> تبديل</span><span><b>E</b> تفاعل</span>
+          <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>V</b> تبديل</span><span><b>E</b> تفاعل / تطبيق مهارة</span>
         </div>
       </section>
     </main>
@@ -917,7 +1019,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   <div id="reload-hint" class="hidden">تعبئة الذخيرة... <b>R</b></div>
 
   <div class="hud-help glass" id="hud-help">
-    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
+    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
   </div>
 
   <button id="mute-btn" class="icon-btn" type="button" title="كتم الصوت">◉</button>
@@ -945,13 +1047,20 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     </div>
     <div class="holo-body">
       <div class="quiz-station"><span id="quiz-station-kind">قفل هولوجرامي</span><em id="quiz-station-label">محطة 01</em></div>
+      <div class="quiz-outcome" id="quiz-outcome">مهارة اليوم:</div>
+      <div class="quiz-context hidden" id="quiz-context"></div>
       <h2 id="quiz-question">جارٍ فك التشفير...</h2>
       <div class="answer-grid" id="quiz-answers"></div>
+      <div class="quiz-tools">
+        <button id="quiz-hint-btn" class="hint-btn" type="button">عرض تلميح</button>
+        <span>التلميح لا يُحسب خطأً؛ استخدمه ثم فكّر في الخطوة التالية.</span>
+      </div>
+      <div class="quiz-hint hidden" id="quiz-hint"></div>
       <div class="quiz-feedback hidden" id="quiz-feedback">
         <div class="feedback-title" id="feedback-title"></div>
         <div class="feedback-body" id="feedback-body"></div>
       </div>
-      <div class="quiz-warning"><span>⚠</span> الإجابة الخاطئة تُطلق إنذاراً صوتياً يجذب الكائنات القريبة. الاختبار الشامل يمنح مكافآت مضاعفة.</div>
+      <div class="quiz-warning"><span>⚠</span><span id="quiz-warning-text">الإجابة الخاطئة تُطلق إنذاراً صوتياً يجذب الكائنات القريبة. الاختبار الشامل يمنح مكافآت مضاعفة.</span></div>
     </div>
     <div class="holo-bottom">
       <div><span class="keycap small">1</span> — <span class="keycap small">4</span> للإجابة السريعة</div>
@@ -972,6 +1081,22 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   </div>
 </div>
 
+<!-- ============================ LEARNING JOURNAL ============================ -->
+<div id="learning-overlay" class="overlay hidden">
+  <div class="modal learning-modal glass-modal">
+    <div class="modal-head">
+      <div><span class="panel-kicker">LEARNING EVIDENCE</span><h3>سجل التعلم ونواتج التعلم</h3></div>
+      <button class="modal-close" id="learning-close" type="button" aria-label="إغلاق سجل التعلم">✕</button>
+    </div>
+    <div id="learning-body"></div>
+    <div class="learning-actions">
+      <button id="learning-copy-btn" class="small-btn" type="button">نسخ تقرير التعلم</button>
+      <button id="learning-download-btn" class="small-btn" type="button">تنزيل التقرير (.txt)</button>
+      <span>يُحفظ التقرير في متصفحك فقط ولا يُرسل لأي خادم.</span>
+    </div>
+  </div>
+</div>
+
 <!-- ============================ PAUSE ============================ -->
 <div id="pause-overlay" class="overlay hidden">
   <div class="modal pause-modal glass-modal">
@@ -980,6 +1105,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
       <div class="pause-col">
         <button id="resume-btn" class="wide-btn primary" type="button">متابعة اللعب <span>ESC</span></button>
         <button id="pause-map-btn" class="wide-btn" type="button">خريطة المدينة <span>M</span></button>
+        <button id="pause-learning-btn" class="wide-btn" type="button">سجل التعلم والتقرير <span>L</span></button>
         <button id="pause-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
         <button id="restart-btn" class="wide-btn danger" type="button">إعادة بدء المهمة</button>
       </div>
@@ -994,11 +1120,12 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
           </select>
         </label>
         <label class="setting-row toggle-row"><span>الاهتزاز السينمائي للكاميرا</span><input type="checkbox" id="shake-toggle" checked></label>
-        <div class="settings-note">تُطبق الجودة فوراً. قد تحتاج ثانية لإعادة بناء تأثيرات ما بعد المعالجة.</div>
+        <label class="setting-row toggle-row"><span>وضع التهدئة</span><input type="checkbox" id="calm-toggle"></label>
+        <div class="settings-note">تُطبق الجودة ووضع التهدئة فوراً. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.</div>
       </div>
     </div>
     <div class="pause-help">
-      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / لغز</span>
+      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / تطبيق مهارة</span>
     </div>
     <div class="pause-foot">نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.</div>
   </div>
@@ -1048,8 +1175,10 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     <div class="result-line"></div>
     <div class="result-actions">
       <button id="retry-btn" class="wide-btn primary" type="button">محاولة جديدة</button>
+      <button id="result-learning-btn" class="wide-btn" type="button">سجل التعلم والتقرير</button>
       <button id="result-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
     </div>
+    <div id="result-learning" class="result-learning"></div>
     <div class="result-quote" id="result-quote">«في مدينةٍ لا تنام، الأسئلة هي الباب الوحيد للنجاة.»</div>
   </div>
 </div>
@@ -1348,7 +1477,8 @@ const SETTINGS = {
   volume: 0.75,
   shake: true,
   autoPerformance: true,
-  qualityManual: false
+  qualityManual: false,
+  calmMode: false
 };
 
 try {
@@ -1359,6 +1489,7 @@ try {
     if (typeof saved.shake === 'boolean') SETTINGS.shake = saved.shake;
     if (typeof saved.autoPerformance === 'boolean') SETTINGS.autoPerformance = saved.autoPerformance;
     if (typeof saved.qualityManual === 'boolean') SETTINGS.qualityManual = saved.qualityManual;
+    if (typeof saved.calmMode === 'boolean') SETTINGS.calmMode = saved.calmMode;
     if (['low', 'balanced', 'high'].includes(saved.quality)) SETTINGS.quality = saved.quality;
   }
 } catch (e) { /* تخزين محلي غير متاح */ }
@@ -1536,6 +1667,435 @@ function persistSettingsAndApply() {
 }
 
 
+/* ==================== 01-learning.js ==================== */
+/* =========================================================================
+   نظام التعلم — نواتج واضحة، تحديات تطبيقية مرتبطة بالقصة، وتتبّع إتقان
+   الرياضيات هي لغة القياس والملاحة في المدينة، وبقية المواد تُطبَّق
+   داخل مهام الفصول والمحطات بدل أن تكون أسئلة منفصلة عن اللعب.
+   ========================================================================= */
+
+const LEARNING_TRACKS = {
+  math: {
+    name: 'الرياضيات',
+    outcome: 'يحسب الطالب المسافة والنسبة والاحتمال، ويستخدم الإحداثيات والزوايا لاتخاذ قرار ملاحي آمن.',
+    skills: ['قراءة الإحداثيات والمسافة', 'النسب والنسب المئوية', 'الاحتمال والزوايا'],
+    storyUse: 'الخريطة التكتيكية، حساب الذخيرة والتحمّل، وتخطيط زاوية التصويب الآمنة.',
+    mistakeHint: 'راجع الوحدة والإشارة وخطوات الحساب قبل اختيار الناتج.'
+  },
+  physics: {
+    name: 'الفيزياء',
+    outcome: 'يربط الطالب القوة والطاقة والموجات والكهرباء بسلوك الأجهزة والمخاطر في المدينة.',
+    skills: ['القوى والحركة', 'تحوّلات الطاقة', 'الكهرباء والموجات'],
+    storyUse: 'الكشاف التكتيكي، الفخاخ الكهربائية، وانتقال الصوت الذي يجذب الكائنات.',
+    mistakeHint: 'اسأل: ما نوع الطاقة أو القوة المؤثرة هنا، وما وحدتها؟'
+  },
+  chemistry: {
+    name: 'الكيمياء',
+    outcome: 'يميّز الطالب العناصر والمركبات والتفاعلات وطرق فصل المواد وتطبيقها على رموز المختبر.',
+    skills: ['العناصر والمركبات', 'التفاعلات والتعادل', 'الفصل والتركيز'],
+    storyUse: 'أرشيف المستشفى ورموز المواد التي تحدد مسار الطاقة والدواء.',
+    mistakeHint: 'فرّق بين المادة النقية والخليط، وبين ناتج التفاعل والمتفاعلات.'
+  },
+  biology: {
+    name: 'الأحياء',
+    outcome: 'يفسّر الطالب بنية الخلية ووظائف الأجهزة والعلاقات البيئية باستخدام أدلة قصصية.',
+    skills: ['بنية الخلية ووظيفتها', 'أجهزة الجسم والهرمونات', 'البيئة والعلاقات الحيوية'],
+    storyUse: 'المستشفى والحديقة: قراءة حالة الخلية والكائن قبل التدخل.',
+    mistakeHint: 'اربط كل تركيب بوظيفته بدل حفظ الاسم وحده.'
+  },
+  history: {
+    name: 'التاريخ',
+    outcome: 'يرتّب الطالب الأحداث زمنياً ويفسّر أثر الشخصيات والحضارات في تشكيل المكان.',
+    skills: ['التسلسل الزمني', 'الشخصيات والأحداث', 'الأثر الحضاري'],
+    storyUse: 'أرشيف المبنى الإداري والمدرسة يكشف تاريخ الأحياء والأقفال.',
+    mistakeHint: 'ضع الحدث على خط زمني: قبل ماذا؟ وبعد ماذا؟'
+  },
+  english: {
+    name: 'الإنجليزية',
+    outcome: 'يفهم الطالب عبارات التوجيه والتراكيب الأساسية ويستخدمها لقراءة اللافتات والرموز.',
+    skills: ['المفردات والفهم', 'القواعد الزمنية', 'التراكيب الشرطية'],
+    storyUse: 'لافتات المدينة وتعليمات الأنظمة الهولوجرامية تظهر بالإنجليزية أحياناً.',
+    mistakeHint: 'ابحث أولاً عن الكلمة المفتاحية ثم تحقق من زمن الفعل.'
+  },
+  programming: {
+    name: 'البرمجة',
+    outcome: 'يحلّل الطالب المشكلة إلى خطوات، ويستخدم التكرار والشروط والتحقق من الأخطاء.',
+    skills: ['التحليل والخوارزميات', 'الحلقات والمتغيرات', 'معالجة الأخطاء'],
+    storyUse: 'أنظمة الأرشيف والخريطة والفخاخ تعمل بخوارزميات يجب فهم مسارها.',
+    mistakeHint: 'تتبّع الخطوات واحدة تلو الأخرى، وتحقق من الشرط قبل التنفيذ.'
+  },
+  networks: {
+    name: 'الشبكات',
+    outcome: 'يفهم الطالب نقل البيانات والعناوين والتوجيه وحماية الحسابات في شبكة المدينة.',
+    skills: ['البروتوكولات', 'التوجيه والعناوين', 'الحماية الرقمية'],
+    storyUse: 'شبكة المدينة توجه الإشارات بين المحطات، والإجابة الخاطئة ترسل إنذاراً.',
+    mistakeHint: 'ميّز بين عنوان الجهاز ومسار البيانات وبروتوكول النقل.'
+  },
+  mixed: {
+    name: 'الاختبار الشامل',
+    outcome: 'يدمج الطالب الرياضيات بوصفها لغة القياس مع بقية المواد في مهام قصصية متنوعة.',
+    skills: ['تكامل المواد', 'نقل التعلم لموقف جديد', 'التخطيط تحت الضغط'],
+    storyUse: 'كل فصل يربط مهارة أساسية بمادة داعمة، والمحطات تدرب المادة المختارة.',
+    mistakeHint: 'حدّد نوع المعلومة المطلوبة أولاً: قياس أم تفسير أم تسلسل أم مسار؟'
+  }
+};
+
+const CHAPTER_LEARNING = {
+  1: {
+    subject: 'math',
+    skill: 'قراءة الإحداثيات والمسافة',
+    outcome: 'يستخدم الطالب شبكة الإحداثيات لحساب المسافة إلى الهدف واختيار أقصر مسار آمن.',
+    story: 'ختم المبنى الإداري يفتح فقط عندما يحوّل اللاعب إحداثيات الحي إلى مسافة صحيحة.',
+    hint: 'اطرح رقم الصف الحالي من رقم صف المنصة، ثم اضرب الناتج في قيمة المربع الواحد.',
+    reflection: 'كيف ساعدتك الخريطة والإحداثيات على تقليل المسافة والخطر؟',
+    q: 'تقع منصة الختم عند الصف 5 في شبكة الحي، وتقف أنت عند الصف 3 في العمود نفسه. إذا كان كل مربع يساوي 20 متراً، فكم تبعد المنصة عنك؟',
+    choices: ['40 متراً', '20 متراً', '60 متراً', '100 متر'],
+    explain: 'الفرق = 5 − 3 = مربعان، و2 × 20 = 40 متراً. لذلك تُقرأ الإحداثيات قبل التحرك.'
+  },
+  2: {
+    subject: 'biology',
+    skill: 'الانتشار والتركيز',
+    outcome: 'يشرح الطالب انتقال الجزيئات من الأعلى تركيزاً إلى الأقل ويفسره في سياق طبي.',
+    story: 'نظام المستشفى يرفض فتح الختم حتى يختار اللاعب آلية وصول الدواء الصحيحة إلى الخلية.',
+    hint: 'الجزيئات تتحرك تلقائياً من المنطقة المزدحمة إلى المنطقة الأخف تركيزاً.',
+    reflection: 'متى يكون الانتشار كافياً، ومتى تحتاج الخلية إلى طاقة إضافية؟',
+    q: 'يجب أن يصل دواءٌ مُركّز إلى خلية مجاورة عبر الغشاء دون استهلاك طاقة من الخلية. ما العملية التي تصف انتقاله من الأعلى تركيزاً إلى الأقل؟',
+    choices: ['الانتشار', 'البناء الضوئي', 'الانقسام المنصف', 'التخمر'],
+    explain: 'الانتشار هو حركة الجزيئات من الأعلى تركيزاً إلى الأقل عبر الغشاء، ولا يحتاج طاقة في صورته البسيطة.'
+  },
+  3: {
+    subject: 'physics',
+    skill: 'تحوّلات الطاقة',
+    outcome: 'يتتبّع الطالب تحوّل الطاقة الكيميائية في البطارية إلى ضوئية وحرارية في المصباح.',
+    story: 'مولّد البيت المهجور لا يعمل حتى يحدد اللاعب مسار الطاقة من البطارية إلى المصباح والجهاز اللاسلكي.',
+    hint: 'اسأل: أين توجد الطاقة في البداية، وإلى ماذا تتحول عند تشغيل المصباح؟',
+    reflection: 'أين تتبدد الطاقة الحرارية؟ ولماذا لا تختفي الطاقة؟',
+    q: 'يعمل مصباح الطوارئ في البيت المهجور ببطارية كيميائية. ما التحوّل الأصح للطاقة عند إضاءته؟',
+    choices: ['كيميائية إلى ضوئية وحرارية', 'حركية إلى كيميائية', 'ضوئية إلى نووية', 'صوتية إلى كهربائية'],
+    explain: 'تخزّن البطارية طاقة كيميائية، وعند التشغيل تتحول إلى ضوء وحرارة في المصباح.'
+  },
+  4: {
+    subject: 'programming',
+    skill: 'التحليل والخوارزميات',
+    outcome: 'يبني الطالب خوارزمية مرتبة للوصول إلى هدف عبر خطوات قابلة للتحقق والتكرار.',
+    story: 'أرشيف المدرسة يوجه اللاعب في ممرات مغلقة، وختم الفصل يطلب خوارزمية مسار صحيحة.',
+    hint: 'الخوارزمية الصحيحة تبدأ بتحديد الهدف ثم تتحقق من كل خطوة قبل تنفيذها.',
+    reflection: 'ما الذي سيحدث لو نفّذت الخطوات دون التحقق من الطريق المفتوح؟',
+    q: 'أي تسلسل يمثل خوارزمية صحيحة للوصول إلى ختم أرشيف المدرسة عبر ممرات مغلقة جزئياً؟',
+    choices: [
+      'حدّد الهدف، تحقق من الطرق المفتوحة، امشِ الخطوة التالية، كرر حتى تصل',
+      'اركض مباشرة وغيّر اتجاهك عند كل جدار',
+      'جرّب كل باب عشوائياً حتى يفتح أحدها',
+      'احفظ الخريطة في ذهنك دون التحقق من أي خطوة'
+    ],
+    explain: 'الخوارزمية الجيدة خطوات مرتبة وواضحة وقابلة للتكرار، مع تحقق مستمر من الشرط التالي.'
+  },
+  5: {
+    subject: 'math',
+    skill: 'الاحتمال والتخطيط',
+    outcome: 'يوظّف الطالب المسافة والزوايا والاحتمال في خطة مواجهة آمنة.',
+    story: 'في فيلا 13 يتحول التعلم إلى قرار لحظي: متى تقترب، وأين تقف، وكم تستهلك من التحمّل؟',
+    hint: 'اجمع بين المسافة والزاوية ونقطة الهروب قبل الاشتباك.',
+    reflection: 'اشرح قراراً واحداً اتخذته باستخدام المسافة أو الزاوية أو الاحتمال، وما أثره؟',
+    reflectionOnly: true
+  }
+};
+
+const APPLIED_QUESTIONS = {
+  math: {
+    skill: 'القسمة وحساب الكمية المتاحة',
+    context: 'محطة البيانات تحسب الإمداد قبل فتح القفل.',
+    hint: 'اقسم الكمية الكلية على حصة كل مخزن.',
+    q: 'معك 90 طلقة احتياطية، وتحتاج إلى 30 طلقة لتجهيز كل مخزن إمداد. كم مخزناً يمكنك تجهيزه؟',
+    choices: ['3 مخازن', '2 مخزنان', '4 مخازن', '9 مخازن'],
+    explain: '90 ÷ 30 = 3، لذلك الرياضيات هنا قرار إدارة موارد لا عملية حسابية فقط.'
+  },
+  physics: {
+    skill: 'الموجات والصوت',
+    context: 'صرخة الكائن تنتقل عبر هواء المدينة وتصل إلى مسامعك.',
+    hint: 'الصوت يحتاج وسطاً مادياً وينتقل على صورة تضاغط وتخلخل.',
+    q: 'أي وصف أدق لانتقال صوت الكائن عبر الهواء الليلي؟',
+    choices: ['موجة ميكانيكية طولية تحتاج وسطاً مادياً', 'موجة كهرومغناطيسية تنتقل في الفراغ', 'موجة ضوئية لا تحتاج وسطاً', 'انتقال جسيمات صلبة فقط'],
+    explain: 'الصوت موجة ميكانيكية طولية، لذلك يضعف في الفراغ ويحتاج وسطاً مثل الهواء.'
+  },
+  chemistry: {
+    skill: 'الفصل والتركيز',
+    context: 'خزان المستشفى يحتوي ماءً مالحاً يلزم تنقيته لتشغيل نظام الختم.',
+    hint: 'نفكر في اختلاف درجات الغليان بين المذيب والمذاب.',
+    q: 'فصلتَ الماء عن الملح بالتبخر ثم تكاثف البخار في إناء نظيف. ما اسم هذه الطريقة؟',
+    choices: ['التقطير', 'الترشيح فقط', 'التجميد', 'الاحتراق'],
+    explain: 'التقطير يفصل المواد باختلاف درجات غليانها، فيتبخر السائل ثم يتكاثف نقياً.'
+  },
+  biology: {
+    skill: 'بنية الخلية ووظيفتها',
+    context: 'روبوت طبي صغير يبحث عن مركز تحكم الخلية لاستعادة سجل الدواء.',
+    hint: 'ابحث عن التركيب الذي يحمل المادة الوراثية وينظم أنشطة الخلية.',
+    q: 'أي تركيب داخل الخلية يجب أن يصل إليه الروبوت لقراءة تعليمات الخلية؟',
+    choices: ['النواة', 'الغشاء الخلوي فقط', 'الجدار الخارجي', 'الفراغ العصاري'],
+    explain: 'النواة تحتوي المادة الوراثية وتنظم أنشطة الخلية، لذلك هي مركز التعليمات.'
+  },
+  history: {
+    skill: 'التسلسل الزمني',
+    context: 'أرشيف الحي لا يفتح إلا بترتيب محطات تاريخه.',
+    hint: 'رتّب من الأقدم إلى الأحدث قبل البحث عن التفاصيل.',
+    q: 'أي تسلسل زمني صحيح لأحداث تاريخية في الأرشيف؟',
+    choices: [
+      'الهجرة إلى المدينة، سقوط بغداد، قيام المملكة العربية السعودية',
+      'قيام المملكة العربية السعودية، الهجرة إلى المدينة، سقوط بغداد',
+      'سقوط بغداد، الهجرة إلى المدينة، قيام المملكة العربية السعودية',
+      'الهجرة إلى المدينة، قيام المملكة العربية السعودية، سقوط بغداد'
+    ],
+    explain: 'الهجرة كانت سنة 622م، وسقوط بغداد سنة 1258م، وتوحيد المملكة سنة 1932م.'
+  },
+  english: {
+    skill: 'مفردات التوجيه',
+    context: 'لافتة هولوجرامية بالإنجليزية ترشدك عند مفترق مظلم.',
+    hint: 'ركّز على الفعل المخالف للاتجاه: left تعني يسار.',
+    q: 'ماذا تعني عبارة “TURN LEFT AT THE NEXT STREET”؟',
+    choices: ['استدر يساراً عند الشارع التالي', 'استدر يميناً عند الشارع التالي', 'توقف قبل الشارع التالي', 'ارجع إلى الشارع السابق'],
+    explain: 'Turn left تعني استدر يساراً، وat the next street تعني عند الشارع التالي.'
+  },
+  programming: {
+    skill: 'الحلقات والمتغيرات',
+    context: 'طابعة رموز المدينة تنفذ سلسلة خطوات آلياً.',
+    hint: 'احسب عدد القيم من بداية الحلقة إلى نهايتها شاملاً الطرفين.',
+    q: 'إذا كررت الحلقة الخطوة من 1 إلى 4، فكم مرة تُنفذ؟',
+    choices: ['4 مرات', 'مرة واحدة', '3 مرات', '8 مرات'],
+    explain: 'الحلقة من 1 إلى 4 تنفذ أربع مرات: 1، 2، 3، 4.'
+  },
+  networks: {
+    skill: 'التوجيه والعناوين',
+    context: 'إشارة المحطة تحتاج إلى الوصول عبر مسارات المدينة إلى الختم.',
+    hint: 'التوجيه يسأل: ما أفضل مسار تالي للحزمة؟',
+    q: 'تقترح الشبكة عدة مسارات لإيصال حزمة البيانات إلى المحطة التالية. ما وظيفة التوجيه هنا؟',
+    choices: ['اختيار المسار الأنسب للحزمة', 'حذف الحزمة عند الازدحام', 'تشفير الصوت فقط', 'زيادة حجم الشاشة'],
+    explain: 'التوجيه يختار المسار المناسب بين الشبكات حتى تصل البيانات إلى وجهتها.'
+  }
+};
+
+function freshLearningState() {
+  return {
+    attempts: [],
+    bySubject: {},
+    bySkill: {},
+    usedApplied: new Set(),
+    chaptersMastered: new Set(),
+    focusSubject: '',
+    focusSkill: '',
+    hintsUsed: 0
+  };
+}
+
+const learningState = freshLearningState();
+
+function resetLearningState() {
+  const fresh = freshLearningState();
+  learningState.attempts = fresh.attempts;
+  learningState.bySubject = fresh.bySubject;
+  learningState.bySkill = fresh.bySkill;
+  learningState.usedApplied = fresh.usedApplied;
+  learningState.chaptersMastered = fresh.chaptersMastered;
+  learningState.focusSubject = '';
+  learningState.focusSkill = '';
+  learningState.hintsUsed = 0;
+}
+
+function trackForSubject(subject) {
+  return LEARNING_TRACKS[subject] || LEARNING_TRACKS.mixed;
+}
+
+function skillKey(subject, skill) {
+  return `${subject || 'mixed'}:${skill || 'مهارة عامة'}`;
+}
+
+function learningSkillLevel(subject, skill) {
+  const rec = learningState.bySkill[skillKey(subject, skill)];
+  if (!rec || (rec.correct + rec.wrong) === 0) return 0;
+  if (rec.correct >= 2) return 3;
+  if (rec.correct === 1 && rec.wrong === 0) return 2;
+  return 1;
+}
+
+function learningSkillLevelLabel(level) {
+  return ['لم تبدأ', 'جارٍ التدرب', 'في طريقك للإتقان', 'أتقنتها'][clamp(level, 0, 3)];
+}
+
+function buildLearningQuestion(raw, subject, extras = {}) {
+  const track = trackForSubject(subject);
+  const sourceChoices = Array.isArray(raw.choices) ? raw.choices : [];
+  const shuffled = shuffle(sourceChoices.map((text, i) => ({ text, correct: i === 0 })));
+  const answer = shuffled.findIndex((entry) => entry.correct);
+  return {
+    subject,
+    subjectName: track.name,
+    skill: raw.skill || extras.skill || (track.skills && track.skills[0]) || 'مهارة عامة',
+    outcome: raw.outcome || extras.outcome || track.outcome,
+    hint: raw.hint || extras.hint || track.mistakeHint,
+    context: raw.context || extras.context || raw.story || '',
+    story: raw.story || extras.context || raw.context || '',
+    mistakeHint: raw.mistakeHint || track.mistakeHint,
+    applied: !!extras.applied,
+    question: raw.q,
+    choices: shuffled.map((entry) => entry.text),
+    answer,
+    correctText: sourceChoices[0] || '',
+    explain: raw.explain || track.outcome
+  };
+}
+
+function nextAppliedQuestion(subject) {
+  const key = SUBJECT_META[subject] && subject !== 'mixed' ? subject : 'math';
+  const raw = APPLIED_QUESTIONS[key];
+  if (!raw || learningState.usedApplied.has(key)) return null;
+  learningState.usedApplied.add(key);
+  return buildLearningQuestion(raw, key, { applied: true });
+}
+
+function chapterChallengeQuestion(chapterId) {
+  const def = CHAPTER_LEARNING[chapterId];
+  if (!def || def.reflectionOnly) return null;
+  return buildLearningQuestion(def, def.subject, { applied: true, context: def.story });
+}
+
+function recordLearningAttempt(entry) {
+  const subject = entry.subject && SUBJECT_META[entry.subject] && entry.subject !== 'mixed' ? entry.subject : 'mixed';
+  const skill = entry.skill || (trackForSubject(subject).skills || ['مهارة عامة'])[0];
+  const key = skillKey(subject, skill);
+  if (!learningState.bySubject[subject]) learningState.bySubject[subject] = { correct: 0, wrong: 0, hints: 0 };
+  if (!learningState.bySkill[key]) learningState.bySkill[key] = { subject, skill, correct: 0, wrong: 0, hints: 0 };
+  const before = learningSkillLevel(subject, skill);
+  const bySub = learningState.bySubject[subject];
+  const bySkill = learningState.bySkill[key];
+  if (entry.correct) {
+    bySub.correct++;
+    bySkill.correct++;
+  } else {
+    bySub.wrong++;
+    bySkill.wrong++;
+  }
+  if (entry.hintUsed) {
+    bySub.hints++;
+    bySkill.hints++;
+    learningState.hintsUsed++;
+  }
+  learningState.attempts.push({
+    subject,
+    skill,
+    correct: !!entry.correct,
+    hintUsed: !!entry.hintUsed,
+    source: entry.source || '',
+    label: entry.label || '',
+    timeUsed: Math.max(0, Math.round(entry.timeUsed || 0))
+  });
+  if (learningState.attempts.length > 90) learningState.attempts.shift();
+
+  if (!entry.correct) {
+    learningState.focusSubject = subject;
+    learningState.focusSkill = skill;
+  } else if (bySkill.correct >= 2 && learningState.focusSubject === subject) {
+    learningState.focusSubject = '';
+    learningState.focusSkill = '';
+  }
+  if (entry.chapterId && entry.correct) learningState.chaptersMastered.add(Number(entry.chapterId));
+
+  const level = learningSkillLevel(subject, skill);
+  return { subject, skill, level, levelLabel: learningSkillLevelLabel(level), masteredNow: !!entry.correct && level >= 2 && before < 2 };
+}
+
+function learningSummary() {
+  const totalCorrect = Object.values(learningState.bySubject).reduce((sum, rec) => sum + rec.correct, 0);
+  const totalWrong = Object.values(learningState.bySubject).reduce((sum, rec) => sum + rec.wrong, 0);
+  const total = totalCorrect + totalWrong;
+  const mastered = [];
+  const inProgress = [];
+  for (const rec of Object.values(learningState.bySkill)) {
+    const level = learningSkillLevel(rec.subject, rec.skill);
+    if (level >= 2) mastered.push({ ...rec, level });
+    else if (rec.correct + rec.wrong > 0) inProgress.push({ ...rec, level });
+  }
+  const practiced = Object.entries(learningState.bySubject)
+    .filter(([, rec]) => rec.correct + rec.wrong > 0)
+    .map(([subject, rec]) => {
+      const attempts = rec.correct + rec.wrong;
+      return { subject, name: trackForSubject(subject).name, ...rec, attempts, accuracy: attempts ? Math.round((rec.correct / attempts) * 100) : 0 };
+    })
+    .sort((a, b) => b.attempts - a.attempts);
+  return {
+    total,
+    correct: totalCorrect,
+    wrong: totalWrong,
+    accuracy: total ? Math.round((totalCorrect / total) * 100) : 0,
+    hintsUsed: learningState.hintsUsed,
+    mastered,
+    inProgress,
+    practiced,
+    chaptersMastered: Array.from(learningState.chaptersMastered).sort()
+  };
+}
+
+function nextLearningSuggestion() {
+  const summary = learningSummary();
+  if (learningState.focusSubject) {
+    const track = trackForSubject(learningState.focusSubject);
+    return `ركّز تالياً على ${track.name}: ${learningState.focusSkill || track.skills[0]}`;
+  }
+  if (summary.practiced.length) {
+    const weak = summary.practiced.slice().sort((a, b) => a.accuracy - b.accuracy)[0];
+    if (weak.accuracy < 100) return `أعد تدريب ${weak.name}؛ نتيجتك الحالية ${weak.accuracy}% وتحتاج إجابة صحيحة إضافية لرفع الثقة.`;
+  }
+  const currentChapter = clamp(state.chapter || 1, 1, 5);
+  const def = CHAPTER_LEARNING[currentChapter];
+  if (def) return `مهارة الفصل الحالي: ${def.skill}`;
+  return 'جرّب محطة بيانات جديدة أو غيّر المادة من زر T.';
+}
+
+function buildLearningReportText() {
+  const summary = learningSummary();
+  const hero = characterDisplayName ? characterDisplayName(state.activeKey) : CHARACTER_DEFS[state.activeKey].name;
+  const stage = stageForGrade(state.grade);
+  const lines = [
+    'تقرير تعلم — ظلال المدينة: بروتوكول منتصف الليل',
+    '='.repeat(48),
+    `البطل: ${hero}`,
+    `المرحلة الدراسية: ${stage.label} (${stage.band})`,
+    `المادة المختارة: ${subjectLabel(state.subject)}`,
+    `الفصول المكتملة: ${clamp(state.chaptersDone || 0, 0, 5)}/5`,
+    `إجابات صحيحة: ${summary.correct} | خاطئة: ${summary.wrong} | دقة التعلم: ${summary.accuracy}%`,
+    `تلميحات مستخدمة: ${summary.hintsUsed}`,
+    '',
+    'المواد الممارسة:'
+  ];
+  if (summary.practiced.length) {
+    for (const item of summary.practiced) lines.push(`- ${item.name}: ${item.correct}/${item.attempts} صح (${item.accuracy}%)`);
+  } else {
+    lines.push('- لم تُحل أسئلة بعد في هذه الجلسة.');
+  }
+  lines.push('', 'المهارات المتقنة أو الجارية:');
+  if (summary.mastered.length) {
+    for (const item of summary.mastered) lines.push(`- أتقنت: ${trackForSubject(item.subject).name} — ${item.skill}`);
+  }
+  if (summary.inProgress.length) {
+    for (const item of summary.inProgress) lines.push(`- جارٍ التدرب: ${trackForSubject(item.subject).name} — ${item.skill} (${item.correct} صح، ${item.wrong} خطأ)`);
+  }
+  if (!summary.mastered.length && !summary.inProgress.length) lines.push('- لم تبدأ مهارة بعد؛ حل محطة بيانات أو فعّل ختم فصل.');
+  lines.push('', `الاقتراح التالي: ${nextLearningSuggestion()}`);
+  const doneChapter = clamp(state.chaptersDone || 0, 0, 5);
+  const reflectionChapter = doneChapter >= 5 ? 5 : clamp(doneChapter + 1, 1, 5);
+  const reflection = CHAPTER_LEARNING[reflectionChapter];
+  if (reflection) lines.push('', `سؤال تأمل: ${reflection.reflection}`);
+  lines.push('', 'ملاحظة للمعلم/المحكم: هذا التقرير يلخص جلسة واحدة فقط ولا يغني عن ملاحظة المعلم أو اختبار قبلي/بعدي.');
+  return lines.join('\n');
+}
+
+GAME.learningState = learningState;
+GAME.learningTracks = LEARNING_TRACKS;
+GAME.chapterLearning = CHAPTER_LEARNING;
+GAME.resetLearningState = resetLearningState;
+GAME.recordLearningAttempt = recordLearningAttempt;
+GAME.learningSummary = learningSummary;
+GAME.buildLearningReportText = buildLearningReportText;
+
+
 /* ==================== 01-questions.js ==================== */
 /* =========================================================================
    منطق بنوك الأسئلة المتدرجة — المرحلة المتوسطة (الصفوف 7–9)
@@ -1619,9 +2179,17 @@ function buildQuestionFrom(subjectKey, source) {
   const correctText = source.choices[source.answer];
   const shuffled = shuffle(source.choices.map((text, i) => ({ text, correct: i === source.answer })));
   const newCorrect = shuffled.findIndex((entry) => entry.correct);
+  const track = typeof trackForSubject === 'function' ? trackForSubject(subjectKey) : null;
   return {
     subject: subjectKey,
     subjectName: SUBJECT_META[subjectKey].name,
+    skill: source.skill || (track && track.skills && track.skills[0]) || 'مهارة عامة',
+    outcome: source.outcome || (track && track.outcome) || '',
+    hint: source.hint || (track && track.mistakeHint) || '',
+    context: source.context || source.story || '',
+    story: source.story || source.context || '',
+    mistakeHint: source.mistakeHint || (track && track.mistakeHint) || '',
+    applied: !!source.applied,
     question: source.q,
     choices: shuffled.map((entry) => entry.text),
     answer: newCorrect,
@@ -2134,7 +2702,7 @@ class AudioEngine {
   }
 
   heartbeat(intensity = 0.5) {
-    if (!this.ready) return;
+    if (!this.ready || SETTINGS.calmMode) return;
     const ctx = this.ctx;
     const t = ctx.currentTime;
     const vol = clamp(0.05 + intensity * 0.22, 0.03, 0.27);
@@ -2194,6 +2762,7 @@ class AudioEngine {
 
   monsterScream(pan = 0, volume = 0.15) {
     if (!this.ready) return;
+    if (SETTINGS.calmMode) volume *= 0.35;
     const ctx = this.ctx;
     const t = ctx.currentTime;
     const osc = ctx.createOscillator();
@@ -2255,7 +2824,7 @@ class AudioEngine {
   }
 
   alarm() {
-    if (!this.ready) return;
+    if (!this.ready || SETTINGS.calmMode) return;
     for (let i = 0; i < 3; i++) {
       this.tone(620, 0.18, { type: 'square', volume: 0.03, delay: i * 0.26, filterFreq: 1500 });
       this.tone(460, 0.18, { type: 'square', volume: 0.025, delay: i * 0.26 + 0.09, filterFreq: 1200 });
@@ -2347,6 +2916,10 @@ function maxPixelRatioForQuality(quality) {
 
 function applyUiQuality(quality) {
   if (document.body) document.body.dataset.quality = quality;
+}
+
+function applyCalmMode() {
+  if (document.body) document.body.dataset.calm = SETTINGS.calmMode ? 'true' : 'false';
 }
 
 function streetLightCountForQuality(quality) {
@@ -2855,19 +3428,20 @@ class WeatherSystem {
   }
 
   triggerLightning() {
-    this.flash = 1;
-    this.timer = rand(20, 42);
-    if (GAME.audio) GAME.audio.thunder();
+    this.flash = SETTINGS.calmMode ? 0.16 : 1;
+    this.timer = SETTINGS.calmMode ? rand(34, 60) : rand(20, 42);
+    if (GAME.audio && !SETTINGS.calmMode) GAME.audio.thunder();
   }
 
   update(dt, playerPos, time) {
     this.time = time;
     this.flash *= Math.exp(-5.2 * dt);
+    if (SETTINGS.calmMode) this.flash = Math.min(this.flash, 0.16);
     if (this.flash < 0.003) this.flash = 0;
     if (GAME.skyUniforms) GAME.skyUniforms.uFlash.value = this.flash * 0.9;
-    if (GAME.moonLight) GAME.moonLight.intensity = 1.15 + this.flash * 3.2;
+    if (GAME.moonLight) GAME.moonLight.intensity = 1.15 + this.flash * (SETTINGS.calmMode ? 0.5 : 3.2);
     if (GAME.skyUniforms) GAME.skyUniforms.uTime.value = time;
-    this.lightningEl.style.opacity = String(this.flash * 0.6);
+    this.lightningEl.style.opacity = String(this.flash * (SETTINGS.calmMode ? 0.08 : 0.6));
 
     this.timer -= dt;
     if (this.timer <= 0) this.triggerLightning();
@@ -10950,7 +11524,8 @@ class ChapterSystem {
     setTimeout(() => {
       if (state.phase === 'playing') {
         const where = first ? ` في ${first.def.district}` : '';
-        toast(`الفصل الأول: ادخل المبنى الإداري${where} — اتبع العمود الضوئي`, 'success');
+        const learn = CHAPTER_LEARNING[1];
+        toast(`الفصل الأول: ادخل المبنى الإداري${where} — اتبع العمود الضوئي${learn ? `؛ مهارة الختم: ${learn.skill}` : ''}`, 'success');
       }
     }, 2200);
   }
@@ -11037,9 +11612,10 @@ class ChapterSystem {
     }
 
     if (state.chapterStage === 'seal') {
+      const learn = CHAPTER_LEARNING[state.chapter];
       return {
         title: `الفصل ${state.chapter}: فعّل ختم ${site.name}`,
-        detail: `اقترب من المنصة الهولوجرامية داخل ${site.name} واضغط E`,
+        detail: `اقترب من المنصة واضغط E لتطبيق المهارة${learn ? `: ${learn.skill}` : ''}`,
         target: site.artifact,
         count: countLabel
       };
@@ -11154,7 +11730,8 @@ class ChapterSystem {
       GAME.fx.shockwave(site.roomCenter.clone().setY(0.15), 0xff465c, 6);
     }
     this.panicCivilians(site.roomCenter, 55, 9);
-    this.showBanner(`CHAPTER 0${site.chapter} // ${site.def.subSign}`, site.name, `${site.def.district} — طهّر الموقع ثم فعّل الختم الهولوجرامي`);
+    const learn = CHAPTER_LEARNING[site.chapter];
+    this.showBanner(`CHAPTER 0${site.chapter} // ${site.def.subSign}`, site.name, `${site.def.district} — طهّر الموقع ثم طبّق مهارة الختم${learn ? `: ${learn.skill}` : ''}`);
     setTimeout(() => {
       if (state.phase === 'playing') toast('سكان الحي يفرّون! طهّر الموقع من كائنات الظلام', 'danger');
     }, 900);
@@ -11212,8 +11789,20 @@ class ChapterSystem {
       GAME.fx.ring(site.artifact.clone().setY(0.3), 0xffd166, 3.4, 0.7);
       GAME.fx.shockwave(site.artifact.clone().setY(0.2), 0xffd166, 4);
     }
-    this.showBanner(`CHAPTER 0${site.chapter} // CLEARED`, site.name, `${site.def.district} — اقترب من الختم واضغط E`);
-    toast('الموقع مُطهّر — فعّل الختم الهولوجرامي بالضغط على E', 'success');
+    const learn = CHAPTER_LEARNING[site.chapter];
+    this.showBanner(`CHAPTER 0${site.chapter} // CLEARED`, site.name, `${site.def.district} — اقترب من الختم واضغط E لتطبيق المهارة`);
+    toast(`الموقع مُطهّر — فعّل الختم بتطبيق مهارة القصة${learn ? `: ${learn.skill}` : ''}`, 'success');
+  }
+
+  trySeal(chapterId) {
+    const site = this.byChapter[chapterId];
+    if (!site || state.chapterStage !== 'seal' || state.chapter !== chapterId) return false;
+    const learn = CHAPTER_LEARNING[chapterId];
+    if (learn && !learn.reflectionOnly && GAME.quiz && GAME.quiz.openChapterSeal) {
+      return GAME.quiz.openChapterSeal(chapterId, site);
+    }
+    // احتياطي آمن إن لم تُبنَ واجهة الأسئلة بعد (لا ينبغي أن يحدث في البناء الكامل)
+    return this.completeSeal(chapterId);
   }
 
   completeSeal(chapterId) {
@@ -11235,8 +11824,9 @@ class ChapterSystem {
       GAME.fx.shockwave(site.artifact.clone().setY(0.2), 0x70ffb0, 8);
       GAME.fx.ring(site.roomCenter.clone().setY(0.16), 0x70ffb0, 7, 0.9);
     }
-    this.showBanner(`CHAPTER 0${chapterId} // COMPLETE`, site.name, 'اكتمل الفصل — الطريق إلى الموقع التالي مفتوح');
-    toast(`اكتمل ${site.chapterTitle} — +260 نقطة، درع +18، ذخيرة +18`, 'success');
+    const learn = CHAPTER_LEARNING[chapterId];
+    this.showBanner(`CHAPTER 0${chapterId} // COMPLETE`, site.name, learn ? `اكتمل الفصل — مهارة مكتسبة: ${learn.skill}` : 'اكتمل الفصل — الطريق إلى الموقع التالي مفتوح');
+    toast(`اكتمل ${site.chapterTitle} — +260 نقطة، درع +18، ذخيرة +18${learn ? `؛ مهارة: ${learn.skill}` : ''}`, 'success');
 
     if (chapterId < 4) {
       const next = this.byChapter[chapterId + 1];
@@ -12308,6 +12898,18 @@ class PlayerController {
       return;
     }
 
+    if (code === 'KeyL') {
+      if (e.repeat) return;
+      if (GAME.hud && GAME.hud.learningOpen) {
+        GAME.hud.closeLearningJournal();
+      } else if (state.phase === 'playing') {
+        if (GAME.hud) GAME.hud.openLearningJournal('playing');
+      } else if (state.phase === 'paused') {
+        if (GAME.hud) GAME.hud.openLearningJournal('pause');
+      }
+      return;
+    }
+
     if (code === 'Escape' || code === 'KeyP') {
       if (e.repeat) return;
       if (state.phase === 'map') {
@@ -12658,7 +13260,8 @@ class PlayerController {
       return;
     }
     if (item.kind === 'chapter' && GAME.chapters) {
-      GAME.chapters.completeSeal(item.chapterId);
+      if (typeof GAME.chapters.trySeal === 'function') GAME.chapters.trySeal(item.chapterId);
+      else GAME.chapters.completeSeal(item.chapterId);
     }
   }
 
@@ -12795,7 +13398,10 @@ class PlayerController {
         GAME.hud.showDamageNumber(hitData.point, damage, { headshot, kill: killed });
       }
       if (GAME.audio) GAME.audio.impact();
-      if (GAME.fx) GAME.fx.blood(hitData.point);
+      if (GAME.fx) {
+        if (SETTINGS.calmMode) GAME.fx.sparks(hitData.point.clone(), 0x9fdcff, 9, 1.2);
+        else GAME.fx.blood(hitData.point);
+      }
       if (killed && GAME.audio) GAME.audio.pickup();
       this.addShake(headshot ? 0.32 : 0.16);
     } else if (GAME.audio) {
@@ -12960,6 +13566,11 @@ class QuizSystem {
     this.feedbackTitle = $('feedback-title');
     this.feedbackBody = $('feedback-body');
     this.comboEl = $('quiz-combo');
+    this.outcomeEl = $('quiz-outcome');
+    this.contextEl = $('quiz-context');
+    this.hintBtn = $('quiz-hint-btn');
+    this.hintEl = $('quiz-hint');
+    this.warningTextEl = $('quiz-warning-text');
     this.station = null;
     this.question = null;
     this.answerButtons = [];
@@ -12968,13 +13579,19 @@ class QuizSystem {
     this.deadline = 0;
     this.closeTimer = 0;
     this.startedAt = 0;
+    this.context = null;
+    this.mode = 'station';
+    this.hintUsed = false;
 
     this.kindNames = {
       main: 'قفل بيانات هولوجرامي',
       ammo: 'قفل مخزن إمداد',
       trap: 'منصة تعطيل فخ',
-      escape: 'قفل منارة الطرد'
+      escape: 'قفل منارة الطرد',
+      chapter: 'ختم فصل — تطبيق تعليمي'
     };
+
+    if (this.hintBtn) this.hintBtn.addEventListener('click', () => this.revealHint());
 
     window.addEventListener('keydown', (e) => {
       if (state.phase !== 'quiz' || this.answered) return;
@@ -12986,14 +13603,86 @@ class QuizSystem {
     });
   }
 
-  open(station) {
+  buildAdaptiveQuestion() {
+    if (state.subject === 'mixed' && typeof learningState !== 'undefined' && learningState.focusSubject && chance(0.65)) {
+      return nextQuestion(learningState.focusSubject, state.grade);
+    }
+    return nextQuestion(state.subject, state.grade);
+  }
+
+  buildQuestion(station, options = {}) {
+    if (options.chapterId || (station && station.kind === 'chapter')) {
+      const chapterId = options.chapterId || station.chapterId;
+      const built = chapterChallengeQuestion(chapterId);
+      if (built) return built;
+    }
+    if (station && station.kind === 'main') {
+      let preferred = state.subject;
+      if (preferred === 'mixed') {
+        const sequence = ['math', 'physics', 'chemistry', 'biology', 'programming'];
+        preferred = sequence[(Math.max(1, station.index || 1) - 1) % sequence.length];
+      }
+      const applied = nextAppliedQuestion(preferred);
+      if (applied) return applied;
+    }
+    return this.buildAdaptiveQuestion();
+  }
+
+  openChapterSeal(chapterId, site) {
+    const def = CHAPTER_LEARNING[chapterId];
+    if (!def || def.reflectionOnly || state.phase !== 'playing') return false;
+    const pseudo = {
+      kind: 'chapter',
+      chapterId,
+      label: site ? site.name : 'الفصل',
+      group: site ? site.artifact : null
+    };
+    this.open(pseudo, {
+      mode: 'chapter',
+      chapterId,
+      subject: def.subject,
+      question: chapterChallengeQuestion(chapterId),
+      outcome: def.outcome,
+      skill: def.skill,
+      context: def.story,
+      hint: def.hint,
+      onSuccess: () => {
+        if (GAME.chapters) GAME.chapters.completeSeal(chapterId);
+      }
+    });
+    return state.phase === 'quiz';
+  }
+
+  revealHint() {
+    if (this.answered || !this.question || this.hintUsed) return;
+    this.hintUsed = true;
+    const hint = this.question.hint || this.question.mistakeHint || trackForSubject(this.question.subject).mistakeHint;
+    if (this.hintEl) {
+      this.hintEl.textContent = `تلميح: ${hint}`;
+      this.hintEl.classList.remove('hidden');
+    }
+    if (this.hintBtn) {
+      this.hintBtn.disabled = true;
+      this.hintBtn.textContent = 'تم عرض التلميح';
+    }
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  open(station, options = {}) {
     if (state.phase !== 'playing' || !station || station.solved) return;
     this.station = station;
-    this.question = nextQuestion(state.subject, state.grade);
+    this.context = options || {};
+    this.mode = this.context.mode || (station.kind === 'chapter' ? 'chapter' : 'station');
+    this.question = this.context.question || this.buildQuestion(station, this.context);
     this.answered = false;
+    this.hintUsed = false;
     this.startedAt = performance.now();
     const timeBonus = state.grade >= 10 ? 0 : state.grade >= 7 ? 2 : 4;
-    this.duration = (state.subject === 'mixed' ? 28 : 24) + timeBonus;
+    let duration = (state.subject === 'mixed' ? 28 : 24) + timeBonus;
+    if (this.question && this.question.applied) duration += 8;
+    if (this.mode === 'chapter') duration = 75 + timeBonus;
+    if (SETTINGS.calmMode) duration = Math.round(duration * 1.5);
+    this.duration = clamp(duration, 10, 110);
     this.deadline = this.startedAt + this.duration * 1000;
     state.phase = 'quiz';
 
@@ -13007,6 +13696,30 @@ class QuizSystem {
     if (this.gradeEl) this.gradeEl.textContent = stageForGrade(state.grade).label;
     this.stationKindEl.textContent = this.kindNames[station.kind] || 'قفل هولوجرامي';
     this.stationLabelEl.textContent = station.label;
+    if (this.outcomeEl) {
+      const outcome = this.question.outcome || (this.context && this.context.outcome) || trackForSubject(this.question.subject).outcome;
+      this.outcomeEl.textContent = `مهارة اليوم: ${this.question.skill || (this.context && this.context.skill) || ''} — ${outcome}`;
+    }
+    if (this.contextEl) {
+      const contextText = this.question.context || this.question.story || (this.context && this.context.context) || '';
+      this.contextEl.textContent = contextText;
+      this.contextEl.classList.toggle('hidden', !contextText);
+    }
+    if (this.hintEl) {
+      this.hintEl.textContent = '';
+      this.hintEl.classList.add('hidden');
+    }
+    if (this.hintBtn) {
+      this.hintBtn.disabled = false;
+      this.hintBtn.textContent = 'عرض تلميح';
+    }
+    if (this.warningTextEl) {
+      this.warningTextEl.textContent = this.mode === 'chapter'
+        ? 'تحدٍّ تطبيقي للختم: راجع الشرح بعد الإجابة ويمكنك المحاولة مجدداً بلا إنذار وحشي.'
+        : SETTINGS.calmMode
+          ? 'وضع التهدئة مفعّل: وقت أطول للتفكير، ولا إنذار يجذب الكائنات عند الخطأ.'
+          : 'الإجابة الخاطئة تُطلق إنذاراً صوتياً يجذب الكائنات القريبة. الاختبار الشامل يمنح مكافآت مضاعفة.';
+    }
     this.questionEl.textContent = this.question.question;
     this.comboEl.textContent = `التتابع: ×${state.streak}`;
     this.feedback.className = 'quiz-feedback hidden';
@@ -13063,20 +13776,42 @@ class QuizSystem {
       else btn.classList.add('dim');
     });
 
+    const forgiving = this.mode === 'chapter' || !!SETTINGS.calmMode;
+    const timeUsed = Math.max(0, (performance.now() - this.startedAt) / 1000);
+    const learnRecord = typeof recordLearningAttempt === 'function'
+      ? recordLearningAttempt({
+          subject: this.question.subject,
+          skill: this.question.skill,
+          correct: success,
+          hintUsed: this.hintUsed,
+          source: this.mode,
+          label: this.station ? this.station.label : '',
+          timeUsed,
+          chapterId: this.context && this.context.chapterId
+        })
+      : null;
+    const skillLine = learnRecord
+      ? `\nالمهارة: ${learnRecord.skill} (${learnRecord.levelLabel})${learnRecord.masteredNow ? ' — أحسنت، وصلت إلى مستوى الإتقان' : ''}`
+      : '';
+    const mistakeLine = this.question.mistakeHint || trackForSubject(this.question.subject).mistakeHint;
+
     let gained = 0;
     if (success) {
-      const base = state.subject === 'mixed' ? 165 : 115;
       const streakBonus = Math.min(120, state.streak * 15);
-      gained = base + streakBonus;
+      gained = this.mode === 'chapter' ? 0 : (state.subject === 'mixed' ? 165 : 115) + streakBonus;
       state.points += gained;
       state.streak++;
       state.bestStreak = Math.max(state.bestStreak, state.streak);
       state.questionsCorrect++;
       if (GAME.audio) GAME.audio.correct();
       this.feedback.className = 'quiz-feedback success';
-      this.feedbackTitle.textContent = `تم فك القفل — +${gained} نقطة${streakBonus ? ` (تتابع +${streakBonus})` : ''}`;
-      this.feedbackBody.textContent = this.question.explain;
-      if (GAME.stationSystem && this.station) {
+      this.feedbackTitle.textContent = this.mode === 'chapter'
+        ? `تم تطبيق المهارة — فُتح ختم ${this.station.label}`
+        : `تم فك القفل — +${gained} نقطة${streakBonus ? ` (تتابع +${streakBonus})` : ''}`;
+      this.feedbackBody.textContent = `${this.question.explain}${skillLine}`;
+      if (this.context && typeof this.context.onSuccess === 'function') {
+        this.context.onSuccess();
+      } else if (GAME.stationSystem && this.station) {
         GAME.stationSystem.solve(this.station);
       }
       if (GAME.hud) GAME.hud.flashHeal();
@@ -13085,19 +13820,21 @@ class QuizSystem {
       state.questionsWrong++;
       if (GAME.audio) {
         GAME.audio.wrong();
-        GAME.audio.alarm();
+        if (!forgiving) GAME.audio.alarm();
       }
       this.feedback.className = 'quiz-feedback wrong';
-      this.feedbackTitle.textContent = timeout
-        ? 'انتهى وقت فك التشفير — إنذار مرسل'
-        : 'إجابة خاطئة — إنذار مرسل إلى الظلام';
-      this.feedbackBody.textContent = `الإجابة الصحيحة: ${this.question.correctText}. ${this.question.explain}`;
-      if (GAME.stationSystem && this.station) GAME.stationSystem.fail(this.station);
-      if (GAME.monsterSystem && GAME.player) {
-        const p = GAME.player.position;
-        GAME.monsterSystem.alertAt(new THREE.Vector3(p.x, 0, p.z), 58, true);
+      this.feedbackTitle.textContent = forgiving
+        ? (timeout ? 'انتهى الوقت — راجع الشرح وحاول مجدداً' : 'ليست الإجابة بعد — راجع الشرح وحاول مجدداً')
+        : (timeout ? 'انتهى وقت فك التشفير — إنذار مرسل' : 'إجابة خاطئة — إنذار مرسل إلى الظلام');
+      this.feedbackBody.textContent = `الإجابة الصحيحة: ${this.question.correctText}. ${this.question.explain}\nتنبيه تعليمي: ${mistakeLine}${skillLine}`;
+      if (!forgiving) {
+        if (GAME.stationSystem && this.station) GAME.stationSystem.fail(this.station);
+        if (GAME.monsterSystem && GAME.player) {
+          const p = GAME.player.position;
+          GAME.monsterSystem.alertAt(new THREE.Vector3(p.x, 0, p.z), 58, true);
+        }
+        if (GAME.hud) GAME.hud.flashDamage();
       }
-      if (GAME.hud) GAME.hud.flashDamage();
     }
 
     this.comboEl.textContent = `التتابع: ×${state.streak}`;
@@ -13114,6 +13851,9 @@ class QuizSystem {
     state.phase = 'playing';
     this.station = null;
     this.question = null;
+    this.context = null;
+    this.mode = 'station';
+    this.hintUsed = false;
     if (GAME.player) {
       GAME.player.suppressPauseUnlock = false;
       if (document.pointerLockElement) {
@@ -13148,6 +13888,12 @@ class HUDSystem {
       startAge: $('start-age'),
       startGrade: $('start-grade'),
       startStageAge: $('start-stage-age'),
+      startLearningSubject: $('start-learning-subject'),
+      startLearningOutcome: $('start-learning-outcome'),
+      startLearningSkills: $('start-learning-skills'),
+      startLearningStory: $('start-learning-story'),
+      startLearningBtn: $('start-learning-btn'),
+      startCalmToggle: $('start-calm-toggle'),
       menuClock: $('menu-clock'),
 
       hud: $('hud'),
@@ -13178,6 +13924,7 @@ class HUDSystem {
       mapSubtitle: $('map-subtitle'),
       mapClose: $('map-close'),
       pauseMapBtn: $('pause-map-btn'),
+      pauseLearningBtn: $('pause-learning-btn'),
       hudSubject: $('hud-subject'),
       hudPoints: $('hud-points'),
       hudStreak: $('hud-streak'),
@@ -13231,20 +13978,29 @@ class HUDSystem {
       subjectClose: $('subject-close'),
       subjectConfirm: $('subject-confirm'),
 
+      learning: $('learning-overlay'),
+      learningBody: $('learning-body'),
+      learningClose: $('learning-close'),
+      learningCopyBtn: $('learning-copy-btn'),
+      learningDownloadBtn: $('learning-download-btn'),
+
       result: $('result-overlay'),
       resultPanel: document.querySelector('.result-panel'),
       resultKicker: $('result-kicker'),
       resultTitle: $('result-title'),
       resultDesc: $('result-desc'),
       resultStats: $('result-stats'),
+      resultLearning: $('result-learning'),
       resultQuote: $('result-quote'),
       retryBtn: $('retry-btn'),
+      resultLearningBtn: $('result-learning-btn'),
       resultSubjectBtn: $('result-subject-btn'),
 
       sensRange: $('sens-range'),
       volRange: $('vol-range'),
       qualitySelect: $('quality-select'),
-      shakeToggle: $('shake-toggle')
+      shakeToggle: $('shake-toggle'),
+      calmToggle: $('calm-toggle')
     };
 
     this.minimapCtx = this.el.minimap ? this.el.minimap.getContext('2d') : null;
@@ -13256,6 +14012,8 @@ class HUDSystem {
     this.pendingSubject = 'mixed';
     this.subjectOpen = false;
     this.subjectReturn = 'play';
+    this.learningOpen = false;
+    this.learningReturn = 'play';
     this.started = false;
     this._hitTimer = 0;
     this._switchTimer = 0;
@@ -13281,6 +14039,8 @@ class HUDSystem {
     this.bindEvents();
     this.bindSettings();
     this.syncSettingsControls();
+    this.syncLearningPreview();
+    this.syncCalmMode();
     this.updateClock();
     setInterval(() => this.updateClock(), 20000);
     this.refreshCharacterUI();
@@ -13340,6 +14100,7 @@ class HUDSystem {
     this.markSubject(this.el.subjectGrid, this.pendingSubject);
     this.buildAgeOptions();
     this.syncStageUI();
+    this.syncLearningPreview();
     this.syncNameInput();
     this.syncNameCards();
   }
@@ -13364,6 +14125,35 @@ class HUDSystem {
       this.el.startAge.value = String(stage.age);
     }
     if (this.el.hudStage) this.el.hudStage.textContent = stage.label;
+  }
+
+  syncLearningPreview() {
+    const track = typeof trackForSubject === 'function' ? trackForSubject(state.subject) : null;
+    if (!track) return;
+    if (this.el.startLearningSubject) this.el.startLearningSubject.textContent = track.name;
+    if (this.el.startLearningOutcome) this.el.startLearningOutcome.textContent = track.outcome;
+    if (this.el.startLearningStory) this.el.startLearningStory.textContent = `داخل اللعبة: ${track.storyUse}`;
+    if (this.el.startLearningSkills) {
+      this.el.startLearningSkills.innerHTML = '';
+      for (const skill of track.skills || []) {
+        const chip = document.createElement('span');
+        chip.textContent = skill;
+        this.el.startLearningSkills.appendChild(chip);
+      }
+    }
+  }
+
+  syncCalmMode() {
+    if (typeof applyCalmMode === 'function') applyCalmMode();
+    if (this.el.startCalmToggle) this.el.startCalmToggle.checked = !!SETTINGS.calmMode;
+    if (this.el.calmToggle) this.el.calmToggle.checked = !!SETTINGS.calmMode;
+  }
+
+  setCalmMode(enabled, silent = false) {
+    SETTINGS.calmMode = !!enabled;
+    saveSettings();
+    this.syncCalmMode();
+    if (!silent) toast(SETTINGS.calmMode ? 'وضع التهدئة مفعّل — وقت أطول ووميض أقل' : 'وضع التهدئة متوقف', 'success');
   }
 
   syncNameCards() {
@@ -13394,6 +14184,7 @@ class HUDSystem {
     state.age = stage.age;
     state.grade = stage.grade;
     this.syncStageUI();
+    this.syncLearningPreview();
     if (typeof resetQuestionState === 'function') resetQuestionState();
     if (persist) this.persistIdentity();
     this.refreshCharacterUI();
@@ -13453,6 +14244,7 @@ class HUDSystem {
     this.pendingSubject = key;
     this.markSubject(this.el.startSubjectGrid, key);
     this.markSubject(this.el.subjectGrid, key);
+    this.syncLearningPreview();
     if (persist) {
       try { sessionStorage.setItem('shadows-city-subject', key); } catch (err) { /* ignore */ }
     }
@@ -13514,6 +14306,13 @@ class HUDSystem {
       this.el.startBtn.addEventListener('click', () => this.beginMission());
     }
 
+    if (this.el.startLearningBtn) {
+      this.el.startLearningBtn.addEventListener('click', () => this.openLearningJournal('menu'));
+    }
+    if (this.el.startCalmToggle) {
+      this.el.startCalmToggle.addEventListener('change', () => this.setCalmMode(this.el.startCalmToggle.checked));
+    }
+
     if (this.el.muteBtn) {
       this.el.muteBtn.addEventListener('click', () => {
         if (!GAME.audio) return;
@@ -13527,6 +14326,7 @@ class HUDSystem {
 
     if (this.el.resumeBtn) this.el.resumeBtn.addEventListener('click', () => this.resumeGame());
     if (this.el.pauseMapBtn) this.el.pauseMapBtn.addEventListener('click', () => this.openMap('pause'));
+    if (this.el.pauseLearningBtn) this.el.pauseLearningBtn.addEventListener('click', () => this.openLearningJournal('pause'));
     if (this.el.pauseSubjectBtn) this.el.pauseSubjectBtn.addEventListener('click', () => this.openSubjectPicker());
     if (this.el.restartBtn) this.el.restartBtn.addEventListener('click', () => {
       if (GAME.audio) GAME.audio.uiClick();
@@ -13535,6 +14335,15 @@ class HUDSystem {
 
     if (this.el.subjectClose) this.el.subjectClose.addEventListener('click', () => this.closeSubjectPicker(false));
     if (this.el.subjectConfirm) this.el.subjectConfirm.addEventListener('click', () => this.confirmSubject());
+    if (this.el.learningClose) this.el.learningClose.addEventListener('click', () => this.closeLearningJournal());
+    if (this.el.learningCopyBtn) this.el.learningCopyBtn.addEventListener('click', () => this.copyLearningReport());
+    if (this.el.learningDownloadBtn) this.el.learningDownloadBtn.addEventListener('click', () => this.downloadLearningReport());
+    if (this.el.resultLearningBtn) this.el.resultLearningBtn.addEventListener('click', () => this.openLearningJournal('result'));
+    if (this.el.learning) {
+      this.el.learning.addEventListener('mousedown', (e) => {
+        if (e.target === this.el.learning) this.closeLearningJournal();
+      });
+    }
 
     if (this.el.mapClose) this.el.mapClose.addEventListener('click', () => this.closeMap());
     if (this.el.mapOverlay) {
@@ -13569,6 +14378,12 @@ class HUDSystem {
 
     // التقاط Escape قبل معالج اللاعب لكي لا يُغلق اختيار المادة ويستأنف اللعب فجأة
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' && this.learningOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.closeLearningJournal();
+        return;
+      }
       if (e.code === 'Escape' && this.subjectOpen) {
         e.preventDefault();
         e.stopPropagation();
@@ -13612,6 +14427,9 @@ class HUDSystem {
         saveSettings();
       });
     }
+    if (this.el.calmToggle) {
+      this.el.calmToggle.addEventListener('change', () => this.setCalmMode(this.el.calmToggle.checked));
+    }
   }
 
   syncSettingsControls() {
@@ -13619,6 +14437,8 @@ class HUDSystem {
     if (this.el.volRange) this.el.volRange.value = String(SETTINGS.volume);
     if (this.el.qualitySelect) this.el.qualitySelect.value = SETTINGS.quality;
     if (this.el.shakeToggle) this.el.shakeToggle.checked = SETTINGS.shake;
+    if (this.el.calmToggle) this.el.calmToggle.checked = !!SETTINGS.calmMode;
+    if (this.el.startCalmToggle) this.el.startCalmToggle.checked = !!SETTINGS.calmMode;
     if (this.el.muteBtn && GAME.audio) {
       this.el.muteBtn.classList.toggle('muted', GAME.audio.muted);
       this.el.muteBtn.textContent = GAME.audio.muted ? '⊗' : '◉';
@@ -13642,6 +14462,8 @@ class HUDSystem {
     this.setStartCharacter(this.menuCharacter, false);
     this.setSubject(this.pendingSubject, false);
     this.syncStageUI();
+    this.syncLearningPreview();
+    this.syncCalmMode();
     this.syncNameCards();
     this.syncNameInput();
   }
@@ -14204,9 +15026,196 @@ class HUDSystem {
     }
   }
 
+  /* --------------------------- سجل التعلم والتقرير --------------------------- */
+  escapeLearningHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  learningChapterName(chapter) {
+    const names = { 1: 'المبنى الإداري', 2: 'المستشفى', 3: 'البيت المهجور', 4: 'المدرسة', 5: 'فيلا 13' };
+    const site = GAME.chapters && GAME.chapters.byChapter ? GAME.chapters.byChapter[chapter] : null;
+    return (site && site.name) || names[chapter] || `الفصل ${chapter}`;
+  }
+
+  renderLearningJournal() {
+    const body = this.el.learningBody;
+    if (!body) return;
+    const summary = typeof learningSummary === 'function'
+      ? learningSummary()
+      : { total: 0, correct: 0, wrong: 0, accuracy: 0, hintsUsed: 0, mastered: [], inProgress: [], practiced: [], chaptersMastered: [] };
+    const track = trackForSubject(state.subject);
+    const stage = stageForGrade(state.grade);
+    const hero = this.escapeLearningHtml(characterDisplayName(state.activeKey));
+    const chaptersDone = clamp(state.chaptersDone || 0, 0, 5);
+    const skillRows = (track.skills || []).map((skill) => {
+      const rec = typeof learningState !== 'undefined' ? learningState.bySkill[skillKey(state.subject, skill)] : null;
+      const level = typeof learningSkillLevel === 'function' ? learningSkillLevel(state.subject, skill) : 0;
+      const pct = Math.round((level / 3) * 100);
+      const detail = rec ? `${rec.correct} صح • ${rec.wrong} خطأ` : 'لم تبدأ بعد';
+      return `<div class="skill-row"><span>${this.escapeLearningHtml(skill)}</span><span class="skill-bar"><i style="width:${pct}%"></i></span><small>${this.escapeLearningHtml(learningSkillLevelLabel(level))} — ${this.escapeLearningHtml(detail)}</small></div>`;
+    }).join('');
+    const practicedRows = summary.practiced.length
+      ? summary.practiced.map((item) => `<div class="skill-row"><span>${this.escapeLearningHtml(item.name)}</span><span class="skill-bar"><i style="width:${item.accuracy}%"></i></span><small>${item.correct}/${item.attempts} صح (${item.accuracy}%)</small></div>`).join('')
+      : '<p>لم تحل أسئلة بعد في هذه الجلسة. حلّ محطة بيانات أو فعّل ختم فصل لبدء السجل.</p>';
+    const chapterRows = [1, 2, 3, 4, 5].map((chapter) => {
+      const def = CHAPTER_LEARNING[chapter] || {};
+      const done = chapter <= chaptersDone || summary.chaptersMastered.includes(chapter);
+      const current = state.chapter === chapter && !done;
+      const locked = chapter > chaptersDone + 1 && !done;
+      const status = done ? 'مكتمل' : current ? 'الفصل الحالي' : locked ? 'مغلق' : 'التالي';
+      const cls = done ? 'done' : locked ? 'locked' : '';
+      const action = def.reflectionOnly ? 'تأمل ختامي بعد الزعيم' : (def.skill || 'مهارة تطبيقية');
+      return `<div class="chapter-row ${cls}"><span class="chapter-num">0${chapter}</span><div><b>${this.escapeLearningHtml(this.learningChapterName(chapter))}</b><br><span>${this.escapeLearningHtml(action)}</span></div><em>${this.escapeLearningHtml(status)}</em></div>`;
+    }).join('');
+    const reflectionChapter = chaptersDone >= 5 ? 5 : clamp(chaptersDone + 1, 1, 5);
+    const reflection = CHAPTER_LEARNING[reflectionChapter];
+    const reflectionText = reflection ? reflection.reflection : 'ما المهارة التي تعلمتها اليوم؟';
+    body.innerHTML = `
+      <section class="learning-section">
+        <h4>${hero} — ${this.escapeLearningHtml(stage.label)} • ${this.escapeLearningHtml(track.name)}</h4>
+        <div class="learning-kpis">
+          <div><b>${chaptersDone}/5</b><span>فصول مكتملة</span></div>
+          <div><b>${summary.accuracy}%</b><span>دقة التعلم</span></div>
+          <div><b>${summary.correct}/${summary.total}</b><span>إجابات صحيحة</span></div>
+          <div><b>${summary.hintsUsed}</b><span>تلميحات مستخدمة</span></div>
+        </div>
+      </section>
+      <section class="learning-section">
+        <h4>ناتج التعلم للمادة المختارة</h4>
+        <p>${this.escapeLearningHtml(track.outcome)}</p>
+        ${skillRows}
+        <p><small>داخل اللعبة: ${this.escapeLearningHtml(track.storyUse)}</small></p>
+      </section>
+      <section class="learning-section">
+        <h4>المواد التي مارستها فعلياً</h4>
+        ${practicedRows}
+      </section>
+      <section class="learning-section">
+        <h4>مهام الفصول التطبيقية</h4>
+        ${chapterRows}
+      </section>
+      <section class="learning-section">
+        <h4>تأمل ونقل التعلم</h4>
+        <p>${this.escapeLearningHtml(reflectionText)}</p>
+        <p><small>الخطوة التالية المقترحة: ${this.escapeLearningHtml(typeof nextLearningSuggestion === 'function' ? nextLearningSuggestion() : 'تابع الفصول بالترتيب.')}</small></p>
+      </section>`;
+  }
+
+  openLearningJournal(from = 'playing') {
+    if (this.learningOpen || this.subjectOpen || this.mapOpen || !this.el.learning) return;
+    if (from === 'menu') {
+      if (state.phase !== 'menu') return;
+      this.learningReturn = 'menu';
+    } else if (from === 'result') {
+      if (state.phase !== 'result') return;
+      this.learningReturn = 'result';
+      if (this.el.result) this.el.result.classList.add('hidden');
+    } else if (from === 'pause') {
+      if (state.phase !== 'paused') return;
+      this.learningReturn = 'pause';
+      if (this.el.pause) this.el.pause.classList.add('hidden');
+    } else {
+      if (state.phase !== 'playing') return;
+      this.learningReturn = 'playing';
+      state.pausedFrom = 'playing';
+      state.phase = 'paused';
+      this.clearInput();
+      if (GAME.player) GAME.player.releaseLockForUI();
+      if (this.el.pause) this.el.pause.classList.add('hidden');
+    }
+    this.learningOpen = true;
+    this.renderLearningJournal();
+    this.el.learning.classList.remove('hidden');
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  closeLearningJournal() {
+    if (!this.learningOpen) return;
+    this.learningOpen = false;
+    if (this.el.learning) this.el.learning.classList.add('hidden');
+    if (this.learningReturn === 'playing') {
+      state.phase = 'playing';
+      this.clearInput();
+      if (GAME.player) {
+        GAME.player.suppressPauseUnlock = false;
+        GAME.player.requestLock();
+      }
+    } else if (this.learningReturn === 'pause') {
+      state.phase = 'paused';
+      if (this.el.pause) this.el.pause.classList.remove('hidden');
+      this.updatePauseClock();
+    } else if (this.learningReturn === 'result') {
+      state.phase = 'result';
+      if (this.el.result) this.el.result.classList.remove('hidden');
+    }
+    this.learningReturn = 'play';
+    this.syncLearningPreview();
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  async copyLearningReport() {
+    const text = typeof buildLearningReportText === 'function' ? buildLearningReportText() : '';
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      toast('تم نسخ تقرير التعلم', 'success');
+      return;
+    } catch (err) {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy');
+        toast('تم نسخ تقرير التعلم', 'success');
+      } catch (copyErr) {
+        toast('تعذر النسخ — استخدم زر التنزيل', 'danger');
+      }
+      area.remove();
+    }
+  }
+
+  downloadLearningReport() {
+    const text = typeof buildLearningReportText === 'function' ? buildLearningReportText() : '';
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'shadows-city-learning-report.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 800);
+    toast('تم تنزيل تقرير التعلم', 'success');
+  }
+
+  renderResultLearning() {
+    const box = this.el.resultLearning;
+    if (!box) return;
+    const summary = typeof learningSummary === 'function'
+      ? learningSummary()
+      : { total: 0, correct: 0, wrong: 0, accuracy: 0, hintsUsed: 0, mastered: [], inProgress: [], practiced: [] };
+    const masteredText = summary.mastered.length
+      ? summary.mastered.map((item) => `${trackForSubject(item.subject).name}: ${item.skill}`).join('، ')
+      : 'لم تُتقن مهارة بعد — واصل التدرب أو استخدم التلميحات.';
+    const practicedText = summary.practiced.length
+      ? summary.practiced.map((item) => `${item.name} ${item.accuracy}%`).join(' • ')
+      : 'لا توجد محاولات بعد.';
+    const suggestion = typeof nextLearningSuggestion === 'function' ? nextLearningSuggestion() : '';
+    box.innerHTML = `
+      <h3>تقرير التعلم المختصر</h3>
+      <p>دقة التعلم ${summary.accuracy}% (${summary.correct} صحيحة من ${summary.total}) • تلميحات: ${summary.hintsUsed}</p>
+      <p><b>المواد الممارسة:</b> ${this.escapeLearningHtml(practicedText)}</p>
+      <p><b>مهارات وصلت للإتقان:</b> ${this.escapeLearningHtml(masteredText)}</p>
+      <p class="learning-next">${this.escapeLearningHtml(suggestion)}</p>`;
+  }
+
   /* --------------------------- خريطة المدينة الكاملة --------------------------- */
   openMap(from = 'playing') {
-    if (this.mapOpen || !this.el.mapOverlay) return;
+    if (this.mapOpen || this.learningOpen || this.subjectOpen || !this.el.mapOverlay) return;
     if (from === 'pause') {
       if (state.phase !== 'paused') return;
       this.mapReturn = 'pause';
@@ -14561,7 +15570,7 @@ class HUDSystem {
   }
 
   openPause() {
-    if (this.subjectOpen) return;
+    if (this.subjectOpen || this.learningOpen) return;
     if (state.phase !== 'playing') return;
     state.pausedFrom = 'playing';
     state.phase = 'paused';
@@ -14573,7 +15582,7 @@ class HUDSystem {
   }
 
   resumeGame() {
-    if (this.subjectOpen) return;
+    if (this.subjectOpen || this.learningOpen) return;
     if (state.phase !== 'paused') return;
     if (this.el.pause) this.el.pause.classList.add('hidden');
     state.phase = 'playing';
@@ -14587,7 +15596,7 @@ class HUDSystem {
 
   /* ------------------------------- اختيار المادة ------------------------------- */
   openSubjectPicker(fromResult = false) {
-    if (this.subjectOpen) return;
+    if (this.subjectOpen || this.learningOpen) return;
     if (fromResult) {
       if (state.phase !== 'result') return;
       this.subjectReturn = 'result';
@@ -14670,6 +15679,8 @@ class HUDSystem {
   showResult(win) {
     state.phase = 'result';
     this.mapOpen = false;
+    this.learningOpen = false;
+    if (this.el.learning) this.el.learning.classList.add('hidden');
     if (this.el.mapOverlay) this.el.mapOverlay.classList.add('hidden');
     if (this.el.quiz) this.el.quiz.classList.add('hidden');
     if (this.el.pause) this.el.pause.classList.add('hidden');
@@ -14689,7 +15700,7 @@ class HUDSystem {
       ['البطل', characterDisplayName(state.activeKey)],
       ['المرحلة', stageForGrade(state.grade).label],
       ['الكائنات', String(state.kills)],
-      ['الدقة', `${accuracy}%`],
+      ['دقة التصويب', `${accuracy}%`],
       ['الشظايا الإضافية', `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],
       ['أفضل تتابع', `×${state.bestStreak}`]
     ];
@@ -14720,6 +15731,7 @@ class HUDSystem {
         this.el.resultStats.appendChild(box);
       }
     }
+    this.renderResultLearning();
     if (this.el.resultSubjectBtn) this.el.resultSubjectBtn.textContent = 'تغيير المادة وإعادة المحاولة';
     if (this.el.result) this.el.result.classList.remove('hidden');
     document.body.classList.remove('locked');
@@ -14956,6 +15968,8 @@ function startGame(charKey) {
     GAME.hud.refreshCharacterUI();
   }
 
+  if (typeof resetLearningState === 'function') resetLearningState();
+
   if (GAME.chapters) GAME.chapters.start();
 
   if (GAME.audio) {
@@ -14964,7 +15978,7 @@ function startGame(charKey) {
   }
   setTimeout(() => {
     if (state.phase === 'playing') {
-      toast('تحرك بحذر. الفصول الخمسة بانتظارك — اضغط M لخريطة المدينة الكاملة.', 'success');
+      toast('تحرك بحذر. الفصول الخمسة بانتظارك — اضغط M للخريطة وL لسجل التعلم.', 'success');
       if (!document.pointerLockElement) {
         toast('انقر على الشاشة لتفعيل التحكم بالكاميرا', 'amber');
       }
@@ -15146,6 +16160,7 @@ function animate() {
 async function boot() {
   try {
     applyUiQuality(SETTINGS.quality);
+    applyCalmMode();
     setLoading('تجهيز واجهة المستخدم والخطوط العربية...', 4);
     await Promise.race([document.fonts.ready, wait(2600)]);
     await yieldFrame();

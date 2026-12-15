@@ -21,6 +21,10 @@ function applyUiQuality(quality) {
   if (document.body) document.body.dataset.quality = quality;
 }
 
+function applyCalmMode() {
+  if (document.body) document.body.dataset.calm = SETTINGS.calmMode ? 'true' : 'false';
+}
+
 function streetLightCountForQuality(quality) {
   return quality === 'low' ? 2 : quality === 'high' ? 8 : 5;
 }
@@ -527,19 +531,20 @@ class WeatherSystem {
   }
 
   triggerLightning() {
-    this.flash = 1;
-    this.timer = rand(20, 42);
-    if (GAME.audio) GAME.audio.thunder();
+    this.flash = SETTINGS.calmMode ? 0.16 : 1;
+    this.timer = SETTINGS.calmMode ? rand(34, 60) : rand(20, 42);
+    if (GAME.audio && !SETTINGS.calmMode) GAME.audio.thunder();
   }
 
   update(dt, playerPos, time) {
     this.time = time;
     this.flash *= Math.exp(-5.2 * dt);
+    if (SETTINGS.calmMode) this.flash = Math.min(this.flash, 0.16);
     if (this.flash < 0.003) this.flash = 0;
     if (GAME.skyUniforms) GAME.skyUniforms.uFlash.value = this.flash * 0.9;
-    if (GAME.moonLight) GAME.moonLight.intensity = 1.15 + this.flash * 3.2;
+    if (GAME.moonLight) GAME.moonLight.intensity = 1.15 + this.flash * (SETTINGS.calmMode ? 0.5 : 3.2);
     if (GAME.skyUniforms) GAME.skyUniforms.uTime.value = time;
-    this.lightningEl.style.opacity = String(this.flash * 0.6);
+    this.lightningEl.style.opacity = String(this.flash * (SETTINGS.calmMode ? 0.08 : 0.6));
 
     this.timer -= dt;
     if (this.timer <= 0) this.triggerLightning();

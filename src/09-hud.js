@@ -18,6 +18,12 @@ class HUDSystem {
       startAge: $('start-age'),
       startGrade: $('start-grade'),
       startStageAge: $('start-stage-age'),
+      startLearningSubject: $('start-learning-subject'),
+      startLearningOutcome: $('start-learning-outcome'),
+      startLearningSkills: $('start-learning-skills'),
+      startLearningStory: $('start-learning-story'),
+      startLearningBtn: $('start-learning-btn'),
+      startCalmToggle: $('start-calm-toggle'),
       menuClock: $('menu-clock'),
 
       hud: $('hud'),
@@ -48,6 +54,7 @@ class HUDSystem {
       mapSubtitle: $('map-subtitle'),
       mapClose: $('map-close'),
       pauseMapBtn: $('pause-map-btn'),
+      pauseLearningBtn: $('pause-learning-btn'),
       hudSubject: $('hud-subject'),
       hudPoints: $('hud-points'),
       hudStreak: $('hud-streak'),
@@ -101,20 +108,29 @@ class HUDSystem {
       subjectClose: $('subject-close'),
       subjectConfirm: $('subject-confirm'),
 
+      learning: $('learning-overlay'),
+      learningBody: $('learning-body'),
+      learningClose: $('learning-close'),
+      learningCopyBtn: $('learning-copy-btn'),
+      learningDownloadBtn: $('learning-download-btn'),
+
       result: $('result-overlay'),
       resultPanel: document.querySelector('.result-panel'),
       resultKicker: $('result-kicker'),
       resultTitle: $('result-title'),
       resultDesc: $('result-desc'),
       resultStats: $('result-stats'),
+      resultLearning: $('result-learning'),
       resultQuote: $('result-quote'),
       retryBtn: $('retry-btn'),
+      resultLearningBtn: $('result-learning-btn'),
       resultSubjectBtn: $('result-subject-btn'),
 
       sensRange: $('sens-range'),
       volRange: $('vol-range'),
       qualitySelect: $('quality-select'),
-      shakeToggle: $('shake-toggle')
+      shakeToggle: $('shake-toggle'),
+      calmToggle: $('calm-toggle')
     };
 
     this.minimapCtx = this.el.minimap ? this.el.minimap.getContext('2d') : null;
@@ -126,6 +142,8 @@ class HUDSystem {
     this.pendingSubject = 'mixed';
     this.subjectOpen = false;
     this.subjectReturn = 'play';
+    this.learningOpen = false;
+    this.learningReturn = 'play';
     this.started = false;
     this._hitTimer = 0;
     this._switchTimer = 0;
@@ -151,6 +169,8 @@ class HUDSystem {
     this.bindEvents();
     this.bindSettings();
     this.syncSettingsControls();
+    this.syncLearningPreview();
+    this.syncCalmMode();
     this.updateClock();
     setInterval(() => this.updateClock(), 20000);
     this.refreshCharacterUI();
@@ -210,6 +230,7 @@ class HUDSystem {
     this.markSubject(this.el.subjectGrid, this.pendingSubject);
     this.buildAgeOptions();
     this.syncStageUI();
+    this.syncLearningPreview();
     this.syncNameInput();
     this.syncNameCards();
   }
@@ -234,6 +255,35 @@ class HUDSystem {
       this.el.startAge.value = String(stage.age);
     }
     if (this.el.hudStage) this.el.hudStage.textContent = stage.label;
+  }
+
+  syncLearningPreview() {
+    const track = typeof trackForSubject === 'function' ? trackForSubject(state.subject) : null;
+    if (!track) return;
+    if (this.el.startLearningSubject) this.el.startLearningSubject.textContent = track.name;
+    if (this.el.startLearningOutcome) this.el.startLearningOutcome.textContent = track.outcome;
+    if (this.el.startLearningStory) this.el.startLearningStory.textContent = `داخل اللعبة: ${track.storyUse}`;
+    if (this.el.startLearningSkills) {
+      this.el.startLearningSkills.innerHTML = '';
+      for (const skill of track.skills || []) {
+        const chip = document.createElement('span');
+        chip.textContent = skill;
+        this.el.startLearningSkills.appendChild(chip);
+      }
+    }
+  }
+
+  syncCalmMode() {
+    if (typeof applyCalmMode === 'function') applyCalmMode();
+    if (this.el.startCalmToggle) this.el.startCalmToggle.checked = !!SETTINGS.calmMode;
+    if (this.el.calmToggle) this.el.calmToggle.checked = !!SETTINGS.calmMode;
+  }
+
+  setCalmMode(enabled, silent = false) {
+    SETTINGS.calmMode = !!enabled;
+    saveSettings();
+    this.syncCalmMode();
+    if (!silent) toast(SETTINGS.calmMode ? 'وضع التهدئة مفعّل — وقت أطول ووميض أقل' : 'وضع التهدئة متوقف', 'success');
   }
 
   syncNameCards() {
@@ -264,6 +314,7 @@ class HUDSystem {
     state.age = stage.age;
     state.grade = stage.grade;
     this.syncStageUI();
+    this.syncLearningPreview();
     if (typeof resetQuestionState === 'function') resetQuestionState();
     if (persist) this.persistIdentity();
     this.refreshCharacterUI();
@@ -323,6 +374,7 @@ class HUDSystem {
     this.pendingSubject = key;
     this.markSubject(this.el.startSubjectGrid, key);
     this.markSubject(this.el.subjectGrid, key);
+    this.syncLearningPreview();
     if (persist) {
       try { sessionStorage.setItem('shadows-city-subject', key); } catch (err) { /* ignore */ }
     }
@@ -384,6 +436,13 @@ class HUDSystem {
       this.el.startBtn.addEventListener('click', () => this.beginMission());
     }
 
+    if (this.el.startLearningBtn) {
+      this.el.startLearningBtn.addEventListener('click', () => this.openLearningJournal('menu'));
+    }
+    if (this.el.startCalmToggle) {
+      this.el.startCalmToggle.addEventListener('change', () => this.setCalmMode(this.el.startCalmToggle.checked));
+    }
+
     if (this.el.muteBtn) {
       this.el.muteBtn.addEventListener('click', () => {
         if (!GAME.audio) return;
@@ -397,6 +456,7 @@ class HUDSystem {
 
     if (this.el.resumeBtn) this.el.resumeBtn.addEventListener('click', () => this.resumeGame());
     if (this.el.pauseMapBtn) this.el.pauseMapBtn.addEventListener('click', () => this.openMap('pause'));
+    if (this.el.pauseLearningBtn) this.el.pauseLearningBtn.addEventListener('click', () => this.openLearningJournal('pause'));
     if (this.el.pauseSubjectBtn) this.el.pauseSubjectBtn.addEventListener('click', () => this.openSubjectPicker());
     if (this.el.restartBtn) this.el.restartBtn.addEventListener('click', () => {
       if (GAME.audio) GAME.audio.uiClick();
@@ -405,6 +465,15 @@ class HUDSystem {
 
     if (this.el.subjectClose) this.el.subjectClose.addEventListener('click', () => this.closeSubjectPicker(false));
     if (this.el.subjectConfirm) this.el.subjectConfirm.addEventListener('click', () => this.confirmSubject());
+    if (this.el.learningClose) this.el.learningClose.addEventListener('click', () => this.closeLearningJournal());
+    if (this.el.learningCopyBtn) this.el.learningCopyBtn.addEventListener('click', () => this.copyLearningReport());
+    if (this.el.learningDownloadBtn) this.el.learningDownloadBtn.addEventListener('click', () => this.downloadLearningReport());
+    if (this.el.resultLearningBtn) this.el.resultLearningBtn.addEventListener('click', () => this.openLearningJournal('result'));
+    if (this.el.learning) {
+      this.el.learning.addEventListener('mousedown', (e) => {
+        if (e.target === this.el.learning) this.closeLearningJournal();
+      });
+    }
 
     if (this.el.mapClose) this.el.mapClose.addEventListener('click', () => this.closeMap());
     if (this.el.mapOverlay) {
@@ -439,6 +508,12 @@ class HUDSystem {
 
     // التقاط Escape قبل معالج اللاعب لكي لا يُغلق اختيار المادة ويستأنف اللعب فجأة
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' && this.learningOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.closeLearningJournal();
+        return;
+      }
       if (e.code === 'Escape' && this.subjectOpen) {
         e.preventDefault();
         e.stopPropagation();
@@ -482,6 +557,9 @@ class HUDSystem {
         saveSettings();
       });
     }
+    if (this.el.calmToggle) {
+      this.el.calmToggle.addEventListener('change', () => this.setCalmMode(this.el.calmToggle.checked));
+    }
   }
 
   syncSettingsControls() {
@@ -489,6 +567,8 @@ class HUDSystem {
     if (this.el.volRange) this.el.volRange.value = String(SETTINGS.volume);
     if (this.el.qualitySelect) this.el.qualitySelect.value = SETTINGS.quality;
     if (this.el.shakeToggle) this.el.shakeToggle.checked = SETTINGS.shake;
+    if (this.el.calmToggle) this.el.calmToggle.checked = !!SETTINGS.calmMode;
+    if (this.el.startCalmToggle) this.el.startCalmToggle.checked = !!SETTINGS.calmMode;
     if (this.el.muteBtn && GAME.audio) {
       this.el.muteBtn.classList.toggle('muted', GAME.audio.muted);
       this.el.muteBtn.textContent = GAME.audio.muted ? '⊗' : '◉';
@@ -512,6 +592,8 @@ class HUDSystem {
     this.setStartCharacter(this.menuCharacter, false);
     this.setSubject(this.pendingSubject, false);
     this.syncStageUI();
+    this.syncLearningPreview();
+    this.syncCalmMode();
     this.syncNameCards();
     this.syncNameInput();
   }
@@ -1074,9 +1156,196 @@ class HUDSystem {
     }
   }
 
+  /* --------------------------- سجل التعلم والتقرير --------------------------- */
+  escapeLearningHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  learningChapterName(chapter) {
+    const names = { 1: 'المبنى الإداري', 2: 'المستشفى', 3: 'البيت المهجور', 4: 'المدرسة', 5: 'فيلا 13' };
+    const site = GAME.chapters && GAME.chapters.byChapter ? GAME.chapters.byChapter[chapter] : null;
+    return (site && site.name) || names[chapter] || `الفصل ${chapter}`;
+  }
+
+  renderLearningJournal() {
+    const body = this.el.learningBody;
+    if (!body) return;
+    const summary = typeof learningSummary === 'function'
+      ? learningSummary()
+      : { total: 0, correct: 0, wrong: 0, accuracy: 0, hintsUsed: 0, mastered: [], inProgress: [], practiced: [], chaptersMastered: [] };
+    const track = trackForSubject(state.subject);
+    const stage = stageForGrade(state.grade);
+    const hero = this.escapeLearningHtml(characterDisplayName(state.activeKey));
+    const chaptersDone = clamp(state.chaptersDone || 0, 0, 5);
+    const skillRows = (track.skills || []).map((skill) => {
+      const rec = typeof learningState !== 'undefined' ? learningState.bySkill[skillKey(state.subject, skill)] : null;
+      const level = typeof learningSkillLevel === 'function' ? learningSkillLevel(state.subject, skill) : 0;
+      const pct = Math.round((level / 3) * 100);
+      const detail = rec ? `${rec.correct} صح • ${rec.wrong} خطأ` : 'لم تبدأ بعد';
+      return `<div class="skill-row"><span>${this.escapeLearningHtml(skill)}</span><span class="skill-bar"><i style="width:${pct}%"></i></span><small>${this.escapeLearningHtml(learningSkillLevelLabel(level))} — ${this.escapeLearningHtml(detail)}</small></div>`;
+    }).join('');
+    const practicedRows = summary.practiced.length
+      ? summary.practiced.map((item) => `<div class="skill-row"><span>${this.escapeLearningHtml(item.name)}</span><span class="skill-bar"><i style="width:${item.accuracy}%"></i></span><small>${item.correct}/${item.attempts} صح (${item.accuracy}%)</small></div>`).join('')
+      : '<p>لم تحل أسئلة بعد في هذه الجلسة. حلّ محطة بيانات أو فعّل ختم فصل لبدء السجل.</p>';
+    const chapterRows = [1, 2, 3, 4, 5].map((chapter) => {
+      const def = CHAPTER_LEARNING[chapter] || {};
+      const done = chapter <= chaptersDone || summary.chaptersMastered.includes(chapter);
+      const current = state.chapter === chapter && !done;
+      const locked = chapter > chaptersDone + 1 && !done;
+      const status = done ? 'مكتمل' : current ? 'الفصل الحالي' : locked ? 'مغلق' : 'التالي';
+      const cls = done ? 'done' : locked ? 'locked' : '';
+      const action = def.reflectionOnly ? 'تأمل ختامي بعد الزعيم' : (def.skill || 'مهارة تطبيقية');
+      return `<div class="chapter-row ${cls}"><span class="chapter-num">0${chapter}</span><div><b>${this.escapeLearningHtml(this.learningChapterName(chapter))}</b><br><span>${this.escapeLearningHtml(action)}</span></div><em>${this.escapeLearningHtml(status)}</em></div>`;
+    }).join('');
+    const reflectionChapter = chaptersDone >= 5 ? 5 : clamp(chaptersDone + 1, 1, 5);
+    const reflection = CHAPTER_LEARNING[reflectionChapter];
+    const reflectionText = reflection ? reflection.reflection : 'ما المهارة التي تعلمتها اليوم؟';
+    body.innerHTML = `
+      <section class="learning-section">
+        <h4>${hero} — ${this.escapeLearningHtml(stage.label)} • ${this.escapeLearningHtml(track.name)}</h4>
+        <div class="learning-kpis">
+          <div><b>${chaptersDone}/5</b><span>فصول مكتملة</span></div>
+          <div><b>${summary.accuracy}%</b><span>دقة التعلم</span></div>
+          <div><b>${summary.correct}/${summary.total}</b><span>إجابات صحيحة</span></div>
+          <div><b>${summary.hintsUsed}</b><span>تلميحات مستخدمة</span></div>
+        </div>
+      </section>
+      <section class="learning-section">
+        <h4>ناتج التعلم للمادة المختارة</h4>
+        <p>${this.escapeLearningHtml(track.outcome)}</p>
+        ${skillRows}
+        <p><small>داخل اللعبة: ${this.escapeLearningHtml(track.storyUse)}</small></p>
+      </section>
+      <section class="learning-section">
+        <h4>المواد التي مارستها فعلياً</h4>
+        ${practicedRows}
+      </section>
+      <section class="learning-section">
+        <h4>مهام الفصول التطبيقية</h4>
+        ${chapterRows}
+      </section>
+      <section class="learning-section">
+        <h4>تأمل ونقل التعلم</h4>
+        <p>${this.escapeLearningHtml(reflectionText)}</p>
+        <p><small>الخطوة التالية المقترحة: ${this.escapeLearningHtml(typeof nextLearningSuggestion === 'function' ? nextLearningSuggestion() : 'تابع الفصول بالترتيب.')}</small></p>
+      </section>`;
+  }
+
+  openLearningJournal(from = 'playing') {
+    if (this.learningOpen || this.subjectOpen || this.mapOpen || !this.el.learning) return;
+    if (from === 'menu') {
+      if (state.phase !== 'menu') return;
+      this.learningReturn = 'menu';
+    } else if (from === 'result') {
+      if (state.phase !== 'result') return;
+      this.learningReturn = 'result';
+      if (this.el.result) this.el.result.classList.add('hidden');
+    } else if (from === 'pause') {
+      if (state.phase !== 'paused') return;
+      this.learningReturn = 'pause';
+      if (this.el.pause) this.el.pause.classList.add('hidden');
+    } else {
+      if (state.phase !== 'playing') return;
+      this.learningReturn = 'playing';
+      state.pausedFrom = 'playing';
+      state.phase = 'paused';
+      this.clearInput();
+      if (GAME.player) GAME.player.releaseLockForUI();
+      if (this.el.pause) this.el.pause.classList.add('hidden');
+    }
+    this.learningOpen = true;
+    this.renderLearningJournal();
+    this.el.learning.classList.remove('hidden');
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  closeLearningJournal() {
+    if (!this.learningOpen) return;
+    this.learningOpen = false;
+    if (this.el.learning) this.el.learning.classList.add('hidden');
+    if (this.learningReturn === 'playing') {
+      state.phase = 'playing';
+      this.clearInput();
+      if (GAME.player) {
+        GAME.player.suppressPauseUnlock = false;
+        GAME.player.requestLock();
+      }
+    } else if (this.learningReturn === 'pause') {
+      state.phase = 'paused';
+      if (this.el.pause) this.el.pause.classList.remove('hidden');
+      this.updatePauseClock();
+    } else if (this.learningReturn === 'result') {
+      state.phase = 'result';
+      if (this.el.result) this.el.result.classList.remove('hidden');
+    }
+    this.learningReturn = 'play';
+    this.syncLearningPreview();
+    if (GAME.audio) GAME.audio.uiClick();
+  }
+
+  async copyLearningReport() {
+    const text = typeof buildLearningReportText === 'function' ? buildLearningReportText() : '';
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(text);
+      toast('تم نسخ تقرير التعلم', 'success');
+      return;
+    } catch (err) {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand('copy');
+        toast('تم نسخ تقرير التعلم', 'success');
+      } catch (copyErr) {
+        toast('تعذر النسخ — استخدم زر التنزيل', 'danger');
+      }
+      area.remove();
+    }
+  }
+
+  downloadLearningReport() {
+    const text = typeof buildLearningReportText === 'function' ? buildLearningReportText() : '';
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'shadows-city-learning-report.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 800);
+    toast('تم تنزيل تقرير التعلم', 'success');
+  }
+
+  renderResultLearning() {
+    const box = this.el.resultLearning;
+    if (!box) return;
+    const summary = typeof learningSummary === 'function'
+      ? learningSummary()
+      : { total: 0, correct: 0, wrong: 0, accuracy: 0, hintsUsed: 0, mastered: [], inProgress: [], practiced: [] };
+    const masteredText = summary.mastered.length
+      ? summary.mastered.map((item) => `${trackForSubject(item.subject).name}: ${item.skill}`).join('، ')
+      : 'لم تُتقن مهارة بعد — واصل التدرب أو استخدم التلميحات.';
+    const practicedText = summary.practiced.length
+      ? summary.practiced.map((item) => `${item.name} ${item.accuracy}%`).join(' • ')
+      : 'لا توجد محاولات بعد.';
+    const suggestion = typeof nextLearningSuggestion === 'function' ? nextLearningSuggestion() : '';
+    box.innerHTML = `
+      <h3>تقرير التعلم المختصر</h3>
+      <p>دقة التعلم ${summary.accuracy}% (${summary.correct} صحيحة من ${summary.total}) • تلميحات: ${summary.hintsUsed}</p>
+      <p><b>المواد الممارسة:</b> ${this.escapeLearningHtml(practicedText)}</p>
+      <p><b>مهارات وصلت للإتقان:</b> ${this.escapeLearningHtml(masteredText)}</p>
+      <p class="learning-next">${this.escapeLearningHtml(suggestion)}</p>`;
+  }
+
   /* --------------------------- خريطة المدينة الكاملة --------------------------- */
   openMap(from = 'playing') {
-    if (this.mapOpen || !this.el.mapOverlay) return;
+    if (this.mapOpen || this.learningOpen || this.subjectOpen || !this.el.mapOverlay) return;
     if (from === 'pause') {
       if (state.phase !== 'paused') return;
       this.mapReturn = 'pause';
@@ -1431,7 +1700,7 @@ class HUDSystem {
   }
 
   openPause() {
-    if (this.subjectOpen) return;
+    if (this.subjectOpen || this.learningOpen) return;
     if (state.phase !== 'playing') return;
     state.pausedFrom = 'playing';
     state.phase = 'paused';
@@ -1443,7 +1712,7 @@ class HUDSystem {
   }
 
   resumeGame() {
-    if (this.subjectOpen) return;
+    if (this.subjectOpen || this.learningOpen) return;
     if (state.phase !== 'paused') return;
     if (this.el.pause) this.el.pause.classList.add('hidden');
     state.phase = 'playing';
@@ -1457,7 +1726,7 @@ class HUDSystem {
 
   /* ------------------------------- اختيار المادة ------------------------------- */
   openSubjectPicker(fromResult = false) {
-    if (this.subjectOpen) return;
+    if (this.subjectOpen || this.learningOpen) return;
     if (fromResult) {
       if (state.phase !== 'result') return;
       this.subjectReturn = 'result';
@@ -1540,6 +1809,8 @@ class HUDSystem {
   showResult(win) {
     state.phase = 'result';
     this.mapOpen = false;
+    this.learningOpen = false;
+    if (this.el.learning) this.el.learning.classList.add('hidden');
     if (this.el.mapOverlay) this.el.mapOverlay.classList.add('hidden');
     if (this.el.quiz) this.el.quiz.classList.add('hidden');
     if (this.el.pause) this.el.pause.classList.add('hidden');
@@ -1559,7 +1830,7 @@ class HUDSystem {
       ['البطل', characterDisplayName(state.activeKey)],
       ['المرحلة', stageForGrade(state.grade).label],
       ['الكائنات', String(state.kills)],
-      ['الدقة', `${accuracy}%`],
+      ['دقة التصويب', `${accuracy}%`],
       ['الشظايا الإضافية', `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],
       ['أفضل تتابع', `×${state.bestStreak}`]
     ];
@@ -1590,6 +1861,7 @@ class HUDSystem {
         this.el.resultStats.appendChild(box);
       }
     }
+    this.renderResultLearning();
     if (this.el.resultSubjectBtn) this.el.resultSubjectBtn.textContent = 'تغيير المادة وإعادة المحاولة';
     if (this.el.result) this.el.result.classList.remove('hidden');
     document.body.classList.remove('locked');

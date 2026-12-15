@@ -70,12 +70,12 @@
 
       <section class="setup-panel">
         <div class="panel-head">
-          <span class="panel-kicker">إعداد المهمة</span>
+          <span class="panel-kicker" data-i18n="setup">إعداد المهمة</span>
           <span class="panel-id">OP. NIGHTFALL</span>
         </div>
 
         <div class="setup-block">
-          <div class="setup-title"><span>01</span> اختر البطل<span class="setup-hint" id="char-picked">المختار: جيسون — ولد</span></div>
+          <div class="setup-title"><span>01</span> <span data-i18n="hero">اختر البطل</span><span class="setup-hint" id="char-picked">المختار: جيسون — ولد</span></div>
           <div class="char-grid">
             <button class="char-card male selected" data-char="male" type="button">
               <div class="char-photo" id="photo-male"></div>
@@ -99,15 +99,15 @@
 
           <div class="identity-row">
             <label class="setup-field name-field" for="start-name">
-              <span>اسم الشخصية</span>
+              <span data-i18n="pName">اسم الشخصية</span>
               <input id="start-name" type="text" maxlength="18" placeholder="جيسون" autocomplete="off" spellcheck="false" dir="auto">
             </label>
             <label class="setup-field age-field" for="start-age">
-              <span>العمر — المرحلة المتوسطة فقط</span>
+              <span data-i18n="age">العمر والمرحلة الدراسية</span>
               <select id="start-age" aria-label="اختيار العمر"></select>
             </label>
             <div class="stage-chip" id="start-stage">
-              <span>المرحلة الدراسية</span>
+              <span data-i18n="stage">المرحلة الدراسية</span>
               <b id="start-grade">الأول متوسط</b>
               <small id="start-stage-age">عمر 12 سنة · المرحلة المتوسطة</small>
             </div>
@@ -115,7 +115,7 @@
         </div>
 
         <div class="setup-block">
-          <div class="setup-title"><span>02</span> مادة الألغاز<span class="setup-hint">أسئلة مناسبة لعمرك في كل المواد</span></div>
+          <div class="setup-title"><span>02</span> <span data-i18n="subjectTitle">مادة الألغاز</span><span class="setup-hint" data-i18n="subjectHint">أسئلة مناسبة لعمرك في كل المواد</span></div>
           <div class="subject-grid" id="start-subject-grid">
             <button class="subject-chip" data-subject="math" type="button"><i>∑</i><b>الرياضيات</b><small>MATH</small></button>
             <button class="subject-chip" data-subject="physics" type="button"><i>⚛</i><b>الفيزياء</b><small>PHYSICS</small></button>
@@ -131,24 +131,25 @@
 
         <div class="learning-preview" id="start-learning-preview">
           <div class="learning-preview-head">
-            <span>ناتج التعلم</span>
+            <span data-i18n="outcome">ناتج التعلم</span>
             <b id="start-learning-subject">الاختبار الشامل</b>
-            <button id="start-learning-btn" class="mini-link-btn" type="button">سجل التعلم</button>
+            <select id="lang-select-start" class="lang-select lang-mini" aria-label="Language"></select>
+            <button id="start-learning-btn" class="mini-link-btn" type="button" data-i18n="record">سجل التعلم</button>
           </div>
           <p id="start-learning-outcome">يدمج الطالب الرياضيات بوصفها لغة القياس مع بقية المواد في مهام قصصية متنوعة.</p>
           <div class="learning-skills" id="start-learning-skills"></div>
           <small id="start-learning-story"></small>
           <label class="calm-row" for="start-calm-toggle">
-            <span>وضع التهدئة</span>
+            <span data-i18n="calm">وضع التهدئة</span>
             <input type="checkbox" id="start-calm-toggle">
-            <em>وقت أطول للأسئلة وتقليل الوميض والأصوات المفاجئة</em>
+            <em data-i18n="calmDesc">وقت أطول للأسئلة وتقليل الوميض والأصوات المفاجئة</em>
           </label>
           <div class="age-note">أجواء ليلية متوترة مناسبة للمرحلة المتوسطة (12–14 سنة)؛ فعّل التهدئة عند الحاجة.</div>
         </div>
 
         <button id="start-btn" class="start-btn" type="button">
           <span class="start-btn-glow"></span>
-          <span class="start-btn-main">ابدأ المهمة</span>
+          <span class="start-btn-main" data-i18n="start">ابدأ المهمة</span>
           <span class="start-btn-sub">ENTER THE CITY</span>
           <span class="start-btn-arrow">←</span>
         </button>
@@ -184,7 +185,7 @@
     </div>
 
     <div class="objective-card glass">
-      <div class="obj-label"><span class="pulse-dot"></span> الفصل الحالي <em id="hud-stage">الأول متوسط</em></div>
+      <div class="obj-label"><span class="pulse-dot"></span> <span data-i18n="nowChapter">الفصل الحالي</span> <em id="hud-stage">الأول متوسط</em></div>
       <div class="obj-text" id="objective-text">ادخل المبنى الإداري وطهّر الموقع</div>
       <div class="obj-progress">
         <div class="shard-track" id="shard-track">
@@ -205,9 +206,9 @@
         <div class="map-open-hint">M</div>
       </div>
       <div class="edu-chips glass">
-        <div class="edu-chip"><span>المادة</span><b id="hud-subject">شامل</b></div>
-        <div class="edu-chip"><span>النقاط</span><b id="hud-points">0</b></div>
-        <div class="edu-chip"><span>التتابع</span><b id="hud-streak">×0</b></div>
+        <div class="edu-chip"><span data-i18n="subject">المادة</span><b id="hud-subject">شامل</b></div>
+        <div class="edu-chip"><span data-i18n="points">النقاط</span><b id="hud-points">0</b></div>
+        <div class="edu-chip"><span data-i18n="streak">التتابع</span><b id="hud-streak">×0</b></div>
       </div>
     </div>
   </div>
@@ -247,7 +248,7 @@
       </div>
       <div class="subject-pill glass">
         <span class="keycap">T</span>
-        <span>مادة الألغاز</span>
+        <span data-i18n="subjectTitle">مادة الألغاز</span>
         <b id="subject-pill-name">الاختبار الشامل</b>
       </div>
     </div>
@@ -288,6 +289,22 @@
     <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
   </div>
 
+  <div id="touch-controls" aria-hidden="true">
+    <div id="touch-joy"><div id="touch-nub"></div></div>
+    <div class="touch-cluster">
+      <button class="touch-btn" type="button" data-touch="map">خريطة</button>
+      <button class="touch-btn" type="button" data-touch="journal">سجل</button>
+      <button class="touch-btn" type="button" data-touch="pause">إيقاف</button>
+      <button class="touch-btn" type="button" data-touch="swap">تبديل</button>
+      <button class="touch-btn" type="button" data-touch="ability">قدرة</button>
+      <button class="touch-btn" type="button" data-touch="crouch">انخفاض</button>
+      <button class="touch-btn" type="button" data-touch="jump">قفز</button>
+      <button class="touch-btn" type="button" data-touch="aim">تصويب</button>
+      <button class="touch-btn big" type="button" data-touch="fire">إطلاق</button>
+      <button class="touch-btn wide" type="button" data-touch="interact">تفاعل E</button>
+    </div>
+  </div>
+
   <button id="mute-btn" class="icon-btn" type="button" title="كتم الصوت">◉</button>
   <div id="toast-stack"></div>
   <div id="damage-flash"></div>
@@ -318,7 +335,7 @@
       <h2 id="quiz-question">جارٍ فك التشفير...</h2>
       <div class="answer-grid" id="quiz-answers"></div>
       <div class="quiz-tools">
-        <button id="quiz-hint-btn" class="hint-btn" type="button">عرض تلميح</button>
+        <button id="quiz-hint-btn" class="hint-btn" type="button" data-i18n="hint">عرض تلميح</button>
         <span>التلميح لا يُحسب خطأً؛ استخدمه ثم فكّر في الخطوة التالية.</span>
       </div>
       <div class="quiz-hint hidden" id="quiz-hint"></div>
@@ -340,7 +357,7 @@
 <!-- ============================ SUBJECT PICKER ============================ -->
 <div id="subject-overlay" class="overlay hidden">
   <div class="modal glass-modal">
-    <div class="modal-head"><div><span class="panel-kicker">CHANGE PROTOCOL</span><h3>اختر مادة الألغاز</h3></div><button class="modal-close" id="subject-close" type="button">✕</button></div>
+    <div class="modal-head"><div><span class="panel-kicker">CHANGE PROTOCOL</span><h3 data-i18n="subjectTitle">اختر مادة الألغاز</h3></div><button class="modal-close" id="subject-close" type="button">✕</button></div>
     <p class="modal-desc">تُطبَّق المادة على جميع الألغاز التعليمية القادمة. الوضع الشامل يخلط كل المواد ويمنح مكافآت أعلى.</p>
     <div class="subject-grid modal-grid" id="modal-subject-grid"></div>
     <div class="modal-foot"><span>اضغط <b>T</b> في أي وقت أثناء اللعب.</span><button id="subject-confirm" class="small-btn" type="button">تأكيد</button></div>
@@ -351,7 +368,7 @@
 <div id="learning-overlay" class="overlay hidden">
   <div class="modal learning-modal glass-modal">
     <div class="modal-head">
-      <div><span class="panel-kicker">LEARNING EVIDENCE</span><h3>سجل التعلم ونواتج التعلم</h3></div>
+      <div><span class="panel-kicker">LEARNING EVIDENCE</span><h3 data-i18n="journal">سجل التعلم</h3></div>
       <button class="modal-close" id="learning-close" type="button" aria-label="إغلاق سجل التعلم">✕</button>
     </div>
     <div id="learning-body"></div>
@@ -366,27 +383,28 @@
 <!-- ============================ PAUSE ============================ -->
 <div id="pause-overlay" class="overlay hidden">
   <div class="modal pause-modal glass-modal">
-    <div class="modal-head"><div><span class="panel-kicker">SYSTEM PAUSED</span><h3>توقف مؤقت</h3></div><span class="pause-clock" id="pause-clock">00:00</span></div>
+    <div class="modal-head"><div><span class="panel-kicker">SYSTEM PAUSED</span><h3 data-i18n="paused">توقف مؤقت</h3></div><span class="pause-clock" id="pause-clock">00:00</span></div>
     <div class="pause-grid">
       <div class="pause-col">
-        <button id="resume-btn" class="wide-btn primary" type="button">متابعة اللعب <span>ESC</span></button>
-        <button id="pause-map-btn" class="wide-btn" type="button">خريطة المدينة <span>M</span></button>
-        <button id="pause-learning-btn" class="wide-btn" type="button">سجل التعلم والتقرير <span>L</span></button>
-        <button id="pause-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
-        <button id="restart-btn" class="wide-btn danger" type="button">إعادة بدء المهمة</button>
+        <button id="resume-btn" class="wide-btn primary" type="button"><span data-i18n="resume">متابعة اللعب</span> <span>ESC</span></button>
+        <button id="pause-map-btn" class="wide-btn" type="button"><span data-i18n="map">خريطة المدينة</span> <span>M</span></button>
+        <button id="pause-learning-btn" class="wide-btn" type="button"><span data-i18n="journalReport">سجل التعلم والتقرير</span> <span>L</span></button>
+        <button id="pause-subject-btn" class="wide-btn" type="button"><span data-i18n="changeSubject">تغيير مادة الألغاز</span></button>
+        <button id="restart-btn" class="wide-btn danger" type="button"><span data-i18n="restart">إعادة بدء المهمة</span></button>
       </div>
       <div class="pause-col settings">
-        <label class="setting-row"><span>حساسية التصويب</span><input type="range" id="sens-range" min="0.3" max="2" step="0.05" value="1"></label>
-        <label class="setting-row"><span>مستوى الصوت</span><input type="range" id="vol-range" min="0" max="1" step="0.05" value="0.75"></label>
-        <label class="setting-row"><span>جودة الرسوميات</span>
+        <label class="setting-row"><span data-i18n="sensitivity">حساسية التصويب</span><input type="range" id="sens-range" min="0.3" max="2" step="0.05" value="1"></label>
+        <label class="setting-row"><span data-i18n="volume">مستوى الصوت</span><input type="range" id="vol-range" min="0" max="1" step="0.05" value="0.75"></label>
+        <label class="setting-row"><span data-i18n="language">اللغة</span><select id="lang-select-pause" class="lang-select" aria-label="Language"></select></label>
+        <label class="setting-row"><span data-i18n="quality">جودة الرسوميات</span>
           <select id="quality-select">
             <option value="balanced">متوازنة — Bloom</option>
             <option value="high">عالية — Bloom + SSAO</option>
             <option value="low">منخفضة — أداء أقصى</option>
           </select>
         </label>
-        <label class="setting-row toggle-row"><span>الاهتزاز السينمائي للكاميرا</span><input type="checkbox" id="shake-toggle" checked></label>
-        <label class="setting-row toggle-row"><span>وضع التهدئة</span><input type="checkbox" id="calm-toggle"></label>
+        <label class="setting-row toggle-row"><span data-i18n="shake">الاهتزاز السينمائي للكاميرا</span><input type="checkbox" id="shake-toggle" checked></label>
+        <label class="setting-row toggle-row"><span data-i18n="calm">وضع التهدئة</span><input type="checkbox" id="calm-toggle"></label>
         <div class="settings-note">تُطبق الجودة ووضع التهدئة فوراً. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.</div>
       </div>
     </div>
@@ -440,8 +458,8 @@
     <div class="result-stats" id="result-stats"></div>
     <div class="result-line"></div>
     <div class="result-actions">
-      <button id="retry-btn" class="wide-btn primary" type="button">محاولة جديدة</button>
-      <button id="result-learning-btn" class="wide-btn" type="button">سجل التعلم والتقرير</button>
+      <button id="retry-btn" class="wide-btn primary" type="button"><span data-i18n="retry">محاولة جديدة</span></button>
+      <button id="result-learning-btn" class="wide-btn" type="button"><span data-i18n="journalReport">سجل التعلم والتقرير</span></button>
       <button id="result-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
     </div>
     <div id="result-learning" class="result-learning"></div>

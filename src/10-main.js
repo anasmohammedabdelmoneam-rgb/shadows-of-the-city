@@ -108,7 +108,7 @@ function startGame(charKey) {
   setTimeout(() => {
     if (state.phase === 'playing') {
       toast('تحرك بحذر. الفصول الخمسة بانتظارك — اضغط M للخريطة وL لسجل التعلم.', 'success');
-      if (!document.pointerLockElement) {
+      if (!document.pointerLockElement && !(GAME.player && GAME.player.isTouchDevice)) {
         toast('انقر على الشاشة لتفعيل التحكم بالكاميرا', 'amber');
       }
     }
@@ -290,6 +290,7 @@ async function boot() {
   try {
     applyUiQuality(SETTINGS.quality);
     applyCalmMode();
+    if (typeof applyLanguage === 'function') applyLanguage(SETTINGS.lang || 'ar', true);
     setLoading('تجهيز واجهة المستخدم والخطوط العربية...', 4);
     await Promise.race([document.fonts.ready, wait(2600)]);
     await yieldFrame();

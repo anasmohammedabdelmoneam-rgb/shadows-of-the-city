@@ -47,6 +47,9 @@ class PlayerController {
     this.nav = nav;
     this.keys = Object.create(null);
     this.mouse = { left: false, right: false };
+    this.isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0 || window.matchMedia('(pointer: coarse)').matches;
+    this.touch = { moveId: null, lookId: null, ox: 0, oy: 0, lx: 0, ly: 0, jx: 0, jy: 0 };
+    if (this.isTouchDevice && document.body) document.body.classList.add('touch');
     this.yaw = 0;
     this.pitch = -0.05;
     this.facing = Math.PI;
@@ -167,6 +170,110 @@ class PlayerController {
       }
       if (locked) this.suppressPauseUnlock = false;
     });
+
+    this.bindTouchControls(canvas);
+  }
+
+  bindTouchControls(canvas) {
+    if (!this.isTouchDevice) return;
+    const joy = $('touch-joy');
+    const nub = $('touch-nub');
+    const resetJoy = () => {
+      this.touch.jx = 0;
+      this.touch.jy = 0;
+      if (nub) nub.style.transform = 'translate(0px,0px)';
+      if (joy) { joy.style.left = '18px'; joy.style.top = 'auto'; joy.style.bottom = '150px'; }
+    };
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (state.phase !== 'playing') return;
+      e.preventDefault();
+      for (const tch of e.changedTouches) {
+        if (tch.clientX < window.innerWidth * 0.45 && this.touch.moveId === null) {
+          this.touch.moveId = tch.identifier;
+          this.touch.ox = tch.clientX;
+          this.touch.oy = tch.clientY;
+          if (joy) {
+            joy.style.left = `${tch.clientX - 56}px`;
+            joy.style.top = `${tch.clientY - 56}px`;
+            joy.style.bottom = 'auto';
+          }
+        } else if (this.touch.lookId === null) {
+          this.touch.lookId = tch.identifier;
+          this.touch.lx = tch.clientX;
+          this.touch.ly = tch.clientY;
+        }
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (state.phase !== 'playing') return;
+      e.preventDefault();
+      for (const tch of e.changedTouches) {
+        if (tch.identifier === this.touch.moveId) {
+          let dx = tch.clientX - this.touch.ox;
+          let dy = tch.clientY - this.touch.oy;
+          const len = Math.hypot(dx, dy);
+          const max = 48;
+          if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+          this.touch.jx = dx / max;
+          this.touch.jy = dy / max;
+          if (nub) nub.style.transform = `translate(${dx}px,${dy}px)`;
+        } else if (tch.identifier === this.touch.lookId) {
+          const sens = 0.0042 * SETTINGS.sensitivity;
+          this.yaw += (tch.clientX - this.touch.lx) * sens;
+          this.pitch = clamp(this.pitch - (tch.clientY - this.touch.ly) * sens, -1.12, 1.05);
+          this.touch.lx = tch.clientX;
+          this.touch.ly = tch.clientY;
+        }
+      }
+    }, { passive: false });
+
+    const endTouch = (e) => {
+      for (const tch of e.changedTouches) {
+        if (tch.identifier === this.touch.moveId) { this.touch.moveId = null; resetJoy(); }
+        if (tch.identifier === this.touch.lookId) this.touch.lookId = null;
+      }
+    };
+    canvas.addEventListener('touchend', endTouch);
+    canvas.addEventListener('touchcancel', endTouch);
+
+    const press = (btn, on) => {
+      const action = btn.dataset.touch;
+      if (on) {
+        if (state.phase !== 'playing') return;
+        btn.classList.add('active');
+        switch (action) {
+          case 'fire': this.mouse.left = true; this.shoot(); break;
+          case 'aim':
+            this.mouse.right = !this.mouse.right;
+            btn.classList.toggle('active', this.mouse.right);
+            break;
+          case 'jump': this.jumpRequested = true; break;
+          case 'interact': this.interact(); break;
+          case 'ability': this.useAbility(); break;
+          case 'swap': this.switchCharacter(); break;
+          case 'crouch':
+            this.keys.ControlLeft = !this.keys.ControlLeft;
+            btn.classList.toggle('active', !!this.keys.ControlLeft);
+            break;
+          case 'map': if (GAME.hud) GAME.hud.openMap('playing'); break;
+          case 'journal': if (GAME.hud) GAME.hud.openLearningJournal('playing'); break;
+          case 'pause': if (GAME.hud) GAME.hud.openPause(); break;
+        }
+      } else {
+        if (action === 'fire') this.mouse.left = false;
+        if (action !== 'aim' && action !== 'crouch') btn.classList.remove('active');
+      }
+    };
+    document.querySelectorAll('#touch-controls [data-touch]').forEach((btn) => {
+      btn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); press(btn, true); }, { passive: false });
+      btn.addEventListener('touchend', (e) => { e.preventDefault(); press(btn, false); }, { passive: false });
+      btn.addEventListener('touchcancel', () => press(btn, false));
+      btn.addEventListener('mousedown', (e) => { e.preventDefault(); press(btn, true); });
+      btn.addEventListener('mouseup', () => press(btn, false));
+      btn.addEventListener('mouseleave', () => press(btn, false));
+    });
   }
 
   onKeyDown(e) {
@@ -246,6 +353,7 @@ class PlayerController {
   }
 
   requestLock() {
+    if (this.isTouchDevice) return;
     const canvas = GAME.renderer.domElement;
     if (document.pointerLockElement === canvas) return;
     if (canvas.requestPointerLock) {
@@ -300,6 +408,12 @@ class PlayerController {
     if (this.keys.KeyS) iz -= 1;
     if (this.keys.KeyD) ix += 1;
     if (this.keys.KeyA) ix -= 1;
+    if (this.touch && this.touch.moveId !== null) {
+      ix += this.touch.jx;
+      iz += -this.touch.jy;
+      const inputLen = Math.hypot(ix, iz);
+      if (inputLen > 1) { ix /= inputLen; iz /= inputLen; }
+    }
 
     const forward = this._forward.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     const right = this._right.set(Math.cos(this.yaw), 0, Math.sin(this.yaw));
@@ -309,7 +423,8 @@ class PlayerController {
     const hasInput = wish.lengthSq() > 0.001;
     if (hasInput) wish.normalize();
 
-    const wantSprint = !!(this.keys.ShiftLeft || this.keys.ShiftRight);
+    const wantSprint = !!(this.keys.ShiftLeft || this.keys.ShiftRight)
+      || (this.touch && Math.hypot(this.touch.jx, this.touch.jy) > 0.92 && this.touch.jy < -0.45);
     const canSprint = wantSprint && hasInput && !crouch && !aiming && !this.exhausted;
     if (canSprint) {
       this.stamina = Math.max(0, this.stamina - dt * 21);

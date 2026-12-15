@@ -115,7 +115,7 @@ class QuizSystem {
     }
     if (this.hintBtn) {
       this.hintBtn.disabled = true;
-      this.hintBtn.textContent = 'تم عرض التلميح';
+      this.hintBtn.textContent = typeof t === 'function' ? t('hintDone') : 'تم عرض التلميح';
     }
     if (GAME.audio) GAME.audio.uiClick();
   }
@@ -163,7 +163,7 @@ class QuizSystem {
     }
     if (this.hintBtn) {
       this.hintBtn.disabled = false;
-      this.hintBtn.textContent = 'عرض تلميح';
+      this.hintBtn.textContent = typeof t === 'function' ? t('hint') : 'عرض تلميح';
     }
     if (this.warningTextEl) {
       this.warningTextEl.textContent = this.mode === 'chapter'

@@ -257,7 +257,8 @@ const SETTINGS = {
   shake: true,
   autoPerformance: true,
   qualityManual: false,
-  calmMode: false
+  calmMode: false,
+  lang: 'ar'
 };
 
 try {
@@ -269,6 +270,7 @@ try {
     if (typeof saved.autoPerformance === 'boolean') SETTINGS.autoPerformance = saved.autoPerformance;
     if (typeof saved.qualityManual === 'boolean') SETTINGS.qualityManual = saved.qualityManual;
     if (typeof saved.calmMode === 'boolean') SETTINGS.calmMode = saved.calmMode;
+    if (typeof saved.lang === 'string' && saved.lang.length <= 5) SETTINGS.lang = saved.lang;
     if (['low', 'balanced', 'high'].includes(saved.quality)) SETTINGS.quality = saved.quality;
   }
 } catch (e) { /* تخزين محلي غير متاح */ }
@@ -439,7 +441,9 @@ function toast(message, type = '') {
   }, 3200);
 }
 
-const subjectLabel = (key) => (SUBJECT_META[key] || SUBJECT_META.mixed).name;
+const subjectLabel = (key) => (typeof localizedSubjectName === 'function'
+  ? localizedSubjectName(key)
+  : (SUBJECT_META[key] || SUBJECT_META.mixed).name);
 
 function persistSettingsAndApply() {
   saveSettings();

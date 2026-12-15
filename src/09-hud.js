@@ -189,7 +189,7 @@ class HUDSystem {
       const icon = document.createElement('i');
       icon.textContent = meta.icon;
       const name = document.createElement('b');
-      name.textContent = meta.name;
+      name.textContent = typeof localizedSubjectName === 'function' ? localizedSubjectName(key) : meta.name;
       const en = document.createElement('small');
       en.textContent = meta.en;
       btn.appendChild(icon);
@@ -260,7 +260,7 @@ class HUDSystem {
   syncLearningPreview() {
     const track = typeof trackForSubject === 'function' ? trackForSubject(state.subject) : null;
     if (!track) return;
-    if (this.el.startLearningSubject) this.el.startLearningSubject.textContent = track.name;
+    if (this.el.startLearningSubject) this.el.startLearningSubject.textContent = typeof localizedSubjectName === 'function' ? localizedSubjectName(state.subject) : track.name;
     if (this.el.startLearningOutcome) this.el.startLearningOutcome.textContent = track.outcome;
     if (this.el.startLearningStory) this.el.startLearningStory.textContent = `داخل اللعبة: ${track.storyUse}`;
     if (this.el.startLearningSkills) {
@@ -560,6 +560,11 @@ class HUDSystem {
     if (this.el.calmToggle) {
       this.el.calmToggle.addEventListener('change', () => this.setCalmMode(this.el.calmToggle.checked));
     }
+    document.querySelectorAll('.lang-select').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        if (typeof applyLanguage === 'function') applyLanguage(sel.value);
+      });
+    });
   }
 
   syncSettingsControls() {
@@ -1862,7 +1867,7 @@ class HUDSystem {
       }
     }
     this.renderResultLearning();
-    if (this.el.resultSubjectBtn) this.el.resultSubjectBtn.textContent = 'تغيير المادة وإعادة المحاولة';
+    if (this.el.resultSubjectBtn) this.el.resultSubjectBtn.textContent = typeof t === 'function' ? t('resultRetry') : 'تغيير المادة وإعادة المحاولة';
     if (this.el.result) this.el.result.classList.remove('hidden');
     document.body.classList.remove('locked');
     this.updatePauseClock();

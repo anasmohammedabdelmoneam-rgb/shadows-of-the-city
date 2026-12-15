@@ -379,6 +379,33 @@ body[data-calm="true"] .holo-scan{display:none!important}
 .hud-help{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:5px 11px;justify-content:center;padding:7px 13px;border-radius:6px;font-size:.5rem;color:var(--faint);white-space:nowrap;z-index:11;transition:opacity .8s ease;max-width:min(780px,80vw)}
 .hud-help b{font-family:var(--num);color:rgba(200,232,247,.7);font-size:.5rem;margin-left:2px}
 .hud-help.hide{opacity:0}
+.lang-select{max-width:190px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);border-radius:5px;color:var(--muted);padding:6px 8px;font-size:.68rem;outline:none;cursor:pointer}
+.lang-select option{background:#071019;color:var(--ink)}
+.lang-mini{max-width:132px;padding:4px 6px;font-size:.6rem;margin-right:auto}
+html[dir="ltr"] .lang-mini{margin-right:0;margin-left:auto}
+html[dir="ltr"] .learning-preview-head .mini-link-btn{margin-right:0}
+/* تحكم لمسي للهاتف */
+body.touch{overscroll-behavior:none}
+body.touch #game-canvas{touch-action:none}
+#touch-controls{display:none}
+body.touch #touch-controls{display:block}
+#touch-joy{position:fixed;left:18px;bottom:150px;width:112px;height:112px;border-radius:50%;border:1.5px solid rgba(88,230,255,.45);background:rgba(4,14,22,.38);z-index:24;touch-action:none;pointer-events:none}
+#touch-nub{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(88,230,255,.35);border:1.5px solid rgba(160,240,255,.7)}
+.touch-cluster{position:fixed;right:14px;bottom:150px;z-index:24;display:grid;grid-template-columns:repeat(3,56px);gap:8px;pointer-events:none}
+.touch-btn{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;width:56px;height:56px;border-radius:50%;border:1.5px solid rgba(88,230,255,.5);background:rgba(4,14,22,.68);color:#c9f2ff;font-family:var(--ui);font-size:.62rem;font-weight:800;line-height:1.15;padding:4px}
+.touch-btn.big{background:rgba(255,83,100,.30);border-color:rgba(255,150,165,.75);color:#ffe3e7}
+.touch-btn.wide{width:auto;border-radius:14px}
+.touch-btn.active{background:rgba(112,255,176,.35);border-color:var(--green);color:#eafff2}
+@media (max-width:720px){
+  #touch-joy{left:12px;bottom:170px;width:104px;height:104px}
+  .touch-cluster{right:10px;bottom:170px;grid-template-columns:repeat(3,52px)}
+  .touch-btn{width:52px;height:52px}
+}
+@media (max-height:500px){
+  #touch-joy{left:12px;bottom:64px;width:96px;height:96px}
+  .touch-cluster{right:10px;bottom:64px;grid-template-columns:repeat(3,50px)}
+  .touch-btn{width:50px;height:50px;font-size:.56rem}
+}
 #toast-stack{position:fixed;top:128px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:7px;align-items:center;z-index:20;pointer-events:none;width:max-content;max-width:90vw}
 body.boss-active #toast-stack{top:var(--boss-toast-top,184px)}
 .toast{padding:8px 16px;border-radius:4px;background:rgba(4,12,18,.94);border:1px solid rgba(88,230,255,.24);border-right:2px solid var(--cyan);font-size:.68rem;color:rgba(229,246,255,.9);animation:toastIn .28s ease both;box-shadow:0 8px 30px rgba(0,0,0,.35)}
@@ -744,7 +771,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-15T10:51:57.915Z — 28 source modules */
+/* Built 2026-12-15T16:37:00.033Z — 29 source modules */
 </style>
 <script type="importmap">
 {
@@ -804,12 +831,12 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
 
       <section class="setup-panel">
         <div class="panel-head">
-          <span class="panel-kicker">إعداد المهمة</span>
+          <span class="panel-kicker" data-i18n="setup">إعداد المهمة</span>
           <span class="panel-id">OP. NIGHTFALL</span>
         </div>
 
         <div class="setup-block">
-          <div class="setup-title"><span>01</span> اختر البطل<span class="setup-hint" id="char-picked">المختار: جيسون — ولد</span></div>
+          <div class="setup-title"><span>01</span> <span data-i18n="hero">اختر البطل</span><span class="setup-hint" id="char-picked">المختار: جيسون — ولد</span></div>
           <div class="char-grid">
             <button class="char-card male selected" data-char="male" type="button">
               <div class="char-photo" id="photo-male"></div>
@@ -833,15 +860,15 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
 
           <div class="identity-row">
             <label class="setup-field name-field" for="start-name">
-              <span>اسم الشخصية</span>
+              <span data-i18n="pName">اسم الشخصية</span>
               <input id="start-name" type="text" maxlength="18" placeholder="جيسون" autocomplete="off" spellcheck="false" dir="auto">
             </label>
             <label class="setup-field age-field" for="start-age">
-              <span>العمر — المرحلة المتوسطة فقط</span>
+              <span data-i18n="age">العمر والمرحلة الدراسية</span>
               <select id="start-age" aria-label="اختيار العمر"></select>
             </label>
             <div class="stage-chip" id="start-stage">
-              <span>المرحلة الدراسية</span>
+              <span data-i18n="stage">المرحلة الدراسية</span>
               <b id="start-grade">الأول متوسط</b>
               <small id="start-stage-age">عمر 12 سنة · المرحلة المتوسطة</small>
             </div>
@@ -849,7 +876,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
         </div>
 
         <div class="setup-block">
-          <div class="setup-title"><span>02</span> مادة الألغاز<span class="setup-hint">أسئلة مناسبة لعمرك في كل المواد</span></div>
+          <div class="setup-title"><span>02</span> <span data-i18n="subjectTitle">مادة الألغاز</span><span class="setup-hint" data-i18n="subjectHint">أسئلة مناسبة لعمرك في كل المواد</span></div>
           <div class="subject-grid" id="start-subject-grid">
             <button class="subject-chip" data-subject="math" type="button"><i>∑</i><b>الرياضيات</b><small>MATH</small></button>
             <button class="subject-chip" data-subject="physics" type="button"><i>⚛</i><b>الفيزياء</b><small>PHYSICS</small></button>
@@ -865,24 +892,25 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
 
         <div class="learning-preview" id="start-learning-preview">
           <div class="learning-preview-head">
-            <span>ناتج التعلم</span>
+            <span data-i18n="outcome">ناتج التعلم</span>
             <b id="start-learning-subject">الاختبار الشامل</b>
-            <button id="start-learning-btn" class="mini-link-btn" type="button">سجل التعلم</button>
+            <select id="lang-select-start" class="lang-select lang-mini" aria-label="Language"></select>
+            <button id="start-learning-btn" class="mini-link-btn" type="button" data-i18n="record">سجل التعلم</button>
           </div>
           <p id="start-learning-outcome">يدمج الطالب الرياضيات بوصفها لغة القياس مع بقية المواد في مهام قصصية متنوعة.</p>
           <div class="learning-skills" id="start-learning-skills"></div>
           <small id="start-learning-story"></small>
           <label class="calm-row" for="start-calm-toggle">
-            <span>وضع التهدئة</span>
+            <span data-i18n="calm">وضع التهدئة</span>
             <input type="checkbox" id="start-calm-toggle">
-            <em>وقت أطول للأسئلة وتقليل الوميض والأصوات المفاجئة</em>
+            <em data-i18n="calmDesc">وقت أطول للأسئلة وتقليل الوميض والأصوات المفاجئة</em>
           </label>
           <div class="age-note">أجواء ليلية متوترة مناسبة للمرحلة المتوسطة (12–14 سنة)؛ فعّل التهدئة عند الحاجة.</div>
         </div>
 
         <button id="start-btn" class="start-btn" type="button">
           <span class="start-btn-glow"></span>
-          <span class="start-btn-main">ابدأ المهمة</span>
+          <span class="start-btn-main" data-i18n="start">ابدأ المهمة</span>
           <span class="start-btn-sub">ENTER THE CITY</span>
           <span class="start-btn-arrow">←</span>
         </button>
@@ -918,7 +946,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     </div>
 
     <div class="objective-card glass">
-      <div class="obj-label"><span class="pulse-dot"></span> الفصل الحالي <em id="hud-stage">الأول متوسط</em></div>
+      <div class="obj-label"><span class="pulse-dot"></span> <span data-i18n="nowChapter">الفصل الحالي</span> <em id="hud-stage">الأول متوسط</em></div>
       <div class="obj-text" id="objective-text">ادخل المبنى الإداري وطهّر الموقع</div>
       <div class="obj-progress">
         <div class="shard-track" id="shard-track">
@@ -939,9 +967,9 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
         <div class="map-open-hint">M</div>
       </div>
       <div class="edu-chips glass">
-        <div class="edu-chip"><span>المادة</span><b id="hud-subject">شامل</b></div>
-        <div class="edu-chip"><span>النقاط</span><b id="hud-points">0</b></div>
-        <div class="edu-chip"><span>التتابع</span><b id="hud-streak">×0</b></div>
+        <div class="edu-chip"><span data-i18n="subject">المادة</span><b id="hud-subject">شامل</b></div>
+        <div class="edu-chip"><span data-i18n="points">النقاط</span><b id="hud-points">0</b></div>
+        <div class="edu-chip"><span data-i18n="streak">التتابع</span><b id="hud-streak">×0</b></div>
       </div>
     </div>
   </div>
@@ -981,7 +1009,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
       </div>
       <div class="subject-pill glass">
         <span class="keycap">T</span>
-        <span>مادة الألغاز</span>
+        <span data-i18n="subjectTitle">مادة الألغاز</span>
         <b id="subject-pill-name">الاختبار الشامل</b>
       </div>
     </div>
@@ -1022,6 +1050,22 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
   </div>
 
+  <div id="touch-controls" aria-hidden="true">
+    <div id="touch-joy"><div id="touch-nub"></div></div>
+    <div class="touch-cluster">
+      <button class="touch-btn" type="button" data-touch="map">خريطة</button>
+      <button class="touch-btn" type="button" data-touch="journal">سجل</button>
+      <button class="touch-btn" type="button" data-touch="pause">إيقاف</button>
+      <button class="touch-btn" type="button" data-touch="swap">تبديل</button>
+      <button class="touch-btn" type="button" data-touch="ability">قدرة</button>
+      <button class="touch-btn" type="button" data-touch="crouch">انخفاض</button>
+      <button class="touch-btn" type="button" data-touch="jump">قفز</button>
+      <button class="touch-btn" type="button" data-touch="aim">تصويب</button>
+      <button class="touch-btn big" type="button" data-touch="fire">إطلاق</button>
+      <button class="touch-btn wide" type="button" data-touch="interact">تفاعل E</button>
+    </div>
+  </div>
+
   <button id="mute-btn" class="icon-btn" type="button" title="كتم الصوت">◉</button>
   <div id="toast-stack"></div>
   <div id="damage-flash"></div>
@@ -1052,7 +1096,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
       <h2 id="quiz-question">جارٍ فك التشفير...</h2>
       <div class="answer-grid" id="quiz-answers"></div>
       <div class="quiz-tools">
-        <button id="quiz-hint-btn" class="hint-btn" type="button">عرض تلميح</button>
+        <button id="quiz-hint-btn" class="hint-btn" type="button" data-i18n="hint">عرض تلميح</button>
         <span>التلميح لا يُحسب خطأً؛ استخدمه ثم فكّر في الخطوة التالية.</span>
       </div>
       <div class="quiz-hint hidden" id="quiz-hint"></div>
@@ -1074,7 +1118,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
 <!-- ============================ SUBJECT PICKER ============================ -->
 <div id="subject-overlay" class="overlay hidden">
   <div class="modal glass-modal">
-    <div class="modal-head"><div><span class="panel-kicker">CHANGE PROTOCOL</span><h3>اختر مادة الألغاز</h3></div><button class="modal-close" id="subject-close" type="button">✕</button></div>
+    <div class="modal-head"><div><span class="panel-kicker">CHANGE PROTOCOL</span><h3 data-i18n="subjectTitle">اختر مادة الألغاز</h3></div><button class="modal-close" id="subject-close" type="button">✕</button></div>
     <p class="modal-desc">تُطبَّق المادة على جميع الألغاز التعليمية القادمة. الوضع الشامل يخلط كل المواد ويمنح مكافآت أعلى.</p>
     <div class="subject-grid modal-grid" id="modal-subject-grid"></div>
     <div class="modal-foot"><span>اضغط <b>T</b> في أي وقت أثناء اللعب.</span><button id="subject-confirm" class="small-btn" type="button">تأكيد</button></div>
@@ -1085,7 +1129,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
 <div id="learning-overlay" class="overlay hidden">
   <div class="modal learning-modal glass-modal">
     <div class="modal-head">
-      <div><span class="panel-kicker">LEARNING EVIDENCE</span><h3>سجل التعلم ونواتج التعلم</h3></div>
+      <div><span class="panel-kicker">LEARNING EVIDENCE</span><h3 data-i18n="journal">سجل التعلم</h3></div>
       <button class="modal-close" id="learning-close" type="button" aria-label="إغلاق سجل التعلم">✕</button>
     </div>
     <div id="learning-body"></div>
@@ -1100,27 +1144,28 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
 <!-- ============================ PAUSE ============================ -->
 <div id="pause-overlay" class="overlay hidden">
   <div class="modal pause-modal glass-modal">
-    <div class="modal-head"><div><span class="panel-kicker">SYSTEM PAUSED</span><h3>توقف مؤقت</h3></div><span class="pause-clock" id="pause-clock">00:00</span></div>
+    <div class="modal-head"><div><span class="panel-kicker">SYSTEM PAUSED</span><h3 data-i18n="paused">توقف مؤقت</h3></div><span class="pause-clock" id="pause-clock">00:00</span></div>
     <div class="pause-grid">
       <div class="pause-col">
-        <button id="resume-btn" class="wide-btn primary" type="button">متابعة اللعب <span>ESC</span></button>
-        <button id="pause-map-btn" class="wide-btn" type="button">خريطة المدينة <span>M</span></button>
-        <button id="pause-learning-btn" class="wide-btn" type="button">سجل التعلم والتقرير <span>L</span></button>
-        <button id="pause-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
-        <button id="restart-btn" class="wide-btn danger" type="button">إعادة بدء المهمة</button>
+        <button id="resume-btn" class="wide-btn primary" type="button"><span data-i18n="resume">متابعة اللعب</span> <span>ESC</span></button>
+        <button id="pause-map-btn" class="wide-btn" type="button"><span data-i18n="map">خريطة المدينة</span> <span>M</span></button>
+        <button id="pause-learning-btn" class="wide-btn" type="button"><span data-i18n="journalReport">سجل التعلم والتقرير</span> <span>L</span></button>
+        <button id="pause-subject-btn" class="wide-btn" type="button"><span data-i18n="changeSubject">تغيير مادة الألغاز</span></button>
+        <button id="restart-btn" class="wide-btn danger" type="button"><span data-i18n="restart">إعادة بدء المهمة</span></button>
       </div>
       <div class="pause-col settings">
-        <label class="setting-row"><span>حساسية التصويب</span><input type="range" id="sens-range" min="0.3" max="2" step="0.05" value="1"></label>
-        <label class="setting-row"><span>مستوى الصوت</span><input type="range" id="vol-range" min="0" max="1" step="0.05" value="0.75"></label>
-        <label class="setting-row"><span>جودة الرسوميات</span>
+        <label class="setting-row"><span data-i18n="sensitivity">حساسية التصويب</span><input type="range" id="sens-range" min="0.3" max="2" step="0.05" value="1"></label>
+        <label class="setting-row"><span data-i18n="volume">مستوى الصوت</span><input type="range" id="vol-range" min="0" max="1" step="0.05" value="0.75"></label>
+        <label class="setting-row"><span data-i18n="language">اللغة</span><select id="lang-select-pause" class="lang-select" aria-label="Language"></select></label>
+        <label class="setting-row"><span data-i18n="quality">جودة الرسوميات</span>
           <select id="quality-select">
             <option value="balanced">متوازنة — Bloom</option>
             <option value="high">عالية — Bloom + SSAO</option>
             <option value="low">منخفضة — أداء أقصى</option>
           </select>
         </label>
-        <label class="setting-row toggle-row"><span>الاهتزاز السينمائي للكاميرا</span><input type="checkbox" id="shake-toggle" checked></label>
-        <label class="setting-row toggle-row"><span>وضع التهدئة</span><input type="checkbox" id="calm-toggle"></label>
+        <label class="setting-row toggle-row"><span data-i18n="shake">الاهتزاز السينمائي للكاميرا</span><input type="checkbox" id="shake-toggle" checked></label>
+        <label class="setting-row toggle-row"><span data-i18n="calm">وضع التهدئة</span><input type="checkbox" id="calm-toggle"></label>
         <div class="settings-note">تُطبق الجودة ووضع التهدئة فوراً. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.</div>
       </div>
     </div>
@@ -1174,8 +1219,8 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     <div class="result-stats" id="result-stats"></div>
     <div class="result-line"></div>
     <div class="result-actions">
-      <button id="retry-btn" class="wide-btn primary" type="button">محاولة جديدة</button>
-      <button id="result-learning-btn" class="wide-btn" type="button">سجل التعلم والتقرير</button>
+      <button id="retry-btn" class="wide-btn primary" type="button"><span data-i18n="retry">محاولة جديدة</span></button>
+      <button id="result-learning-btn" class="wide-btn" type="button"><span data-i18n="journalReport">سجل التعلم والتقرير</span></button>
       <button id="result-subject-btn" class="wide-btn" type="button">تغيير مادة الألغاز</button>
     </div>
     <div id="result-learning" class="result-learning"></div>
@@ -1478,7 +1523,8 @@ const SETTINGS = {
   shake: true,
   autoPerformance: true,
   qualityManual: false,
-  calmMode: false
+  calmMode: false,
+  lang: 'ar'
 };
 
 try {
@@ -1490,6 +1536,7 @@ try {
     if (typeof saved.autoPerformance === 'boolean') SETTINGS.autoPerformance = saved.autoPerformance;
     if (typeof saved.qualityManual === 'boolean') SETTINGS.qualityManual = saved.qualityManual;
     if (typeof saved.calmMode === 'boolean') SETTINGS.calmMode = saved.calmMode;
+    if (typeof saved.lang === 'string' && saved.lang.length <= 5) SETTINGS.lang = saved.lang;
     if (['low', 'balanced', 'high'].includes(saved.quality)) SETTINGS.quality = saved.quality;
   }
 } catch (e) { /* تخزين محلي غير متاح */ }
@@ -1660,11 +1707,137 @@ function toast(message, type = '') {
   }, 3200);
 }
 
-const subjectLabel = (key) => (SUBJECT_META[key] || SUBJECT_META.mixed).name;
+const subjectLabel = (key) => (typeof localizedSubjectName === 'function'
+  ? localizedSubjectName(key)
+  : (SUBJECT_META[key] || SUBJECT_META.mixed).name);
 
 function persistSettingsAndApply() {
   saveSettings();
 }
+
+
+/* ==================== 01-i18n.js ==================== */
+/* =========================================================================
+   تعدد اللغات للواجهة — 16 لغة عالمية كبرى مع اتجاه تلقائي RTL/LTR
+   ملاحظة صدق: بنك الأسئلة التعليمية نفسه ما زال بالعربية حاليًا؛
+   الترجمة الكاملة للأسئلة تحتاج بنكًا مترجمًا ومراجعة تربوية لكل لغة.
+   ========================================================================= */
+const SUPPORTED_LANGUAGES = [
+  { code: 'ar', name: 'العربية', dir: 'rtl' },
+  { code: 'en', name: 'English', dir: 'ltr' },
+  { code: 'fr', name: 'Français', dir: 'ltr' },
+  { code: 'es', name: 'Español', dir: 'ltr' },
+  { code: 'de', name: 'Deutsch', dir: 'ltr' },
+  { code: 'tr', name: 'Türkçe', dir: 'ltr' },
+  { code: 'pt', name: 'Português', dir: 'ltr' },
+  { code: 'ru', name: 'Русский', dir: 'ltr' },
+  { code: 'zh', name: '中文', dir: 'ltr' },
+  { code: 'ja', name: '日本語', dir: 'ltr' },
+  { code: 'ko', name: '한국어', dir: 'ltr' },
+  { code: 'hi', name: 'हिन्दी', dir: 'ltr' },
+  { code: 'ur', name: 'اردو', dir: 'rtl' },
+  { code: 'fa', name: 'فارسی', dir: 'rtl' },
+  { code: 'he', name: 'עברית', dir: 'rtl' },
+  { code: 'id', name: 'Bahasa Indonesia', dir: 'ltr' }
+];
+
+const UI_STRINGS = {
+  ar: { setup:'إعداد المهمة', start:'ابدأ المهمة', hero:'اختر البطل', pName:'اسم الشخصية', age:'العمر والمرحلة الدراسية', stage:'المرحلة الدراسية', subjectTitle:'مادة الألغاز', subjectHint:'أسئلة مناسبة لعمرك في كل المواد', outcome:'ناتج التعلم', record:'سجل التعلم', calm:'وضع التهدئة', calmDesc:'وقت أطول للأسئلة وتقليل الوميض والأصوات المفاجئة', language:'اللغة', nowChapter:'الفصل الحالي', subject:'المادة', points:'النقاط', streak:'التتابع', map:'خريطة المدينة', journal:'سجل التعلم', paused:'توقف مؤقت', resume:'متابعة اللعب', changeSubject:'تغيير مادة الألغاز', restart:'إعادة بدء المهمة', sensitivity:'حساسية التصويب', volume:'مستوى الصوت', quality:'جودة الرسوميات', shake:'الاهتزاز السينمائي للكاميرا', retry:'محاولة جديدة', journalReport:'سجل التعلم والتقرير', hint:'عرض تلميح', hintDone:'تم عرض التلميح', langApplied:'تم تطبيق اللغة', resultRetry:'تغيير المادة وإعادة المحاولة',
+    subjects:{math:'الرياضيات',physics:'الفيزياء',chemistry:'الكيمياء',biology:'الأحياء',history:'التاريخ',english:'الإنجليزية',programming:'البرمجة',networks:'الشبكات',mixed:'الاختبار الشامل'} },
+  en: { setup:'Mission Setup', start:'Start Mission', hero:'Choose Hero', pName:'Character Name', age:'Age & School Stage', stage:'School Stage', subjectTitle:'Puzzle Subject', subjectHint:'Questions suited to your age in every subject', outcome:'Learning Outcome', record:'Learning Journal', calm:'Calm Mode', calmDesc:'Longer thinking time and fewer flashes or sudden sounds', language:'Language', nowChapter:'Current Chapter', subject:'Subject', points:'Points', streak:'Streak', map:'City Map', journal:'Learning Journal', paused:'Paused', resume:'Resume Play', changeSubject:'Change Puzzle Subject', restart:'Restart Mission', sensitivity:'Aim Sensitivity', volume:'Volume', quality:'Graphics Quality', shake:'Cinematic Camera Shake', retry:'Try Again', journalReport:'Learning Journal & Report', hint:'Show Hint', hintDone:'Hint Shown', langApplied:'Language Applied', resultRetry:'Change Subject & Retry',
+    subjects:{math:'Math',physics:'Physics',chemistry:'Chemistry',biology:'Biology',history:'History',english:'English',programming:'Programming',networks:'Networks',mixed:'All Subjects'} },
+  fr: { setup:'Préparer la mission', start:'Commencer la mission', hero:'Choisir le héros', pName:'Nom du personnage', age:'Âge et niveau scolaire', stage:'Niveau scolaire', subjectTitle:'Matière des énigmes', subjectHint:'Des questions adaptées à ton âge dans toutes les matières', outcome:'Objectif d’apprentissage', record:'Journal d’apprentissage', calm:'Mode calme', calmDesc:'Plus de temps pour réfléchir, moins de flashs et de sons brusques', language:'Langue', nowChapter:'Chapitre actuel', subject:'Matière', points:'Points', streak:'Série', map:'Carte de la ville', journal:'Journal d’apprentissage', paused:'Pause', resume:'Reprendre', changeSubject:'Changer de matière', restart:'Recommencer la mission', sensitivity:'Sensibilité de visée', volume:'Volume', quality:'Qualité graphique', shake:'Secousse cinématique', retry:'Réessayer', journalReport:'Journal et rapport', hint:'Afficher l’indice', hintDone:'Indice affiché', langApplied:'Langue appliquée', resultRetry:'Changer de matière et réessayer',
+    subjects:{math:'Maths',physics:'Physique',chemistry:'Chimie',biology:'Biologie',history:'Histoire',english:'Anglais',programming:'Programmation',networks:'Réseaux',mixed:'Toutes matières'} },
+  es: { setup:'Preparar la misión', start:'Iniciar misión', hero:'Elige héroe', pName:'Nombre del personaje', age:'Edad y etapa escolar', stage:'Etapa escolar', subjectTitle:'Asignatura de acertijos', subjectHint:'Preguntas adecuadas para tu edad en todas las materias', outcome:'Resultado de aprendizaje', record:'Diario de aprendizaje', calm:'Modo tranquilo', calmDesc:'Más tiempo para pensar y menos destellos o sonidos bruscos', language:'Idioma', nowChapter:'Capítulo actual', subject:'Asignatura', points:'Puntos', streak:'Racha', map:'Mapa de la ciudad', journal:'Diario de aprendizaje', paused:'Pausa', resume:'Continuar', changeSubject:'Cambiar asignatura', restart:'Reiniciar misión', sensitivity:'Sensibilidad de mira', volume:'Volumen', quality:'Calidad gráfica', shake:'Sacudida cinematográfica', retry:'Intentar de nuevo', journalReport:'Diario e informe', hint:'Mostrar pista', hintDone:'Pista mostrada', langApplied:'Idioma aplicado', resultRetry:'Cambiar asignatura y reintentar',
+    subjects:{math:'Matemáticas',physics:'Física',chemistry:'Química',biology:'Biología',history:'Historia',english:'Inglés',programming:'Programación',networks:'Redes',mixed:'Todas las materias'} },
+  de: { setup:'Mission vorbereiten', start:'Mission starten', hero:'Held wählen', pName:'Charaktername', age:'Alter und Schulstufe', stage:'Schulstufe', subjectTitle:'Rätselfach', subjectHint:'Fragen passend zu deinem Alter in allen Fächern', outcome:'Lernziel', record:'Lerntagebuch', calm:'Ruhiger Modus', calmDesc:'Mehr Denkzeit und weniger Blitze oder plötzliche Geräusche', language:'Sprache', nowChapter:'Aktuelles Kapitel', subject:'Fach', points:'Punkte', streak:'Serie', map:'Stadtkarte', journal:'Lerntagebuch', paused:'Pausiert', resume:'Weiterspielen', changeSubject:'Fach wechseln', restart:'Mission neu starten', sensitivity:'Zielempfindlichkeit', volume:'Lautstärke', quality:'Grafikqualität', shake:'Filmische Kamerabewegung', retry:'Erneut versuchen', journalReport:'Lerntagebuch & Bericht', hint:'Hinweis zeigen', hintDone:'Hinweis gezeigt', langApplied:'Sprache angewendet', resultRetry:'Fach wechseln & neu starten',
+    subjects:{math:'Mathe',physics:'Physik',chemistry:'Chemie',biology:'Biologie',history:'Geschichte',english:'Englisch',programming:'Programmieren',networks:'Netzwerke',mixed:'Alle Fächer'} },
+  tr: { setup:'Görevi Hazırla', start:'Göreve Başla', hero:'Kahramanı Seç', pName:'Karakter Adı', age:'Yaş ve Eğitim Seviyesi', stage:'Eğitim Seviyesi', subjectTitle:'Bulmaca Dersi', subjectHint:'Her derste yaşına uygun sorular', outcome:'Öğrenme Çıktısı', record:'Öğrenme Günlüğü', calm:'Sakin Mod', calmDesc:'Düşünmek için daha fazla zaman, daha az flaş ve ani ses', language:'Dil', nowChapter:'Geçerli Bölüm', subject:'Ders', points:'Puan', streak:'Seri', map:'Şehir Haritası', journal:'Öğrenme Günlüğü', paused:'Duraklatıldı', resume:'Oyuna Devam Et', changeSubject:'Dersi Değiştir', restart:'Görevi Yeniden Başlat', sensitivity:'Nişan Hassasiyeti', volume:'Ses', quality:'Grafik Kalitesi', shake:'Sinematik Kamera Sallantısı', retry:'Tekrar Dene', journalReport:'Günlük ve Rapor', hint:'İpucunu Göster', hintDone:'İpucu Gösterildi', langApplied:'Dil Uygulandı', resultRetry:'Dersi Değiştir ve Yeniden Dene',
+    subjects:{math:'Matematik',physics:'Fizik',chemistry:'Kimya',biology:'Biyoloji',history:'Tarih',english:'İngilizce',programming:'Programlama',networks:'Ağlar',mixed:'Tüm Dersler'} },
+  pt: { setup:'Preparar a Missão', start:'Iniciar Missão', hero:'Escolher Herói', pName:'Nome do Personagem', age:'Idade e Etapa Escolar', stage:'Etapa Escolar', subjectTitle:'Disciplina dos Enigmas', subjectHint:'Perguntas adequadas à sua idade em todas as disciplinas', outcome:'Resultado de Aprendizagem', record:'Diário de Aprendizagem', calm:'Modo Calmo', calmDesc:'Mais tempo para pensar e menos flashes ou sons bruscos', language:'Idioma', nowChapter:'Capítulo Atual', subject:'Disciplina', points:'Pontos', streak:'Sequência', map:'Mapa da Cidade', journal:'Diário de Aprendizagem', paused:'Pausado', resume:'Continuar', changeSubject:'Trocar Disciplina', restart:'Reiniciar Missão', sensitivity:'Sensibilidade da Mira', volume:'Volume', quality:'Qualidade Gráfica', shake:'Tremida Cinematográfica', retry:'Tentar Novamente', journalReport:'Diário e Relatório', hint:'Mostrar Dica', hintDone:'Dica Mostrada', langApplied:'Idioma Aplicado', resultRetry:'Trocar Disciplina e Reiniciar',
+    subjects:{math:'Matemática',physics:'Física',chemistry:'Química',biology:'Biologia',history:'História',english:'Inglês',programming:'Programação',networks:'Redes',mixed:'Todas as Disciplinas'} },
+  ru: { setup:'Настройка миссии', start:'Начать миссию', hero:'Выберите героя', pName:'Имя персонажа', age:'Возраст и этап обучения', stage:'Этап обучения', subjectTitle:'Предмет загадок', subjectHint:'Вопросы по вашему возрасту во всех предметах', outcome:'Результат обучения', record:'Дневник обучения', calm:'Спокойный режим', calmDesc:'Больше времени на размышление и меньше вспышек и резких звуков', language:'Язык', nowChapter:'Текущая глава', subject:'Предмет', points:'Очки', streak:'Серия', map:'Карта города', journal:'Дневник обучения', paused:'Пауза', resume:'Продолжить', changeSubject:'Сменить предмет', restart:'Начать миссию заново', sensitivity:'Чувствительность прицеливания', volume:'Громкость', quality:'Качество графики', shake:'Кинематографическая тряска камеры', retry:'Попробовать снова', journalReport:'Дневник и отчёт', hint:'Показать подсказку', hintDone:'Подсказка показана', langApplied:'Язык применён', resultRetry:'Сменить предмет и повторить',
+    subjects:{math:'Математика',physics:'Физика',chemistry:'Химия',biology:'Биология',history:'История',english:'Английский',programming:'Программирование',networks:'Сети',mixed:'Все предметы'} },
+  zh: { setup:'任务准备', start:'开始任务', hero:'选择英雄', pName:'角色名称', age:'年龄与学段', stage:'学段', subjectTitle:'谜题学科', subjectHint:'适合你年龄的各学科问题', outcome:'学习目标', record:'学习日志', calm:'平静模式', calmDesc:'思考时间更长，闪光和突发声音更少', language:'语言', nowChapter:'当前章节', subject:'学科', points:'分数', streak:'连击', map:'城市地图', journal:'学习日志', paused:'已暂停', resume:'继续游戏', changeSubject:'更换学科', restart:'重新开始任务', sensitivity:'瞄准灵敏度', volume:'音量', quality:'画面质量', shake:'电影镜头晃动', retry:'重试', journalReport:'学习日志与报告', hint:'显示提示', hintDone:'提示已显示', langApplied:'语言已应用', resultRetry:'更换学科并重试',
+    subjects:{math:'数学',physics:'物理',chemistry:'化学',biology:'生物',history:'历史',english:'英语',programming:'编程',networks:'网络',mixed:'全部学科'} },
+  ja: { setup:'ミッション準備', start:'ミッション開始', hero:'ヒーローを選択', pName:'キャラクター名', age:'年齢と学年', stage:'学年', subjectTitle:'パズル科目', subjectHint:'全年齢に合った各科目の問題', outcome:'学習目標', record:'学習ジャーナル', calm:'穏やかモード', calmDesc:'考える時間が長く、閃光や突然の音が少ない', language:'言語', nowChapter:'現在の章', subject:'科目', points:'ポイント', streak:'連続正解', map:'街の地図', journal:'学習ジャーナル', paused:'一時停止', resume:'再開', changeSubject:'科目を変更', restart:'ミッション再開', sensitivity:'照準感度', volume:'音量', quality:'画質', shake:'シネマティックカメラ揺れ', retry:'再試行', journalReport:'ジャーナルとレポート', hint:'ヒントを表示', hintDone:'ヒント表示済み', langApplied:'言語を適用しました', resultRetry:'科目変更してリトライ',
+    subjects:{math:'数学',physics:'物理',chemistry:'化学',biology:'生物',history:'歴史',english:'英語',programming:'プログラミング',networks:'ネットワーク',mixed:'全科目'} },
+  ko: { setup:'미션 준비', start:'미션 시작', hero:'영웅 선택', pName:'캐릭터 이름', age:'나이와 학년', stage:'학년', subjectTitle:'퍼즐 과목', subjectHint:'나이에 맞는 모든 과목 문제', outcome:'학습 목표', record:'학습 일지', calm:'차분한 모드', calmDesc:'생각할 시간은 더 길게, 섬광과 갑작스러운 소리는 더 적게', language:'언어', nowChapter:'현재 챕터', subject:'과목', points:'점수', streak:'연속 정답', map:'도시 지도', journal:'학습 일지', paused:'일시 정지', resume:'계속하기', changeSubject:'과목 변경', restart:'미션 재시작', sensitivity:'조준 감도', volume:'볼륨', quality:'그래픽 품질', shake:'영화 같은 카메라 흔들림', retry:'다시 시도', journalReport:'일지와 보고서', hint:'힌트 보기', hintDone:'힌트 표시됨', langApplied:'언어 적용됨', resultRetry:'과목 변경 후 재시도',
+    subjects:{math:'수학',physics:'물리',chemistry:'화학',biology:'생물',history:'역사',english:'영어',programming:'프로그래밍',networks:'네트워크',mixed:'모든 과목'} },
+  hi: { setup:'मिशन सेटअप', start:'मिशन शुरू करें', hero:'हीरो चुनें', pName:'चरित्र का नाम', age:'आयु और कक्षा स्तर', stage:'कक्षा स्तर', subjectTitle:'पहेली विषय', subjectHint:'हर विषय में आपकी उम्र के उपयुक्त प्रश्न', outcome:'सीखने का परिणाम', record:'सीखने की डायरी', calm:'शांत मोड', calmDesc:'सोचने के लिए अधिक समय और कम चमक या अचानक ध्वनियाँ', language:'भाषा', nowChapter:'वर्तमान अध्याय', subject:'विषय', points:'अंक', streak:'श्रृंखला', map:'शहर का मानचित्र', journal:'सीखने की डायरी', paused:'विराम', resume:'खेल जारी रखें', changeSubject:'विषय बदलें', restart:'मिशन फिर शुरू करें', sensitivity:'निशाना संवेदनशीलता', volume:'आवाज़', quality:'ग्राफ़िक्स गुणवत्ता', shake:'सिनेमाई कैमरा कंपन', retry:'फिर प्रयास करें', journalReport:'डायरी और रिपोर्ट', hint:'संकेत दिख करें', hintDone:'संकेत दिखाया गया', langApplied:'भाषा लागू', resultRetry:'विषय बदलकर फिर प्रयास करें',
+    subjects:{math:'गणित',physics:'भौतिकी',chemistry:'रसायन',biology:'जीवविज्ञान',history:'इतिहास',english:'अंग्रेज़ी',programming:'प्रोग्रामिंग',networks:'नेटवर्क',mixed:'सभी विषय'} },
+  ur: { setup:'مشن کی تیاری', start:'مشن شروع کریں', hero:'ہیرو منتخب کریں', pName:'کردار کا نام', age:'عمر اور تعلیمی مرحلہ', stage:'تعلیمی مرحلہ', subjectTitle:'پہیلی کا مضمون', subjectHint:'ہر مضمون میں آپ کی عمر کے مطابق سوالات', outcome:'سیکھنے کا نتیجہ', record:'سیکھنے کی ڈائری', calm:'پرسکون موڈ', calmDesc:'سوچنے کے لیے زیادہ وقت اور کم چمک یا اچانک آوازیں', language:'زبان', nowChapter:'موجودہ باب', subject:'مضمون', points:'نقاط', streak:'سلسلہ', map:'شہر کا نقشہ', journal:'سیکھنے کی ڈائری', paused:'روکا گیا', resume:'کھیل جاری رکھیں', changeSubject:'مضمون بدلیں', restart:'مشن دوبارہ شروع کریں', sensitivity:'نشانہ حساسیت', volume:'آواز', quality:'گرافکس معیار', shake:'سینمائی کیمرہ ہلچل', retry:'دوبارہ کوشش کریں', journalReport:'ڈائری اور رپورٹ', hint:'اشارہ دکھائیں', hintDone:'اشارہ دکھایا گیا', langApplied:'زبان لاگو', resultRetry:'مضمون بدلیں اور دوبارہ شروع کریں',
+    subjects:{math:'ریاضی',physics:'طبیعیات',chemistry:'کیمیا',biology:'حیاتیات',history:'تاریخ',english:'انگریزی',programming:'پروگرامنگ',networks:'نیٹ ورک',mixed:'تمام مضامین'} },
+  fa: { setup:'آماده‌سازی مأموریت', start:'شروع مأموریت', hero:'قهرمان را انتخاب کنید', pName:'نام شخصیت', age:'سن و مقطع تحصیلی', stage:'مقطع تحصیلی', subjectTitle:'موضوع معماها', subjectHint:'پرسش‌های مناسب سن شما در همه درس‌ها', outcome:'نتیجه یادگیری', record:'دفتر یادگیری', calm:'حالت آرام', calmDesc:'زمان بیشتر برای فکر و نورهای کمتر و صداهای ناگهانی کمتر', language:'زبان', nowChapter:'فصل جاری', subject:'درس', points:'امتیاز', streak:'زنجیره', map:'نقشه شهر', journal:'دفتر یادگیری', paused:'متوقف', resume:'ادامه بازی', changeSubject:'تغییر درس', restart:'شروع دوباره مأموریت', sensitivity:'حساسیت نشانه‌روی', volume:'صدا', quality:'کیفیت گرافیک', shake:'لرزش سینمایی دوربین', retry:'تلاش دوباره', journalReport:'دفتر و گزارش', hint:'نمایش راهنمایی', hintDone:'راهنمایی نمایش داده شد', langApplied:'زبان اعمال شد', resultRetry:'تغییر درس و تلاش دوباره',
+    subjects:{math:'ریاضی',physics:'فیزیک',chemistry:'شیمی',biology:'زیست‌شناسی',history:'تاریخ',english:'انگلیسی',programming:'برنامه‌نویسی',networks:'شبکه‌ها',mixed:'همه درس‌ها'} },
+  he: { setup:'הכנת משימה', start:'התחל משימה', hero:'בחר גיבור', pName:'שם דמות', age:'גיל ושלב לימודי', stage:'שלב לימודי', subjectTitle:'מקצוע החידות', subjectHint:'שאלות מתאימות לגילך בכל המקצועות', outcome:'תוצאת למידה', record:'יומן למידה', calm:'מצב רגוע', calmDesc:'זמן חשיבה ארוך יותר ופחות הבזקים וצלילים פתאומיים', language:'שפה', nowChapter:'פרק נוכחי', subject:'מקצוע', points:'נקודות', streak:'רצף', map:'מפת העיר', journal:'יומן למידה', paused:'השהיה', resume:'המשך משחק', changeSubject:'החלף מקצוע', restart:'התחל משימה מחדש', sensitivity:'רגישות כוונון', volume:'עוצמת קול', quality:'איכות גרפיקה', shake:'רעידת מצלמה קולנועית', retry:'נסה שוב', journalReport:'יומן ודוח', hint:'הצג רמז', hintDone:'הרמז הוצג', langApplied:'השפה הוחלה', resultRetry:'החלף מקצוע ונסה שוב',
+    subjects:{math:'מתמטיקה',physics:'פיזיקה',chemistry:'כימיה',biology:'ביולוגיה',history:'היסטוריה',english:'אנגלית',programming:'תכנות',networks:'רשתות',mixed:'כל המקצועות'} },
+  id: { setup:'Siapkan Misi', start:'Mulai Misi', hero:'Pilih Pahlawan', pName:'Nama Karakter', age:'Usia & Jenjang Sekolah', stage:'Jenjang Sekolah', subjectTitle:'Mata Pelajaran Teka-teki', subjectHint:'Soal sesuai usia Anda di semua mata pelajaran', outcome:'Hasil Pembelajaran', record:'Jurnal Pembelajaran', calm:'Mode Tenang', calmDesc:'Waktu berpikir lebih lama dan kilatan atau suara mendadak lebih sedikit', language:'Bahasa', nowChapter:'Bab Saat Ini', subject:'Mata Pelajaran', points:'Poin', streak:'Rangkaian', map:'Peta Kota', journal:'Jurnal Pembelajaran', paused:'Jeda', resume:'Lanjutkan', changeSubject:'Ganti Mata Pelajaran', restart:'Mulai Ulang Misi', sensitivity:'Sensitivitas Bidik', volume:'Volume', quality:'Kualitas Grafis', shake:'Guncangan Kamera Sinematik', retry:'Coba Lagi', journalReport:'Jurnal & Laporan', hint:'Tampilkan Petunjuk', hintDone:'Petunjuk Ditampilkan', langApplied:'Bahasa Diterapkan', resultRetry:'Ganti Mapel & Coba Lagi',
+    subjects:{math:'Matematika',physics:'Fisika',chemistry:'Kimia',biology:'Biologi',history:'Sejarah',english:'Inggris',programming:'Pemrograman',networks:'Jaringan',mixed:'Semua Mapel'} }
+};
+
+function languageInfo(code) {
+  return SUPPORTED_LANGUAGES.find((l) => l.code === code) || SUPPORTED_LANGUAGES[0];
+}
+
+function t(key) {
+  const d = UI_STRINGS[SETTINGS.lang] || UI_STRINGS.en;
+  return d[key] || UI_STRINGS.en[key] || UI_STRINGS.ar[key] || key;
+}
+
+function localizedSubjectName(key) {
+  const d = UI_STRINGS[SETTINGS.lang] || UI_STRINGS.en;
+  return (d.subjects && d.subjects[key]) || UI_STRINGS.en.subjects[key] || (SUBJECT_META[key] && SUBJECT_META[key].name) || key;
+}
+
+function populateLanguageSelects() {
+  document.querySelectorAll('.lang-select').forEach((sel) => {
+    if (!sel.options.length) {
+      for (const lang of SUPPORTED_LANGUAGES) {
+        const opt = document.createElement('option');
+        opt.value = lang.code;
+        opt.textContent = lang.name;
+        sel.appendChild(opt);
+      }
+    }
+    sel.value = SETTINGS.lang || 'ar';
+  });
+}
+
+function applyLanguage(lang, silent = false) {
+  const info = languageInfo(lang);
+  SETTINGS.lang = info.code;
+  saveSettings();
+  document.documentElement.lang = info.code;
+  document.documentElement.dir = info.dir;
+  if (document.body) {
+    document.body.dataset.lang = info.code;
+    document.body.dataset.dir = info.dir;
+  }
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  // Subject chips on the start screen (their <b> holds the subject name)
+  document.querySelectorAll('#start-screen [data-subject]').forEach((chip) => {
+    const b = chip.querySelector('b');
+    if (b) b.textContent = localizedSubjectName(chip.dataset.subject);
+  });
+  populateLanguageSelects();
+  if (GAME.hud) {
+    if (typeof GAME.hud.buildModalSubjects === 'function') GAME.hud.buildModalSubjects();
+    if (typeof GAME.hud.markSubject === 'function') {
+      GAME.hud.markSubject(GAME.hud.el.startSubjectGrid, state.subject);
+      GAME.hud.markSubject(GAME.hud.el.subjectGrid, state.subject);
+    }
+    if (typeof GAME.hud.syncLearningPreview === 'function') GAME.hud.syncLearningPreview();
+    if (typeof GAME.hud.refreshCharacterUI === 'function') GAME.hud.refreshCharacterUI();
+  }
+  if (!silent) toast(`${t('langApplied')}: ${info.name}`, 'success');
+}
+
+GAME.applyLanguage = applyLanguage;
+GAME.t = t;
+GAME.languages = SUPPORTED_LANGUAGES;
 
 
 /* ==================== 01-learning.js ==================== */
@@ -12756,6 +12929,9 @@ class PlayerController {
     this.nav = nav;
     this.keys = Object.create(null);
     this.mouse = { left: false, right: false };
+    this.isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0 || window.matchMedia('(pointer: coarse)').matches;
+    this.touch = { moveId: null, lookId: null, ox: 0, oy: 0, lx: 0, ly: 0, jx: 0, jy: 0 };
+    if (this.isTouchDevice && document.body) document.body.classList.add('touch');
     this.yaw = 0;
     this.pitch = -0.05;
     this.facing = Math.PI;
@@ -12876,6 +13052,110 @@ class PlayerController {
       }
       if (locked) this.suppressPauseUnlock = false;
     });
+
+    this.bindTouchControls(canvas);
+  }
+
+  bindTouchControls(canvas) {
+    if (!this.isTouchDevice) return;
+    const joy = $('touch-joy');
+    const nub = $('touch-nub');
+    const resetJoy = () => {
+      this.touch.jx = 0;
+      this.touch.jy = 0;
+      if (nub) nub.style.transform = 'translate(0px,0px)';
+      if (joy) { joy.style.left = '18px'; joy.style.top = 'auto'; joy.style.bottom = '150px'; }
+    };
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (state.phase !== 'playing') return;
+      e.preventDefault();
+      for (const tch of e.changedTouches) {
+        if (tch.clientX < window.innerWidth * 0.45 && this.touch.moveId === null) {
+          this.touch.moveId = tch.identifier;
+          this.touch.ox = tch.clientX;
+          this.touch.oy = tch.clientY;
+          if (joy) {
+            joy.style.left = `${tch.clientX - 56}px`;
+            joy.style.top = `${tch.clientY - 56}px`;
+            joy.style.bottom = 'auto';
+          }
+        } else if (this.touch.lookId === null) {
+          this.touch.lookId = tch.identifier;
+          this.touch.lx = tch.clientX;
+          this.touch.ly = tch.clientY;
+        }
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (state.phase !== 'playing') return;
+      e.preventDefault();
+      for (const tch of e.changedTouches) {
+        if (tch.identifier === this.touch.moveId) {
+          let dx = tch.clientX - this.touch.ox;
+          let dy = tch.clientY - this.touch.oy;
+          const len = Math.hypot(dx, dy);
+          const max = 48;
+          if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+          this.touch.jx = dx / max;
+          this.touch.jy = dy / max;
+          if (nub) nub.style.transform = `translate(${dx}px,${dy}px)`;
+        } else if (tch.identifier === this.touch.lookId) {
+          const sens = 0.0042 * SETTINGS.sensitivity;
+          this.yaw += (tch.clientX - this.touch.lx) * sens;
+          this.pitch = clamp(this.pitch - (tch.clientY - this.touch.ly) * sens, -1.12, 1.05);
+          this.touch.lx = tch.clientX;
+          this.touch.ly = tch.clientY;
+        }
+      }
+    }, { passive: false });
+
+    const endTouch = (e) => {
+      for (const tch of e.changedTouches) {
+        if (tch.identifier === this.touch.moveId) { this.touch.moveId = null; resetJoy(); }
+        if (tch.identifier === this.touch.lookId) this.touch.lookId = null;
+      }
+    };
+    canvas.addEventListener('touchend', endTouch);
+    canvas.addEventListener('touchcancel', endTouch);
+
+    const press = (btn, on) => {
+      const action = btn.dataset.touch;
+      if (on) {
+        if (state.phase !== 'playing') return;
+        btn.classList.add('active');
+        switch (action) {
+          case 'fire': this.mouse.left = true; this.shoot(); break;
+          case 'aim':
+            this.mouse.right = !this.mouse.right;
+            btn.classList.toggle('active', this.mouse.right);
+            break;
+          case 'jump': this.jumpRequested = true; break;
+          case 'interact': this.interact(); break;
+          case 'ability': this.useAbility(); break;
+          case 'swap': this.switchCharacter(); break;
+          case 'crouch':
+            this.keys.ControlLeft = !this.keys.ControlLeft;
+            btn.classList.toggle('active', !!this.keys.ControlLeft);
+            break;
+          case 'map': if (GAME.hud) GAME.hud.openMap('playing'); break;
+          case 'journal': if (GAME.hud) GAME.hud.openLearningJournal('playing'); break;
+          case 'pause': if (GAME.hud) GAME.hud.openPause(); break;
+        }
+      } else {
+        if (action === 'fire') this.mouse.left = false;
+        if (action !== 'aim' && action !== 'crouch') btn.classList.remove('active');
+      }
+    };
+    document.querySelectorAll('#touch-controls [data-touch]').forEach((btn) => {
+      btn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); press(btn, true); }, { passive: false });
+      btn.addEventListener('touchend', (e) => { e.preventDefault(); press(btn, false); }, { passive: false });
+      btn.addEventListener('touchcancel', () => press(btn, false));
+      btn.addEventListener('mousedown', (e) => { e.preventDefault(); press(btn, true); });
+      btn.addEventListener('mouseup', () => press(btn, false));
+      btn.addEventListener('mouseleave', () => press(btn, false));
+    });
   }
 
   onKeyDown(e) {
@@ -12955,6 +13235,7 @@ class PlayerController {
   }
 
   requestLock() {
+    if (this.isTouchDevice) return;
     const canvas = GAME.renderer.domElement;
     if (document.pointerLockElement === canvas) return;
     if (canvas.requestPointerLock) {
@@ -13009,6 +13290,12 @@ class PlayerController {
     if (this.keys.KeyS) iz -= 1;
     if (this.keys.KeyD) ix += 1;
     if (this.keys.KeyA) ix -= 1;
+    if (this.touch && this.touch.moveId !== null) {
+      ix += this.touch.jx;
+      iz += -this.touch.jy;
+      const inputLen = Math.hypot(ix, iz);
+      if (inputLen > 1) { ix /= inputLen; iz /= inputLen; }
+    }
 
     const forward = this._forward.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     const right = this._right.set(Math.cos(this.yaw), 0, Math.sin(this.yaw));
@@ -13018,7 +13305,8 @@ class PlayerController {
     const hasInput = wish.lengthSq() > 0.001;
     if (hasInput) wish.normalize();
 
-    const wantSprint = !!(this.keys.ShiftLeft || this.keys.ShiftRight);
+    const wantSprint = !!(this.keys.ShiftLeft || this.keys.ShiftRight)
+      || (this.touch && Math.hypot(this.touch.jx, this.touch.jy) > 0.92 && this.touch.jy < -0.45);
     const canSprint = wantSprint && hasInput && !crouch && !aiming && !this.exhausted;
     if (canSprint) {
       this.stamina = Math.max(0, this.stamina - dt * 21);
@@ -13663,7 +13951,7 @@ class QuizSystem {
     }
     if (this.hintBtn) {
       this.hintBtn.disabled = true;
-      this.hintBtn.textContent = 'تم عرض التلميح';
+      this.hintBtn.textContent = typeof t === 'function' ? t('hintDone') : 'تم عرض التلميح';
     }
     if (GAME.audio) GAME.audio.uiClick();
   }
@@ -13711,7 +13999,7 @@ class QuizSystem {
     }
     if (this.hintBtn) {
       this.hintBtn.disabled = false;
-      this.hintBtn.textContent = 'عرض تلميح';
+      this.hintBtn.textContent = typeof t === 'function' ? t('hint') : 'عرض تلميح';
     }
     if (this.warningTextEl) {
       this.warningTextEl.textContent = this.mode === 'chapter'
@@ -14059,7 +14347,7 @@ class HUDSystem {
       const icon = document.createElement('i');
       icon.textContent = meta.icon;
       const name = document.createElement('b');
-      name.textContent = meta.name;
+      name.textContent = typeof localizedSubjectName === 'function' ? localizedSubjectName(key) : meta.name;
       const en = document.createElement('small');
       en.textContent = meta.en;
       btn.appendChild(icon);
@@ -14130,7 +14418,7 @@ class HUDSystem {
   syncLearningPreview() {
     const track = typeof trackForSubject === 'function' ? trackForSubject(state.subject) : null;
     if (!track) return;
-    if (this.el.startLearningSubject) this.el.startLearningSubject.textContent = track.name;
+    if (this.el.startLearningSubject) this.el.startLearningSubject.textContent = typeof localizedSubjectName === 'function' ? localizedSubjectName(state.subject) : track.name;
     if (this.el.startLearningOutcome) this.el.startLearningOutcome.textContent = track.outcome;
     if (this.el.startLearningStory) this.el.startLearningStory.textContent = `داخل اللعبة: ${track.storyUse}`;
     if (this.el.startLearningSkills) {
@@ -14430,6 +14718,11 @@ class HUDSystem {
     if (this.el.calmToggle) {
       this.el.calmToggle.addEventListener('change', () => this.setCalmMode(this.el.calmToggle.checked));
     }
+    document.querySelectorAll('.lang-select').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        if (typeof applyLanguage === 'function') applyLanguage(sel.value);
+      });
+    });
   }
 
   syncSettingsControls() {
@@ -15732,7 +16025,7 @@ class HUDSystem {
       }
     }
     this.renderResultLearning();
-    if (this.el.resultSubjectBtn) this.el.resultSubjectBtn.textContent = 'تغيير المادة وإعادة المحاولة';
+    if (this.el.resultSubjectBtn) this.el.resultSubjectBtn.textContent = typeof t === 'function' ? t('resultRetry') : 'تغيير المادة وإعادة المحاولة';
     if (this.el.result) this.el.result.classList.remove('hidden');
     document.body.classList.remove('locked');
     this.updatePauseClock();
@@ -15979,7 +16272,7 @@ function startGame(charKey) {
   setTimeout(() => {
     if (state.phase === 'playing') {
       toast('تحرك بحذر. الفصول الخمسة بانتظارك — اضغط M للخريطة وL لسجل التعلم.', 'success');
-      if (!document.pointerLockElement) {
+      if (!document.pointerLockElement && !(GAME.player && GAME.player.isTouchDevice)) {
         toast('انقر على الشاشة لتفعيل التحكم بالكاميرا', 'amber');
       }
     }
@@ -16161,6 +16454,7 @@ async function boot() {
   try {
     applyUiQuality(SETTINGS.quality);
     applyCalmMode();
+    if (typeof applyLanguage === 'function') applyLanguage(SETTINGS.lang || 'ar', true);
     setLoading('تجهيز واجهة المستخدم والخطوط العربية...', 4);
     await Promise.race([document.fonts.ready, wait(2600)]);
     await yieldFrame();

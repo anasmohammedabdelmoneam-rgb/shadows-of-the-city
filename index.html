@@ -394,7 +394,7 @@ body.touch #touch-controls{display:block}
 .touch-cluster{position:fixed;right:14px;bottom:150px;z-index:24;display:grid;grid-template-columns:repeat(3,56px);gap:8px;pointer-events:none}
 .touch-btn{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;width:56px;height:56px;border-radius:50%;border:1.5px solid rgba(88,230,255,.5);background:rgba(4,14,22,.68);color:#c9f2ff;font-family:var(--ui);font-size:.62rem;font-weight:800;line-height:1.15;padding:4px}
 .touch-btn.big{background:rgba(255,83,100,.30);border-color:rgba(255,150,165,.75);color:#ffe3e7}
-.touch-btn.wide{width:auto;border-radius:14px}
+.touch-btn.wide{width:auto;border-radius:14px;grid-column:span 2}
 .touch-btn.active{background:rgba(112,255,176,.35);border-color:var(--green);color:#eafff2}
 @media (max-width:720px){
   #touch-joy{left:12px;bottom:170px;width:104px;height:104px}
@@ -771,7 +771,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-15T16:37:00.033Z — 29 source modules */
+/* Built 2026-12-21T16:23:01.636Z — 29 source modules */
 </style>
 <script type="importmap">
 {
@@ -1061,6 +1061,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
       <button class="touch-btn" type="button" data-touch="crouch">انخفاض</button>
       <button class="touch-btn" type="button" data-touch="jump">قفز</button>
       <button class="touch-btn" type="button" data-touch="aim">تصويب</button>
+      <button class="touch-btn" type="button" data-touch="reload">تعبئة</button>
       <button class="touch-btn big" type="button" data-touch="fire">إطلاق</button>
       <button class="touch-btn wide" type="button" data-touch="interact">تفاعل E</button>
     </div>
@@ -13131,6 +13132,7 @@ class PlayerController {
             this.mouse.right = !this.mouse.right;
             btn.classList.toggle('active', this.mouse.right);
             break;
+          case 'reload': this.reload(); break;
           case 'jump': this.jumpRequested = true; break;
           case 'interact': this.interact(); break;
           case 'ability': this.useAbility(); break;

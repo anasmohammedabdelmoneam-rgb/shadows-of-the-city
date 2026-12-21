@@ -249,6 +249,7 @@ class PlayerController {
             this.mouse.right = !this.mouse.right;
             btn.classList.toggle('active', this.mouse.right);
             break;
+          case 'reload': this.reload(); break;
           case 'jump': this.jumpRequested = true; break;
           case 'interact': this.interact(); break;
           case 'ability': this.useAbility(); break;

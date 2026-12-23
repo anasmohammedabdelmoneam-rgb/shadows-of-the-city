@@ -423,18 +423,10 @@ function setupPostProcessing() {
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(w, h);
 
-  if (SETTINGS.quality === 'high') {
-    const ssao = new SSAOPass(scene, camera, w, h);
-    ssao.output = SSAOPass.OUTPUT.Default;
-    ssao.kernelRadius = 12;
-    ssao.minDistance = 0.0015;
-    ssao.maxDistance = 0.11;
-    composer.addPass(ssao);
-    GAME.ssaoPass = ssao;
-  } else {
-    composer.addPass(new RenderPass(scene, camera));
-    GAME.ssaoPass = null;
-  }
+  // SSAO حُذف متعمدًا: على أجهزة/تعريفات كثيرة يُنتج شاشة سوداء كاملة،
+  // بينما يبقى Bloom والظلال الناعمة كافيين للجودة العالية دون مخاطرة.
+  composer.addPass(new RenderPass(scene, camera));
+  GAME.ssaoPass = null;
 
   const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.46, 0.55, 0.9);
   if (SETTINGS.quality === 'balanced') {

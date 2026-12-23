@@ -47,7 +47,10 @@ class PlayerController {
     this.nav = nav;
     this.keys = Object.create(null);
     this.mouse = { left: false, right: false };
-    this.isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0 || window.matchMedia('(pointer: coarse)').matches;
+    // جهاز لمسي حقيقي فقط: شاشة لمسية بلا فأرة منوّعة. أجهزة هجينة فيها فأرة
+    // (maxTouchPoints مع pointer:fine) تبقى تعمل بالماوس وقفل المؤشر طبيعيًا.
+    this.isTouchDevice = window.matchMedia('(pointer: coarse)').matches
+      && !window.matchMedia('(pointer: fine)').matches;
     this.touch = { moveId: null, lookId: null, ox: 0, oy: 0, lx: 0, ly: 0, jx: 0, jy: 0 };
     if (this.isTouchDevice && document.body) document.body.classList.add('touch');
     this.yaw = 0;
@@ -132,7 +135,9 @@ class PlayerController {
     window.addEventListener('keyup', (e) => { this.keys[e.code] = false; });
 
     document.addEventListener('mousemove', (e) => {
-      if (state.phase !== 'playing' || document.pointerLockElement !== canvas) return;
+      if (state.phase !== 'playing') return;
+      // الدوران بالماوس: قفل مؤشر إن وُجد، وإلا حركة فأرة عادية عند تفعيلها بالضغط
+      if (document.pointerLockElement !== canvas && !this.mouse.lookDown) return;
       const sens = 0.0022 * SETTINGS.sensitivity;
       this.yaw += e.movementX * sens;
       this.pitch = clamp(this.pitch - e.movementY * sens, -1.12, 1.05);
@@ -142,16 +147,18 @@ class PlayerController {
       if (e.button === 0) this.mouse.left = true;
       if (e.button === 2) this.mouse.right = true;
       if (state.phase !== 'playing') return;
+      this.mouse.lookDown = true;
       if (document.pointerLockElement !== canvas) {
         this.requestLock();
-        return;
+        // على الأجهزة اللمسية-الفأرة قد يرفض المتصفح القفل؛ نبقي الدوران بحركة الفأرة
       }
-      if (e.button === 0) this.shoot();
+      if (e.button === 0 && (document.pointerLockElement === canvas || this.isTouchDevice || this._pointerLockFailed)) this.shoot();
     });
 
     document.addEventListener('mouseup', (e) => {
       if (e.button === 0) this.mouse.left = false;
       if (e.button === 2) this.mouse.right = false;
+      if (!this.mouse.left && !this.mouse.right) this.mouse.lookDown = false;
     });
 
     document.addEventListener('contextmenu', (e) => {
@@ -160,6 +167,10 @@ class PlayerController {
 
     canvas.addEventListener('click', () => {
       if (state.phase === 'playing' && document.pointerLockElement !== canvas) this.requestLock();
+    });
+
+    document.addEventListener('pointerlockerror', () => {
+      this._pointerLockFailed = true;
     });
 
     document.addEventListener('pointerlockchange', () => {
@@ -172,6 +183,18 @@ class PlayerController {
     });
 
     this.bindTouchControls(canvas);
+  }
+
+  localizeTouchButtons() {
+    const labels = {
+      ar: { map: 'خريطة', journal: 'سجل', pause: 'إيقاف', swap: 'تبديل', ability: 'قدرة', crouch: 'انخفاض', jump: 'قفز', aim: 'تصويب', reload: 'تعبئة', fire: 'إطلاق', interact: 'تفاعل E' },
+      en: { map: 'Map', journal: 'Journal', pause: 'Pause', swap: 'Swap', ability: 'Ability', crouch: 'Crouch', jump: 'Jump', aim: 'Aim', reload: 'Reload', fire: 'Fire', interact: 'Interact E' }
+    };
+    const dict = labels[SETTINGS.lang] || labels.en;
+    document.querySelectorAll('#touch-controls [data-touch]').forEach((btn) => {
+      const key = btn.dataset.touch;
+      if (dict[key]) btn.textContent = dict[key];
+    });
   }
 
   bindTouchControls(canvas) {
@@ -267,6 +290,7 @@ class PlayerController {
         if (action !== 'aim' && action !== 'crouch') btn.classList.remove('active');
       }
     };
+    this.localizeTouchButtons();
     document.querySelectorAll('#touch-controls [data-touch]').forEach((btn) => {
       btn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); press(btn, true); }, { passive: false });
       btn.addEventListener('touchend', (e) => { e.preventDefault(); press(btn, false); }, { passive: false });

@@ -81,8 +81,8 @@
               <div class="char-photo" id="photo-male"></div>
               <div class="char-info">
                 <div class="char-name-row"><b id="char-name-male">جيسون</b><span>JASON</span></div>
-                <p>رامٍ هادئ. مهارة «التركيز» تضاعف الضرر وتبطئ العالم.</p>
-                <div class="char-stats"><span>صحة 120</span><span>دقة 88</span><span>سرعة ★★★</span></div>
+                <p data-i18n="heroDescJ">رامٍ هادئ. مهارة «التركيز» تضاعف الضرر وتبطئ العالم.</p>
+                <div class="char-stats"><span><span data-i18n="health">صحة</span> 120</span><span><span data-i18n="accuracyWord">دقة</span> 88</span><span><span data-i18n="speed">سرعة</span> ★★★</span></div>
               </div>
               <div class="char-check">✓</div>
             </button>
@@ -90,8 +90,8 @@
               <div class="char-photo" id="photo-female"></div>
               <div class="char-info">
                 <div class="char-name-row"><b id="char-name-female">لوسيا</b><span>LUCIA</span></div>
-                <p>سريعة وحيّة. مهارة «الأدرينالين» تمنحها سرعة ودرعاً مؤقتاً.</p>
-                <div class="char-stats"><span>صحة 100</span><span>دقة 84</span><span>سرعة ★★★★</span></div>
+                <p data-i18n="heroDescL">سريعة وحيّة. مهارة «الأدرينالين» تمنحها سرعة ودرعاً مؤقتاً.</p>
+                <div class="char-stats"><span><span data-i18n="health">صحة</span> 100</span><span><span data-i18n="accuracyWord">دقة</span> 84</span><span><span data-i18n="speed">سرعة</span> ★★★★</span></div>
               </div>
               <div class="char-check">✓</div>
             </button>
@@ -236,7 +236,7 @@
         <div class="mini-portrait" id="switch-portrait"></div>
         <div class="switch-copy">
           <span class="keycap">V</span>
-          <small>التبديل إلى</small>
+          <small data-i18n="switchTo">التبديل إلى</small>
           <b id="switch-name">لوسيا</b>
         </div>
         <div class="switch-hp"><i id="switch-health-fill"></i></div>
@@ -283,7 +283,7 @@
     <span class="e-key">E</span><span id="interaction-label">تفاعل</span>
   </div>
 
-  <div id="reload-hint" class="hidden">تعبئة الذخيرة... <b>R</b></div>
+  <div id="reload-hint" class="hidden"><span data-i18n="reloadHint">تعبئة الذخيرة...</span> <b>R</b></div>
 
   <div class="hud-help glass" id="hud-help">
     <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
@@ -380,9 +380,9 @@
     </div>
     <div id="learning-body"></div>
     <div class="learning-actions">
-      <button id="learning-copy-btn" class="small-btn" type="button">نسخ تقرير التعلم</button>
-      <button id="learning-download-btn" class="small-btn" type="button">تنزيل التقرير (.txt)</button>
-      <span>يُحفظ التقرير في متصفحك فقط ولا يُرسل لأي خادم.</span>
+      <button id="learning-copy-btn" class="small-btn" type="button" data-i18n="copyReport">نسخ تقرير التعلم</button>
+      <button id="learning-download-btn" class="small-btn" type="button" data-i18n="downloadReport">تنزيل التقرير (.txt)</button>
+      <span data-i18n="journalLocal">يُحفظ التقرير في متصفحك فقط ولا يُرسل لأي خادم.</span>
     </div>
   </div>
 </div>
@@ -442,7 +442,7 @@
         <span class="map-corner tl"></span><span class="map-corner tr"></span><span class="map-corner bl"></span><span class="map-corner br"></span>
       </div>
       <aside class="map-side">
-        <div class="map-side-head"><span>المواقع الخمسة</span><em id="map-progress">0 / 5</em></div>
+        <div class="map-side-head"><span data-i18n="chapterSites">المواقع الخمسة</span><em id="map-progress">0 / 5</em></div>
         <div class="map-sites" id="map-sites"></div>
         <div class="map-legend">
           <span><i class="lg-player"></i>موقعك</span>

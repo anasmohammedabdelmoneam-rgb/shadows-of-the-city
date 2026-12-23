@@ -346,8 +346,11 @@ class HUDSystem {
 
   syncPickedHint(key = this.menuCharacter) {
     if (!this.el.charPicked) return;
-    const label = key === 'male' ? 'ولد' : 'بنت';
-    this.el.charPicked.textContent = `المختار: ${characterDisplayName(key)} — ${label}`;
+    const label = typeof localizedHeroGender === 'function'
+      ? localizedHeroGender(key)
+      : (key === 'male' ? 'ولد' : 'بنت');
+    const prefix = typeof t === 'function' ? t('selectedHero') : 'المختار';
+    this.el.charPicked.textContent = `${prefix}: ${characterDisplayName(key)} — ${label}`;
   }
 
   markSubject(root, key) {

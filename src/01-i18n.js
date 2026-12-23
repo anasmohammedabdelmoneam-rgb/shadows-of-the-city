@@ -63,7 +63,17 @@ function languageInfo(code) {
 
 function t(key) {
   const d = UI_STRINGS[SETTINGS.lang] || UI_STRINGS.en;
-  return d[key] || UI_STRINGS.en[key] || UI_STRINGS.ar[key] || key;
+  if (d[key]) return d[key];
+  if (UI_STRINGS.en[key]) return UI_STRINGS.en[key];
+  if (typeof RESULT_I18N !== 'undefined') {
+    const rs = (typeof uiLang === 'function' ? RESULT_I18N[uiLang()] : null) || RESULT_I18N.en;
+    if (rs && rs[key]) return rs[key];
+  }
+  if (typeof EXTRA_FALLBACK !== 'undefined' && EXTRA_FALLBACK[key]) {
+    const lang = (typeof uiLang === 'function' ? uiLang() : 'en');
+    return EXTRA_FALLBACK[key][lang] || EXTRA_FALLBACK[key].en || EXTRA_FALLBACK[key].ar || key;
+  }
+  return UI_STRINGS.ar[key] || key;
 }
 
 function localizedSubjectName(key) {
@@ -98,6 +108,18 @@ function applyLanguage(lang, silent = false) {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n);
   });
+  // Quality option labels + touch buttons follow the active language
+  try {
+    const ch = typeof chromeStrings === 'function' ? chromeStrings() : null;
+    document.querySelectorAll('#quality-select option').forEach((opt) => {
+      const k = opt.dataset.qopt;
+      if (!ch || !k) return;
+      if (k === 'low') opt.textContent = `${ch.qualityLow} — Max Performance`;
+      else if (k === 'balanced') opt.textContent = `${ch.qualityBalanced} — Bloom`;
+      else if (k === 'high') opt.textContent = `${ch.qualityHigh} — Full Bloom`;
+    });
+    if (GAME.player && typeof GAME.player.localizeTouchButtons === 'function') GAME.player.localizeTouchButtons();
+  } catch (e) { /* ignore */ }
   // Dynamic surfaces rebuilt in the active language (best effort, no crashes)
   try { if (GAME.hud && typeof GAME.hud.refreshCharacterUI === 'function') GAME.hud.refreshCharacterUI(); } catch (e) { /* ignore */ }
   try { if (GAME.hud && typeof GAME.hud.syncStageUI === 'function') GAME.hud.syncStageUI(); } catch (e) { /* ignore */ }
@@ -124,6 +146,115 @@ function applyLanguage(lang, silent = false) {
   if (!silent) toast(`${t('langApplied')}: ${info.name}`, 'success');
 }
 
+
+const CHAPTER_META_I18N = {
+  1: { en: { name: 'Municipal Office', district: 'Northern District' }, ar: { name: 'المبنى الإداري', district: 'الحي الشمالي' } },
+  2: { en: { name: 'Hospital', district: 'Western District' }, ar: { name: 'المستشفى', district: 'الحي الغربي' } },
+  3: { en: { name: 'Abandoned House', district: 'Southwestern District' }, ar: { name: 'البيت المهجور', district: 'الحي الجنوبي الغربي' } },
+  4: { en: { name: 'School', district: 'Southeastern District' }, ar: { name: 'المدرسة', district: 'الحي الجنوبي الشرقي' } },
+  5: { en: { name: 'Villa 13', district: 'Southern District' }, ar: { name: 'فيلا 13', district: 'الحي الجنوبي' } },
+  office: { en: { name: 'Municipal Office' }, ar: { name: 'المبنى الإداري' } },
+  hospital: { en: { name: 'Hospital' }, ar: { name: 'المستشفى' } },
+  house: { en: { name: 'Abandoned House' }, ar: { name: 'البيت المهجور' } },
+  school: { en: { name: 'School' }, ar: { name: 'المدرسة' } },
+  villa: { en: { name: 'Villa 13' }, ar: { name: 'فيلا 13' } }
+};
+
+function uiLang() {
+  return UI_STRINGS[SETTINGS.lang] ? SETTINGS.lang : 'en';
+}
+
+function localizedSiteName(keyOrChapter) {
+  const meta = CHAPTER_META_I18N[keyOrChapter];
+  if (!meta) return String(keyOrChapter || '');
+  return (meta[uiLang()] && meta[uiLang()].name) || meta.en.name;
+}
+
+function localizedDistrict(chapter) {
+  const meta = CHAPTER_META_I18N[chapter];
+  if (!meta) return '';
+  return (meta[uiLang()] && meta[uiLang()].district) || meta.en.district || '';
+}
+
+const MAP_STATUS_I18N = {
+  ar: { done: 'مكتمل', ready: 'الختم جاهز', active: 'متاح الآن', locked: 'مغلق', hint: 'الفصول الخمسة — اتبع الأرقام المضيئة', won: 'اكتملت الفصول الخمسة — المدينة آمنة', boss: 'الفصل الخامس — فيلا 13 والزعيم', meters: 'م', youAreHere: 'أنت هنا' },
+  en: { done: 'Complete', ready: 'Seal Ready', active: 'Available Now', locked: 'Locked', hint: 'The five chapters — follow the glowing numbers', won: 'All five chapters complete — the city is safe', boss: 'Chapter Five — Villa 13 & The Slasher', meters: 'm', youAreHere: 'You are here' }
+};
+
+function mapStatusLabel(status) {
+  const d = MAP_STATUS_I18N[uiLang()] || MAP_STATUS_I18N.en;
+  return d[status] || status;
+}
+
+const OBJECTIVE_I18N = {
+  ar: {
+    searchSignal: 'ابحث عن الإشارة الهولوجرامية القريبة', lightHint: 'تلميح: أعمدة الضوء تظهر من بعيد',
+    gateOpen: 'بوابة الاستخراج مفتوحة — اتجه جنوباً واعبر', gateDist: (d) => `المسافة إلى البوابة: ${d} م`,
+    breach: (label) => `اخترق ${label} — إجابة صحيحة = شظية إضافية`,
+    signalDist: (d) => `الإشارة على بعد ${d} م • اتبع العمود الضوئي`,
+    chapterWord: 'الفصل', clearRemaining: (n, site) => `بقي ${n} من كائنات الظلام داخل ${site}`,
+    siteCleared: 'الموقع مُطهّر — فعّل الختم', sealTitle: (n, site) => `الفصل ${n}: فعّل ختم ${site}`,
+    sealDetail: (skill, site) => `اقترب من المنصة الهولوجرامية داخل ${site} واضغط E${skill ? ' — مهارة الختم: ' + skill : ''}`,
+    bossTitle: 'الفصل الخامس: أسقط الجلاد', bossChase: 'الجلاد يطاردك داخل فيلا 13 — لا تدعه يمسك بك',
+    bossDone: 'الجلاد يسقط… انتهى الليل', enterVilla: 'الفصل الخامس: ادخل فيلا 13',
+    villaDist: (d) => `الموقع: الحي الجنوبي — بوابة الفيلا على بعد ${d} م`,
+    doneTitle: 'اكتملت الفصول الخمسة — المدينة حرة', doneDetail: 'سقط الجلاد وانتهى الليل',
+    searchSite: 'ابحث عن موقع الفصل', travelDetail: (site, district, d) => `الموقع: ${district} — ${site} على بعد ${d} م، اتبع العمود الضوئي وادخل`,
+    clearTitle: (n, site) => `الفصل ${n}: طهّر ${site}`
+  },
+  en: {
+    searchSignal: 'Find the nearest hologram signal', lightHint: 'Hint: light columns are visible from afar',
+    gateOpen: 'Extraction gate open — head south and cross through', gateDist: (d) => `Distance to gate: ${d} m`,
+    breach: (label) => `Breach ${label} — correct answer = bonus shard`,
+    signalDist: (d) => `Signal ${d} m away • follow the light column`,
+    chapterWord: 'Chapter', clearRemaining: (n, site) => `${n} shadow creatures remain inside ${site}`,
+    siteCleared: 'Site cleared — activate the seal', sealTitle: (n, site) => `Chapter ${n}: activate the ${site} seal`,
+    sealDetail: (skill, site) => `Approach the hologram platform inside ${site} and press E${skill ? ' — seal skill: ' + skill : ''}`,
+    bossTitle: 'Chapter Five: bring down the Slasher', bossChase: 'The Slasher is hunting you inside Villa 13 — do not let him reach you',
+    bossDone: 'The Slasher falls… the night is over', enterVilla: 'Chapter Five: enter Villa 13',
+    villaDist: (d) => `Southern District — villa gate ${d} m away`,
+    doneTitle: 'All five chapters complete — the city is free', doneDetail: 'The Slasher has fallen. The night is over.',
+    searchSite: 'Find the chapter site', travelDetail: (site, district, d) => `${district} — ${site} is ${d} m away. Follow the light column and enter.`,
+    clearTitle: (n, site) => `Chapter ${n}: clear ${site}`
+  }
+};
+
+function objectiveStrings() {
+  return OBJECTIVE_I18N[uiLang()] || OBJECTIVE_I18N.en;
+}
+
+function localizedStageLabel(grade, short = false) {
+  try {
+    const st = stageForGrade(grade);
+    if (uiLang() === 'ar') return short ? st.short : st.label;
+    if (short) return st.shortEn || st.short;
+    return st.labelEn || st.label;
+  } catch (e) { return String(grade); }
+}
+
+const RESULT_I18N = {
+  ar: { chapters: 'الفصول', points: 'النقاط', time: 'الوقت', hero: 'البطل', stage: 'المرحلة', creatures: 'الكائنات', aimAccuracy: 'دقة التصويب', bonusShards: 'الشظايا الإضافية', bestStreak: 'أفضل تتابع', winTitle: 'سقط الجلاد… انتهى الليل', loseTitle: 'لقد ابتلعك الظلام', winDesc: 'أكملت الفصول الخمسة: المبنى، المستشفى، البيت المهجور، المدرسة، ثم فيلا 13. سقط الجلاد، وعادت المدينة إلى سكانها.', loseDesc: 'نفدت ذخيرتك، أو خانتك خطوةٌ واحدة قبل إتمام الفصول. المدينة لا ترحم من يخطئ… لكنها تمنحك فرصة أخرى.', winQuote: '«كان الظلام يُطارد المدينة… حتى وقف له رجلٌ واحد.»', loseQuote: '«في مدينةٍ لا تنام، الأسئلة هي الباب الوحيد للنجاة.»', failTag: 'فشل', settingsNote: 'تُطبق الجودة ووضع التهدئة فورًا. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.', pauseTip: 'نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.', lockHint: 'انقر على الشاشة لاستعادة التحكم بالكاميرا', qualityApplied: (q) => `تم تطبيق جودة «${q}»`, slowDevice: 'الجهاز بطيء — تم تفعيل وضع الأداء تلقائيًا لتشغيل سلس', autoReduced: 'تم تخفيف الجودة تلقائيًا للحفاظ على السلاسة', subjectApplied: (s) => `مادة الألغاز: ${s}`, copied: 'تم نسخ تقرير التعلم', copyFailed: 'تعذر النسخ — استخدم زر التنزيل', downloaded: 'تم تنزيل تقرير التعلم', calmOn: 'وضع التهدئة مفعّل — وقت أطول ووميض أقل', calmOff: 'وضع التهدئة متوقف' },
+  en: { chapters: 'Chapters', points: 'Points', time: 'Time', hero: 'Hero', stage: 'Stage', creatures: 'Creatures', aimAccuracy: 'Aim Accuracy', bonusShards: 'Bonus Shards', bestStreak: 'Best Streak', winTitle: 'The Slasher has fallen… the night is over', loseTitle: 'The darkness swallowed you', winDesc: 'You completed all five chapters: Office, Hospital, Abandoned House, School, then Villa 13. The Slasher fell and the city returned to its people.', loseDesc: 'Your ammo ran out, or one step betrayed you before the chapters were complete. The city shows no mercy… but it gives you another chance.', winQuote: '"Darkness haunted the city… until one person stood against it."', loseQuote: '"In a city that never sleeps, questions are the only door to survival."', failTag: '// FAILED', settingsNote: 'Quality and Calm Mode apply instantly. Calm Mode lengthens question time, reduces flashes and sudden sounds, and prevents monster alerts on wrong answers.', pauseTip: 'Tip: complete the five chapters in order. Shards are optional bonuses, and the extraction gate opens only when the Slasher falls.', lockHint: 'Click the screen to restore camera control', qualityApplied: (q) => `Applied quality "${q}"`, slowDevice: 'Slow device — performance mode enabled automatically for smooth play', autoReduced: 'Quality reduced automatically to keep things smooth', subjectApplied: (s) => `Puzzle subject: ${s}`, copied: 'Learning report copied', copyFailed: 'Copy failed — use the download button', downloaded: 'Learning report downloaded', calmOn: 'Calm Mode on — more time, fewer flashes', calmOff: 'Calm Mode off' }
+};
+
+function resultStrings() {
+  return RESULT_I18N[uiLang()] || RESULT_I18N.en;
+}
+
+const CHROME_I18N = {
+  ar: { move: 'حركة', run: 'جري', crouchK: 'انخفاض', aim: 'تصويب', fire: 'إطلاق', reload: 'تعبئة', flashlight: 'كشاف', map: 'خريطة', skillK: 'مهارة', swap: 'تبديل', subjectK: 'المادة', pauseK: 'إيقاف', interact: 'تفاعل / تطبيق مهارة', jump: 'قفز', touchMap: 'خريطة', touchJournal: 'سجل', touchPause: 'إيقاف', touchSwap: 'تبديل', touchAbility: 'قدرة', touchCrouch: 'انخفاض', touchJump: 'قفز', touchAim: 'تصويب', touchReload: 'تعبئة', touchFire: 'إطلاق', touchInteract: 'تفاعل E', qualityLow: 'منخفضة', qualityBalanced: 'متوازنة', qualityHigh: 'عالية', bossName: 'الجلاد' },
+  en: { move: 'Move', run: 'Run', crouchK: 'Crouch', aim: 'Aim', fire: 'Fire', reload: 'Reload', flashlight: 'Flashlight', map: 'Map', skillK: 'Skill', swap: 'Swap', subjectK: 'Subject', pauseK: 'Pause', interact: 'Interact / Apply Skill', jump: 'Jump', touchMap: 'Map', touchJournal: 'Journal', touchPause: 'Pause', touchSwap: 'Swap', touchAbility: 'Ability', touchCrouch: 'Crouch', touchJump: 'Jump', touchAim: 'Aim', touchReload: 'Reload', touchFire: 'Fire', touchInteract: 'Interact E', qualityLow: 'Low', qualityBalanced: 'Balanced', qualityHigh: 'High', bossName: 'The Slasher' }
+};
+
+function chromeStrings() {
+  return CHROME_I18N[uiLang()] || CHROME_I18N.en;
+}
+
+const EXTRA_UI_KEYS = ['settingsNote', 'pauseTip'];
+const EXTRA_FALLBACK = {
+  settingsNote: { ar: 'تُطبق الجودة ووضع التهدئة فورًا. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.', en: 'Quality and Calm Mode apply instantly. Calm Mode lengthens question time, reduces flashes and sudden sounds, and prevents monster alerts on wrong answers.' },
+  pauseTip: { ar: 'نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.', en: 'Tip: complete the five chapters in order. Shards are optional bonuses, and the extraction gate opens only when the Slasher falls.' }
+};
 
 function localizedHeroGender(key) {
   return key === 'male' ? t('heroMale') : t('heroFemale');

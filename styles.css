@@ -372,6 +372,10 @@ body[data-calm="true"] .holo-scan{display:none!important}
 .lang-mini{max-width:132px;padding:4px 6px;font-size:.6rem;margin-right:auto}
 html[dir="ltr"] .lang-mini{margin-right:0;margin-left:auto}
 html[dir="ltr"] .learning-preview-head .mini-link-btn{margin-right:0}
+html[dir="ltr"] body{direction:ltr}
+html[dir="ltr"] .pause-help{direction:ltr;text-align:left}
+html[dir="ltr"] .settings-note{direction:ltr;text-align:left}
+html[dir="ltr"] .pause-foot{direction:ltr;text-align:left}
 /* تحكم لمسي للهاتف */
 body.touch{overscroll-behavior:none}
 body.touch #game-canvas{touch-action:none}

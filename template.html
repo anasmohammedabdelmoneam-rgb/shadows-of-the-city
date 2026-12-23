@@ -216,7 +216,7 @@
   <div id="boss-bar" class="hidden">
     <div class="boss-head">
       <span class="boss-kicker">VILLA 13</span>
-      <b>الجلاد</b>
+      <b data-i18n="bossName">الجلاد</b>
       <em id="boss-hp">320</em>
     </div>
     <div class="boss-track"><i id="boss-fill"></i></div>
@@ -286,7 +286,7 @@
   <div id="reload-hint" class="hidden"><span data-i18n="reloadHint">تعبئة الذخيرة...</span> <b>R</b></div>
 
   <div class="hud-help glass" id="hud-help">
-    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
+    <span><b>WASD</b> <span data-i18n="move">حركة</span></span><span><b>Shift</b> <span data-i18n="run">جري</span></span><span><b>Ctrl</b> <span data-i18n="crouchK">انخفاض</span></span><span><b>LMB</b> <span data-i18n="fire">إطلاق</span></span><span><b>RMB</b> <span data-i18n="aim">تصويب</span></span><span><b>R</b> <span data-i18n="reload">تعبئة</span></span><span><b>F</b> <span data-i18n="flashlight">كشاف</span></span><span><b>M</b> <span data-i18n="map">خريطة</span></span><span><b>L</b> <span data-i18n="journal">سجل التعلم</span></span><span><b>Q</b> <span data-i18n="skillK">مهارة</span></span><span><b>V</b> <span data-i18n="swap">تبديل</span></span><span><b>T</b> <span data-i18n="subjectK">المادة</span></span><span><b>P</b> <span data-i18n="pauseK">إيقاف</span></span>
   </div>
 
   <div id="touch-controls" aria-hidden="true">
@@ -405,20 +405,20 @@
         <label class="setting-row"><span data-i18n="language">اللغة</span><select id="lang-select-pause" class="lang-select" aria-label="Language"></select></label>
         <label class="setting-row"><span data-i18n="quality">جودة الرسوميات</span>
           <select id="quality-select">
-            <option value="balanced">متوازنة — Bloom</option>
-            <option value="high">عالية — Bloom كامل</option>
-            <option value="low">منخفضة — أداء أقصى</option>
+            <option value="balanced" data-qopt="balanced">متوازنة — Bloom</option>
+            <option value="high" data-qopt="high">عالية — Bloom كامل</option>
+            <option value="low" data-qopt="low">منخفضة — أداء أقصى</option>
           </select>
         </label>
         <label class="setting-row toggle-row"><span data-i18n="shake">الاهتزاز السينمائي للكاميرا</span><input type="checkbox" id="shake-toggle" checked></label>
         <label class="setting-row toggle-row"><span data-i18n="calm">وضع التهدئة</span><input type="checkbox" id="calm-toggle"></label>
-        <div class="settings-note">تُطبق الجودة ووضع التهدئة فوراً. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.</div>
+        <div class="settings-note" data-i18n="settingsNote">تُطبق الجودة ووضع التهدئة فورًا. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.</div>
       </div>
     </div>
     <div class="pause-help">
-      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / تطبيق مهارة</span>
+      <span><b>WASD</b> <span data-i18n="move">حركة</span></span><span><b>Shift</b> <span data-i18n="run">جري</span></span><span><b>Ctrl</b> <span data-i18n="crouchK">انخفاض</span></span><span><b>Space</b> <span data-i18n="jump">قفز</span></span><span><b>LMB</b> <span data-i18n="fire">إطلاق</span></span><span><b>RMB</b> <span data-i18n="aim">تصويب</span></span><span><b>R</b> <span data-i18n="reload">تعبئة</span></span><span><b>F</b> <span data-i18n="flashlight">كشاف</span></span><span><b>M</b> <span data-i18n="map">خريطة</span></span><span><b>L</b> <span data-i18n="journal">سجل التعلم</span></span><span><b>Q</b> <span data-i18n="skillK">مهارة</span></span><span><b>V / Tab</b> <span data-i18n="swap">تبديل</span></span><span><b>T</b> <span data-i18n="changeSubject">تغيير المادة</span></span><span><b>E</b> <span data-i18n="interact">تفاعل / تطبيق مهارة</span></span>
     </div>
-    <div class="pause-foot">نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.</div>
+    <div class="pause-foot" data-i18n="pauseTip">نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.</div>
   </div>
 </div>
 

@@ -254,7 +254,7 @@ class HUDSystem {
     if (this.el.startAge && this.el.startAge.value !== String(stage.age)) {
       this.el.startAge.value = String(stage.age);
     }
-    if (this.el.hudStage) this.el.hudStage.textContent = stage.label;
+    if (this.el.hudStage) this.el.hudStage.textContent = typeof localizedStageLabel === 'function' ? localizedStageLabel(state.grade) : stage.label;
   }
 
   syncLearningPreview() {
@@ -683,7 +683,7 @@ class HUDSystem {
     const otherState = charactersState[otherKey];
 
     if (this.el.charName) this.el.charName.textContent = characterDisplayName(key);
-    if (this.el.charRole) this.el.charRole.textContent = def.role;
+    if (this.el.charRole) this.el.charRole.textContent = def.roleI18n && def.roleI18n[uiLang()] ? def.roleI18n[uiLang()] : def.role;
     if (this.el.charTag) this.el.charTag.textContent = def.en;
 
     if (this.el.avatar) {
@@ -714,8 +714,8 @@ class HUDSystem {
     }
 
     if (this.el.abilityOwner) this.el.abilityOwner.textContent = characterDisplayName(key);
-    if (this.el.abilityName) this.el.abilityName.textContent = def.ability.name;
-    if (this.el.abilityDesc) this.el.abilityDesc.textContent = def.ability.desc;
+    if (this.el.abilityName) this.el.abilityName.textContent = def.ability.nameI18n && def.ability.nameI18n[uiLang()] ? def.ability.nameI18n[uiLang()] : def.ability.name;
+    if (this.el.abilityDesc) this.el.abilityDesc.textContent = def.ability.descI18n && def.ability.descI18n[uiLang()] ? def.ability.descI18n[uiLang()] : def.ability.desc;
     if (this.el.abilityEmblem) this.el.abilityEmblem.textContent = def.ability.icon;
 
     if (this.el.hudSubject) this.el.hudSubject.textContent = subjectLabel(state.subject);
@@ -801,14 +801,17 @@ class HUDSystem {
     const chapterSystem = GAME.chapters;
     const inChapters = chapterSystem && state.chapter > 0;
     const chapterNo = inChapters ? clamp(state.chapter, 1, CHAPTER_COUNT) : 0;
+    const obj = typeof objectiveStrings === 'function' ? objectiveStrings() : null;
     if (this.el.hudStage) {
+      const chWord = obj ? obj.chapterWord : 'الفصل';
+      const stageShort = typeof localizedStageLabel === 'function' ? localizedStageLabel(state.grade, true) : stageForGrade(state.grade).short;
       this.setText(this.el.hudStage, inChapters
-        ? `الفصل ${chapterNo}/5 • ${stageForGrade(state.grade).short}`
-        : stageForGrade(state.grade).label);
+        ? `${chWord} ${chapterNo}/5 • ${stageShort}`
+        : (typeof localizedStageLabel === 'function' ? localizedStageLabel(state.grade) : stageForGrade(state.grade).label));
     }
 
-    let text = 'ابحث عن الإشارة الهولوجرامية القريبة';
-    let distText = 'تلميح: أعمدة الضوء تظهر من بعيد';
+    let text = obj ? obj.searchSignal : 'ابحث عن الإشارة الهولوجرامية القريبة';
+    let distText = obj ? obj.lightHint : 'تلميح: أعمدة الضوء تظهر من بعيد';
     let countText = `${clamp(state.shards, 0, SHARDS_NEEDED)} / ${SHARDS_NEEDED}`;
     let filled = clamp(state.shards, 0, SHARDS_NEEDED);
 
@@ -819,15 +822,16 @@ class HUDSystem {
       countText = objective.count || `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)} / ${CHAPTER_COUNT}`;
       filled = clamp(state.chaptersDone, 0, CHAPTER_COUNT);
     } else if (state.gateUnlocked) {
-      text = 'بوابة الاستخراج مفتوحة — اتجه جنوباً واعبر';
-      distText = `المسافة إلى البوابة: ${Math.max(0, Math.round(Math.hypot(-playerPos.x, -129 - playerPos.z)))} م`;
+      text = obj ? obj.gateOpen : 'بوابة الاستخراج مفتوحة — اتجه جنوباً واعبر';
+      const gd = Math.max(0, Math.round(Math.hypot(-playerPos.x, -129 - playerPos.z)));
+      distText = obj ? obj.gateDist(gd) : `المسافة إلى البوابة: ${gd} م`;
     } else if (GAME.stationSystem) {
       const nearest = GAME.stationSystem.nearestMain(this._mapPos);
       if (nearest) {
         const target = nearest.group.position;
-        text = `اخترق ${nearest.label} — إجابة صحيحة = شظية إضافية`;
+        text = obj ? obj.breach(nearest.label) : `اخترق ${nearest.label} — إجابة صحيحة = شظية إضافية`;
         const dist = Math.round(Math.hypot(target.x - playerPos.x, target.z - playerPos.z));
-        distText = `الإشارة على بعد ${dist} م • اتبع العمود الضوئي`;
+        distText = obj ? obj.signalDist(dist) : `الإشارة على بعد ${dist} م • اتبع العمود الضوئي`;
       }
     }
 
@@ -1397,10 +1401,11 @@ class HUDSystem {
   }
 
   mapStatusMeta(status) {
-    if (status === 'done') return { label: 'مكتمل', cls: 'done' };
-    if (status === 'seal') return { label: 'الختم جاهز', cls: 'ready' };
-    if (status === 'active') return { label: 'متاح الآن', cls: 'active' };
-    return { label: 'مغلق', cls: 'locked' };
+    const label = typeof mapStatusLabel === 'function' ? mapStatusLabel(status) : status;
+    if (status === 'done') return { label, cls: 'done' };
+    if (status === 'seal') return { label, cls: 'ready' };
+    if (status === 'active') return { label, cls: 'active' };
+    return { label, cls: 'locked' };
   }
 
   refreshMapPanel() {
@@ -1446,22 +1451,34 @@ class HUDSystem {
       const item = document.createElement('div');
       item.className = `map-site ${meta.cls}${row.chapter === state.chapter ? ' current' : ''}`;
       item.style.setProperty('--site-color', color);
+      const rowName = row.chapter === 5 && row.name === 'فيلا 13'
+        ? (typeof localizedSiteName === 'function' ? localizedSiteName(5) : row.name)
+        : row.name;
+      const rowDistrict = typeof localizedDistrict === 'function' && row.chapter <= 5
+        ? (localizedDistrict(row.chapter) || row.district)
+        : row.district;
+      const mUnit = (typeof MAP_STATUS_I18N !== 'undefined' && MAP_STATUS_I18N[uiLang()]) ? MAP_STATUS_I18N[uiLang()].meters : 'م';
       item.innerHTML = `<span class="site-num">${String(row.chapter).padStart(2, '0')}</span>`
-        + `<span class="site-copy"><b>${row.name}</b><small>${row.district} · ${distance} م</small></span>`
+        + `<span class="site-copy"><b>${rowName}</b><small>${rowDistrict} · ${distance} ${mUnit}</small></span>`
         + `<em class="site-state">${meta.label}</em>`;
       list.appendChild(item);
     }
 
     if (this.el.mapProgress) this.el.mapProgress.textContent = `${doneCount} / 5`;
     if (this.el.mapSubtitle) {
-      let subtitle = 'الفصول الخمسة — اتبع الأرقام المضيئة';
+      const m = (typeof MAP_STATUS_I18N !== 'undefined' && MAP_STATUS_I18N[uiLang()]) ? MAP_STATUS_I18N[uiLang()] : MAP_STATUS_I18N.en;
+      let subtitle = m.hint;
       if (state.won) {
-        subtitle = 'اكتملت الفصول الخمسة — المدينة آمنة';
+        subtitle = m.won;
       } else if (state.chapter === 5) {
-        subtitle = 'الفصل الخامس — فيلا 13 والزعيم';
+        subtitle = m.boss;
       } else {
         const site = sites.find((s) => s.chapter === state.chapter);
-        if (site) subtitle = site.chapterTitle;
+        if (site) {
+          subtitle = uiLang() === 'ar'
+            ? site.chapterTitle
+            : `${typeof objectiveStrings === 'function' ? objectiveStrings().chapterWord : 'Chapter'} ${site.chapter} — ${typeof localizedSiteName === 'function' ? localizedSiteName(site.chapter) : site.name}`;
+        }
       }
       this.el.mapSubtitle.textContent = subtitle;
     }
@@ -1831,7 +1848,19 @@ class HUDSystem {
     if (GAME.player) GAME.player.releaseLockForUI();
 
     const accuracy = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
-    const stats = [
+    const rs = typeof resultStrings === 'function' ? resultStrings() : null;
+    const stageLabel = typeof localizedStageLabel === 'function' ? localizedStageLabel(state.grade) : stageForGrade(state.grade).label;
+    const stats = rs ? [
+      [rs.chapters, `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)}/${CHAPTER_COUNT}`],
+      [rs.points, String(state.points)],
+      [rs.time, formatTime(state.elapsed)],
+      [rs.hero, characterDisplayName(state.activeKey)],
+      [rs.stage, stageLabel],
+      [rs.creatures, String(state.kills)],
+      [rs.aimAccuracy, `${accuracy}%`],
+      [rs.bonusShards, `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],
+      [rs.bestStreak, `×${state.bestStreak}`]
+    ] : [
       ['الفصول', `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)}/${CHAPTER_COUNT}`],
       ['النقاط', String(state.points)],
       ['الوقت', formatTime(state.elapsed)],
@@ -1844,17 +1873,13 @@ class HUDSystem {
     ];
 
     if (this.el.resultPanel) this.el.resultPanel.classList.toggle('win', !!win);
-    if (this.el.resultKicker) this.el.resultKicker.textContent = win ? 'NIGHT PROTOCOL // COMPLETE' : 'SIGNAL LOST // فشل';
-    if (this.el.resultTitle) this.el.resultTitle.textContent = win ? 'سقط الجلاد… انتهى الليل' : 'لقد ابتلعك الظلام';
+    if (this.el.resultKicker) this.el.resultKicker.textContent = win ? 'NIGHT PROTOCOL // COMPLETE' : `SIGNAL LOST ${rs ? rs.failTag : '// فشل'}`;
+    if (this.el.resultTitle) this.el.resultTitle.textContent = win ? (rs ? rs.winTitle : 'سقط الجلاد… انتهى الليل') : (rs ? rs.loseTitle : 'لقد ابتلعك الظلام');
     if (this.el.resultDesc) {
-      this.el.resultDesc.textContent = win
-        ? 'أكملت الفصول الخمسة: المبنى، المستشفى، البيت المهجور، المدرسة، ثم فيلا 13. سقط الجلاد، وعادت المدينة إلى سكانها.'
-        : 'نفدت ذخيرتك، أو خانتك خطوةٌ واحدة قبل إتمام الفصول. المدينة لا ترحم من يخطئ… لكنها تمنحك فرصة أخرى.';
+      this.el.resultDesc.textContent = win ? (rs ? rs.winDesc : '') : (rs ? rs.loseDesc : '');
     }
     if (this.el.resultQuote) {
-      this.el.resultQuote.textContent = win
-        ? '«كان الظلام يُطارد المدينة… حتى وقف له رجلٌ واحد.»'
-        : '«في مدينةٍ لا تنام، الأسئلة هي الباب الوحيد للنجاة.»';
+      this.el.resultQuote.textContent = win ? (rs ? rs.winQuote : '') : (rs ? rs.loseQuote : '');
     }
     if (this.el.resultStats) {
       this.el.resultStats.innerHTML = '';
@@ -1880,7 +1905,7 @@ class HUDSystem {
   showLockHint() {
     if (GAME.time - this._lockHintAt < 3) return;
     this._lockHintAt = GAME.time;
-    toast('انقر على الشاشة لاستعادة التحكم بالكاميرا', 'amber');
+    toast(typeof resultStrings === 'function' ? resultStrings().lockHint : 'انقر على الشاشة لاستعادة التحكم بالكاميرا', 'amber');
   }
 
   flashDamage() {

@@ -171,11 +171,15 @@ class ChapterSystem {
     const player = GAME.player ? GAME.player.position : { x: 0, z: 116 };
     const doneCount = clamp(state.chaptersDone || 0, 0, CHAPTER_COUNT);
     const countLabel = `${doneCount} / ${CHAPTER_COUNT}`;
+    const lang = typeof uiLang === 'function' ? uiLang() : 'ar';
+    const obj = typeof objectiveStrings === 'function' ? objectiveStrings() : null;
+    const siteName = (site) => (typeof localizedSiteName === 'function' ? localizedSiteName(site.chapter) : site.name);
+    const districtName = (site) => (typeof localizedDistrict === 'function' ? localizedDistrict(site.chapter) : site.def.district);
 
     if (!state.chapter || state.chapterStage === 'done') {
       return {
-        title: 'اكتملت الفصول الخمسة — المدينة حرة',
-        detail: 'سقط الجلاد وانتهى الليل',
+        title: obj ? obj.doneTitle : 'اكتملت الفصول الخمسة — المدينة حرة',
+        detail: obj ? obj.doneDetail : 'سقط الجلاد وانتهى الليل',
         target: null,
         count: `${CHAPTER_COUNT} / ${CHAPTER_COUNT}`,
         done: true
@@ -187,8 +191,10 @@ class ChapterSystem {
         const bossAlive = this.boss && !this.boss.dead;
         const target = bossAlive ? this.boss.group.position : (this.villa ? this.villa.trigger : null);
         return {
-          title: 'الفصل الخامس: أسقط الجلاد',
-          detail: bossAlive ? 'الجلاد يطاردك داخل فيلا 13 — لا تدعه يمسك بك' : 'الجلاد يسقط… انتهى الليل',
+          title: obj ? obj.bossTitle : 'الفصل الخامس: أسقط الجلاد',
+          detail: bossAlive
+            ? (obj ? obj.bossChase : 'الجلاد يطاردك داخل فيلا 13 — لا تدعه يمسك بك')
+            : (obj ? obj.bossDone : 'الجلاد يسقط… انتهى الليل'),
           target,
           count: countLabel,
           kills: 1,
@@ -197,8 +203,10 @@ class ChapterSystem {
       }
       const gate = this.villa && this.villa.gate ? this.villa.gate : null;
       return {
-        title: 'الفصل الخامس: ادخل فيلا 13',
-        detail: gate ? `الموقع: الحي الجنوبي — بوابة الفيلا على بعد ${Math.round(Math.hypot(gate.x - player.x, gate.z - player.z))} م` : 'اتجه إلى فيلا 13 في الحي الجنوبي',
+        title: obj ? obj.enterVilla : 'الفصل الخامس: ادخل فيلا 13',
+        detail: gate
+          ? (obj ? obj.villaDist(Math.round(Math.hypot(gate.x - player.x, gate.z - player.z))) : `الموقع: الحي الجنوبي — بوابة الفيلا على بعد ${Math.round(Math.hypot(gate.x - player.x, gate.z - player.z))} م`)
+          : (lang === 'ar' ? 'اتجه إلى فيلا 13 في الحي الجنوبي' : 'Head to Villa 13 in the Southern District'),
         target: gate,
         count: countLabel
       };
@@ -206,15 +214,18 @@ class ChapterSystem {
 
     const site = this.currentSite();
     if (!site) {
-      return { title: 'ابحث عن موقع الفصل', detail: 'اتبع العمود الضوئي', target: null, count: countLabel };
+      return { title: obj ? obj.searchSite : 'ابحث عن موقع الفصل', detail: obj ? obj.lightHint : 'اتبع العمود الضوئي', target: null, count: countLabel };
     }
     const distTo = (v) => (v ? Math.round(Math.hypot(v.x - player.x, v.z - player.z)) : 0);
+    const sName = siteName(site);
 
     if (state.chapterStage === 'clear') {
       const remaining = Math.max(0, site.def.killGoal - (state.chapterKills || 0));
       return {
-        title: `الفصل ${state.chapter}: طهّر ${site.name}`,
-        detail: remaining > 0 ? `بقي ${remaining} من كائنات الظلام داخل الموقع` : 'الموقع مُطهّر — فعّل الختم',
+        title: obj ? obj.clearTitle(state.chapter, sName) : `الفصل ${state.chapter}: طهّر ${site.name}`,
+        detail: remaining > 0
+          ? (obj ? obj.clearRemaining(remaining, sName) : `بقي ${remaining} من كائنات الظلام داخل الموقع`)
+          : (obj ? obj.siteCleared : 'الموقع مُطهّر — فعّل الختم'),
         target: site.roomCenter,
         count: `${Math.min(state.chapterKills || 0, site.def.killGoal)} / ${site.def.killGoal}`,
         kills: state.chapterKills || 0,
@@ -225,16 +236,16 @@ class ChapterSystem {
     if (state.chapterStage === 'seal') {
       const learn = CHAPTER_LEARNING[state.chapter];
       return {
-        title: `الفصل ${state.chapter}: فعّل ختم ${site.name}`,
-        detail: `اقترب من المنصة واضغط E لتطبيق المهارة${learn ? `: ${learn.skill}` : ''}`,
+        title: obj ? obj.sealTitle(state.chapter, sName) : `الفصل ${state.chapter}: فعّل ختم ${site.name}`,
+        detail: obj ? obj.sealDetail(learn ? learn.skill : '', sName) : `اقترب من المنصة واضغط E لتطبيق المهارة${learn ? `: ${learn.skill}` : ''}`,
         target: site.artifact,
         count: countLabel
       };
     }
 
     return {
-      title: site.chapterTitle,
-      detail: `الموقع: ${site.def.district} — ${site.name} على بعد ${distTo(site.entrance)} م، اتبع العمود الضوئي وادخل`,
+      title: lang === 'en' ? `${obj ? obj.chapterWord : 'Chapter'} ${site.chapter}: ${sName}` : site.chapterTitle,
+      detail: obj ? obj.travelDetail(sName, districtName(site), distTo(site.entrance)) : `الموقع: ${site.def.district} — ${site.name} على بعد ${distTo(site.entrance)} م، اتبع العمود الضوئي وادخل`,
       target: site.entrance,
       count: countLabel
     };

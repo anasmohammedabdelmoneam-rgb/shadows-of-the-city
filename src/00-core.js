@@ -168,6 +168,7 @@ const CHARACTER_DEFS = {
     name: 'جيسون',
     en: 'JASON',
     role: 'الرامي الهادئ',
+    roleI18n: { ar: 'الرامي الهادئ', en: 'The Calm Marksman' },
     maxHealth: 120,
     startArmor: 25,
     walkSpeed: 4.2,
@@ -177,7 +178,9 @@ const CHARACTER_DEFS = {
     reloadTime: 1.35,
     ability: {
       name: 'وضع التركيز',
+      nameI18n: { ar: 'وضع التركيز', en: 'Focus Mode' },
       desc: 'ضرر مضاعف + تباطؤ الزمن لمدة 8 ثوانٍ',
+      descI18n: { ar: 'ضرر مضاعف + تباطؤ الزمن لمدة 8 ثوانٍ', en: 'Double damage + slow time for 8s' },
       short: 'تركيز',
       duration: 8,
       cooldown: 34,
@@ -189,6 +192,7 @@ const CHARACTER_DEFS = {
     name: 'لوسيا',
     en: 'LUCIA',
     role: 'الظل السريع',
+    roleI18n: { ar: 'الظل السريع', en: 'The Swift Shadow' },
     maxHealth: 100,
     startArmor: 35,
     walkSpeed: 4.5,
@@ -198,7 +202,9 @@ const CHARACTER_DEFS = {
     reloadTime: 1.2,
     ability: {
       name: 'أدرينالين',
+      nameI18n: { ar: 'أدرينالين', en: 'Adrenaline' },
       desc: 'سرعة +65% ودرع مؤقت لمدة 7 ثوانٍ',
+      descI18n: { ar: 'سرعة +65% ودرع مؤقت لمدة 7 ثوانٍ', en: '+65% speed and temp shield for 7s' },
       short: 'أدرينالين',
       duration: 7,
       cooldown: 30,
@@ -215,9 +221,9 @@ const GRADE_STAGES = [
   { grade: 4,  age: 9,  label: 'الرابع ابتدائي', short: '4 ابتدائي',  band: 'المرحلة الابتدائية' },
   { grade: 5,  age: 10, label: 'الخامس ابتدائي', short: '5 ابتدائي',  band: 'المرحلة الابتدائية' },
   { grade: 6,  age: 11, label: 'السادس ابتدائي', short: '6 ابتدائي',  band: 'المرحلة الابتدائية' },
-  { grade: 7,  age: 12, label: 'الأول متوسط',    short: '1 متوسط',    band: 'المرحلة المتوسطة' },
-  { grade: 8,  age: 13, label: 'الثاني متوسط',   short: '2 متوسط',    band: 'المرحلة المتوسطة' },
-  { grade: 9,  age: 14, label: 'الثالث متوسط',   short: '3 متوسط',    band: 'المرحلة المتوسطة' },
+  { grade: 7,  age: 12, label: 'الأول متوسط',    short: '1 متوسط',    band: 'المرحلة المتوسطة', labelEn: 'Grade 7 · 1st Middle', shortEn: 'Gr.7' },
+  { grade: 8,  age: 13, label: 'الثاني متوسط',   short: '2 متوسط',   band: 'المرحلة المتوسطة', labelEn: 'Grade 8 · 2nd Middle', shortEn: 'Gr.8' },
+  { grade: 9,  age: 14, label: 'الثالث متوسط',   short: '3 متوسط',    band: 'المرحلة المتوسطة', labelEn: 'Grade 9 · 3rd Middle', shortEn: 'Gr.9' },
   { grade: 10, age: 15, label: 'الأول ثانوي',    short: '1 ثانوي',    band: 'المرحلة الثانوية' },
   { grade: 11, age: 16, label: 'الثاني ثانوي',   short: '2 ثانوي',    band: 'المرحلة الثانوية' },
   { grade: 12, age: 17, label: 'الثالث ثانوي',   short: '3 ثانوي',    band: 'المرحلة الثانوية' }
@@ -318,7 +324,14 @@ const charactersState = {
 function characterDisplayName(key) {
   const custom = state.characterNames && state.characterNames[key];
   const cleaned = typeof custom === 'string' ? custom.trim() : '';
-  return cleaned || (CHARACTER_DEFS[key] ? CHARACTER_DEFS[key].name : '');
+  if (cleaned) return cleaned;
+  const def = CHARACTER_DEFS[key];
+  if (!def) return '';
+  // Proper names transliterated in LTR languages (custom names always respected)
+  if (typeof uiLang === 'function' && uiLang() !== 'ar') {
+    return key === 'male' ? 'Jason' : 'Lucia';
+  }
+  return def.name;
 }
 
 const playerStats = {

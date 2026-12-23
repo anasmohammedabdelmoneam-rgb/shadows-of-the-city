@@ -384,6 +384,10 @@ body[data-calm="true"] .holo-scan{display:none!important}
 .lang-mini{max-width:132px;padding:4px 6px;font-size:.6rem;margin-right:auto}
 html[dir="ltr"] .lang-mini{margin-right:0;margin-left:auto}
 html[dir="ltr"] .learning-preview-head .mini-link-btn{margin-right:0}
+html[dir="ltr"] body{direction:ltr}
+html[dir="ltr"] .pause-help{direction:ltr;text-align:left}
+html[dir="ltr"] .settings-note{direction:ltr;text-align:left}
+html[dir="ltr"] .pause-foot{direction:ltr;text-align:left}
 /* تحكم لمسي للهاتف */
 body.touch{overscroll-behavior:none}
 body.touch #game-canvas{touch-action:none}
@@ -788,7 +792,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-23T17:31:36.693Z — 29 source modules */
+/* Built 2026-12-23T22:07:26.935Z — 29 source modules */
 </style>
 <script type="importmap">
 {
@@ -994,7 +998,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   <div id="boss-bar" class="hidden">
     <div class="boss-head">
       <span class="boss-kicker">VILLA 13</span>
-      <b>الجلاد</b>
+      <b data-i18n="bossName">الجلاد</b>
       <em id="boss-hp">320</em>
     </div>
     <div class="boss-track"><i id="boss-fill"></i></div>
@@ -1064,7 +1068,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   <div id="reload-hint" class="hidden"><span data-i18n="reloadHint">تعبئة الذخيرة...</span> <b>R</b></div>
 
   <div class="hud-help glass" id="hud-help">
-    <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> انخفاض</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة</span><span><b>V</b> تبديل</span><span><b>T</b> المادة</span><span><b>P</b> إيقاف</span>
+    <span><b>WASD</b> <span data-i18n="move">حركة</span></span><span><b>Shift</b> <span data-i18n="run">جري</span></span><span><b>Ctrl</b> <span data-i18n="crouchK">انخفاض</span></span><span><b>LMB</b> <span data-i18n="fire">إطلاق</span></span><span><b>RMB</b> <span data-i18n="aim">تصويب</span></span><span><b>R</b> <span data-i18n="reload">تعبئة</span></span><span><b>F</b> <span data-i18n="flashlight">كشاف</span></span><span><b>M</b> <span data-i18n="map">خريطة</span></span><span><b>L</b> <span data-i18n="journal">سجل التعلم</span></span><span><b>Q</b> <span data-i18n="skillK">مهارة</span></span><span><b>V</b> <span data-i18n="swap">تبديل</span></span><span><b>T</b> <span data-i18n="subjectK">المادة</span></span><span><b>P</b> <span data-i18n="pauseK">إيقاف</span></span>
   </div>
 
   <div id="touch-controls" aria-hidden="true">
@@ -1183,20 +1187,20 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
         <label class="setting-row"><span data-i18n="language">اللغة</span><select id="lang-select-pause" class="lang-select" aria-label="Language"></select></label>
         <label class="setting-row"><span data-i18n="quality">جودة الرسوميات</span>
           <select id="quality-select">
-            <option value="balanced">متوازنة — Bloom</option>
-            <option value="high">عالية — Bloom كامل</option>
-            <option value="low">منخفضة — أداء أقصى</option>
+            <option value="balanced" data-qopt="balanced">متوازنة — Bloom</option>
+            <option value="high" data-qopt="high">عالية — Bloom كامل</option>
+            <option value="low" data-qopt="low">منخفضة — أداء أقصى</option>
           </select>
         </label>
         <label class="setting-row toggle-row"><span data-i18n="shake">الاهتزاز السينمائي للكاميرا</span><input type="checkbox" id="shake-toggle" checked></label>
         <label class="setting-row toggle-row"><span data-i18n="calm">وضع التهدئة</span><input type="checkbox" id="calm-toggle"></label>
-        <div class="settings-note">تُطبق الجودة ووضع التهدئة فوراً. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.</div>
+        <div class="settings-note" data-i18n="settingsNote">تُطبق الجودة ووضع التهدئة فورًا. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.</div>
       </div>
     </div>
     <div class="pause-help">
-      <span><b>WASD</b> حركة</span><span><b>Shift</b> جري</span><span><b>Ctrl</b> تسلل</span><span><b>Space</b> قفز</span><span><b>LMB</b> إطلاق</span><span><b>RMB</b> تصويب</span><span><b>R</b> تعبئة</span><span><b>F</b> كشاف</span><span><b>M</b> خريطة</span><span><b>L</b> سجل التعلم</span><span><b>Q</b> مهارة البطل</span><span><b>V / Tab</b> تبديل البطل</span><span><b>T</b> تغيير المادة</span><span><b>E</b> تفاعل / تطبيق مهارة</span>
+      <span><b>WASD</b> <span data-i18n="move">حركة</span></span><span><b>Shift</b> <span data-i18n="run">جري</span></span><span><b>Ctrl</b> <span data-i18n="crouchK">انخفاض</span></span><span><b>Space</b> <span data-i18n="jump">قفز</span></span><span><b>LMB</b> <span data-i18n="fire">إطلاق</span></span><span><b>RMB</b> <span data-i18n="aim">تصويب</span></span><span><b>R</b> <span data-i18n="reload">تعبئة</span></span><span><b>F</b> <span data-i18n="flashlight">كشاف</span></span><span><b>M</b> <span data-i18n="map">خريطة</span></span><span><b>L</b> <span data-i18n="journal">سجل التعلم</span></span><span><b>Q</b> <span data-i18n="skillK">مهارة</span></span><span><b>V / Tab</b> <span data-i18n="swap">تبديل</span></span><span><b>T</b> <span data-i18n="changeSubject">تغيير المادة</span></span><span><b>E</b> <span data-i18n="interact">تفاعل / تطبيق مهارة</span></span>
     </div>
-    <div class="pause-foot">نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.</div>
+    <div class="pause-foot" data-i18n="pauseTip">نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.</div>
   </div>
 </div>
 
@@ -1458,6 +1462,7 @@ const CHARACTER_DEFS = {
     name: 'جيسون',
     en: 'JASON',
     role: 'الرامي الهادئ',
+    roleI18n: { ar: 'الرامي الهادئ', en: 'The Calm Marksman' },
     maxHealth: 120,
     startArmor: 25,
     walkSpeed: 4.2,
@@ -1467,7 +1472,9 @@ const CHARACTER_DEFS = {
     reloadTime: 1.35,
     ability: {
       name: 'وضع التركيز',
+      nameI18n: { ar: 'وضع التركيز', en: 'Focus Mode' },
       desc: 'ضرر مضاعف + تباطؤ الزمن لمدة 8 ثوانٍ',
+      descI18n: { ar: 'ضرر مضاعف + تباطؤ الزمن لمدة 8 ثوانٍ', en: 'Double damage + slow time for 8s' },
       short: 'تركيز',
       duration: 8,
       cooldown: 34,
@@ -1479,6 +1486,7 @@ const CHARACTER_DEFS = {
     name: 'لوسيا',
     en: 'LUCIA',
     role: 'الظل السريع',
+    roleI18n: { ar: 'الظل السريع', en: 'The Swift Shadow' },
     maxHealth: 100,
     startArmor: 35,
     walkSpeed: 4.5,
@@ -1488,7 +1496,9 @@ const CHARACTER_DEFS = {
     reloadTime: 1.2,
     ability: {
       name: 'أدرينالين',
+      nameI18n: { ar: 'أدرينالين', en: 'Adrenaline' },
       desc: 'سرعة +65% ودرع مؤقت لمدة 7 ثوانٍ',
+      descI18n: { ar: 'سرعة +65% ودرع مؤقت لمدة 7 ثوانٍ', en: '+65% speed and temp shield for 7s' },
       short: 'أدرينالين',
       duration: 7,
       cooldown: 30,
@@ -1505,9 +1515,9 @@ const GRADE_STAGES = [
   { grade: 4,  age: 9,  label: 'الرابع ابتدائي', short: '4 ابتدائي',  band: 'المرحلة الابتدائية' },
   { grade: 5,  age: 10, label: 'الخامس ابتدائي', short: '5 ابتدائي',  band: 'المرحلة الابتدائية' },
   { grade: 6,  age: 11, label: 'السادس ابتدائي', short: '6 ابتدائي',  band: 'المرحلة الابتدائية' },
-  { grade: 7,  age: 12, label: 'الأول متوسط',    short: '1 متوسط',    band: 'المرحلة المتوسطة' },
-  { grade: 8,  age: 13, label: 'الثاني متوسط',   short: '2 متوسط',    band: 'المرحلة المتوسطة' },
-  { grade: 9,  age: 14, label: 'الثالث متوسط',   short: '3 متوسط',    band: 'المرحلة المتوسطة' },
+  { grade: 7,  age: 12, label: 'الأول متوسط',    short: '1 متوسط',    band: 'المرحلة المتوسطة', labelEn: 'Grade 7 · 1st Middle', shortEn: 'Gr.7' },
+  { grade: 8,  age: 13, label: 'الثاني متوسط',   short: '2 متوسط',   band: 'المرحلة المتوسطة', labelEn: 'Grade 8 · 2nd Middle', shortEn: 'Gr.8' },
+  { grade: 9,  age: 14, label: 'الثالث متوسط',   short: '3 متوسط',    band: 'المرحلة المتوسطة', labelEn: 'Grade 9 · 3rd Middle', shortEn: 'Gr.9' },
   { grade: 10, age: 15, label: 'الأول ثانوي',    short: '1 ثانوي',    band: 'المرحلة الثانوية' },
   { grade: 11, age: 16, label: 'الثاني ثانوي',   short: '2 ثانوي',    band: 'المرحلة الثانوية' },
   { grade: 12, age: 17, label: 'الثالث ثانوي',   short: '3 ثانوي',    band: 'المرحلة الثانوية' }
@@ -1608,7 +1618,14 @@ const charactersState = {
 function characterDisplayName(key) {
   const custom = state.characterNames && state.characterNames[key];
   const cleaned = typeof custom === 'string' ? custom.trim() : '';
-  return cleaned || (CHARACTER_DEFS[key] ? CHARACTER_DEFS[key].name : '');
+  if (cleaned) return cleaned;
+  const def = CHARACTER_DEFS[key];
+  if (!def) return '';
+  // Proper names transliterated in LTR languages (custom names always respected)
+  if (typeof uiLang === 'function' && uiLang() !== 'ar') {
+    return key === 'male' ? 'Jason' : 'Lucia';
+  }
+  return def.name;
 }
 
 const playerStats = {
@@ -1805,7 +1822,17 @@ function languageInfo(code) {
 
 function t(key) {
   const d = UI_STRINGS[SETTINGS.lang] || UI_STRINGS.en;
-  return d[key] || UI_STRINGS.en[key] || UI_STRINGS.ar[key] || key;
+  if (d[key]) return d[key];
+  if (UI_STRINGS.en[key]) return UI_STRINGS.en[key];
+  if (typeof RESULT_I18N !== 'undefined') {
+    const rs = (typeof uiLang === 'function' ? RESULT_I18N[uiLang()] : null) || RESULT_I18N.en;
+    if (rs && rs[key]) return rs[key];
+  }
+  if (typeof EXTRA_FALLBACK !== 'undefined' && EXTRA_FALLBACK[key]) {
+    const lang = (typeof uiLang === 'function' ? uiLang() : 'en');
+    return EXTRA_FALLBACK[key][lang] || EXTRA_FALLBACK[key].en || EXTRA_FALLBACK[key].ar || key;
+  }
+  return UI_STRINGS.ar[key] || key;
 }
 
 function localizedSubjectName(key) {
@@ -1840,6 +1867,18 @@ function applyLanguage(lang, silent = false) {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n);
   });
+  // Quality option labels + touch buttons follow the active language
+  try {
+    const ch = typeof chromeStrings === 'function' ? chromeStrings() : null;
+    document.querySelectorAll('#quality-select option').forEach((opt) => {
+      const k = opt.dataset.qopt;
+      if (!ch || !k) return;
+      if (k === 'low') opt.textContent = `${ch.qualityLow} — Max Performance`;
+      else if (k === 'balanced') opt.textContent = `${ch.qualityBalanced} — Bloom`;
+      else if (k === 'high') opt.textContent = `${ch.qualityHigh} — Full Bloom`;
+    });
+    if (GAME.player && typeof GAME.player.localizeTouchButtons === 'function') GAME.player.localizeTouchButtons();
+  } catch (e) { /* ignore */ }
   // Dynamic surfaces rebuilt in the active language (best effort, no crashes)
   try { if (GAME.hud && typeof GAME.hud.refreshCharacterUI === 'function') GAME.hud.refreshCharacterUI(); } catch (e) { /* ignore */ }
   try { if (GAME.hud && typeof GAME.hud.syncStageUI === 'function') GAME.hud.syncStageUI(); } catch (e) { /* ignore */ }
@@ -1866,6 +1905,115 @@ function applyLanguage(lang, silent = false) {
   if (!silent) toast(`${t('langApplied')}: ${info.name}`, 'success');
 }
 
+
+const CHAPTER_META_I18N = {
+  1: { en: { name: 'Municipal Office', district: 'Northern District' }, ar: { name: 'المبنى الإداري', district: 'الحي الشمالي' } },
+  2: { en: { name: 'Hospital', district: 'Western District' }, ar: { name: 'المستشفى', district: 'الحي الغربي' } },
+  3: { en: { name: 'Abandoned House', district: 'Southwestern District' }, ar: { name: 'البيت المهجور', district: 'الحي الجنوبي الغربي' } },
+  4: { en: { name: 'School', district: 'Southeastern District' }, ar: { name: 'المدرسة', district: 'الحي الجنوبي الشرقي' } },
+  5: { en: { name: 'Villa 13', district: 'Southern District' }, ar: { name: 'فيلا 13', district: 'الحي الجنوبي' } },
+  office: { en: { name: 'Municipal Office' }, ar: { name: 'المبنى الإداري' } },
+  hospital: { en: { name: 'Hospital' }, ar: { name: 'المستشفى' } },
+  house: { en: { name: 'Abandoned House' }, ar: { name: 'البيت المهجور' } },
+  school: { en: { name: 'School' }, ar: { name: 'المدرسة' } },
+  villa: { en: { name: 'Villa 13' }, ar: { name: 'فيلا 13' } }
+};
+
+function uiLang() {
+  return UI_STRINGS[SETTINGS.lang] ? SETTINGS.lang : 'en';
+}
+
+function localizedSiteName(keyOrChapter) {
+  const meta = CHAPTER_META_I18N[keyOrChapter];
+  if (!meta) return String(keyOrChapter || '');
+  return (meta[uiLang()] && meta[uiLang()].name) || meta.en.name;
+}
+
+function localizedDistrict(chapter) {
+  const meta = CHAPTER_META_I18N[chapter];
+  if (!meta) return '';
+  return (meta[uiLang()] && meta[uiLang()].district) || meta.en.district || '';
+}
+
+const MAP_STATUS_I18N = {
+  ar: { done: 'مكتمل', ready: 'الختم جاهز', active: 'متاح الآن', locked: 'مغلق', hint: 'الفصول الخمسة — اتبع الأرقام المضيئة', won: 'اكتملت الفصول الخمسة — المدينة آمنة', boss: 'الفصل الخامس — فيلا 13 والزعيم', meters: 'م', youAreHere: 'أنت هنا' },
+  en: { done: 'Complete', ready: 'Seal Ready', active: 'Available Now', locked: 'Locked', hint: 'The five chapters — follow the glowing numbers', won: 'All five chapters complete — the city is safe', boss: 'Chapter Five — Villa 13 & The Slasher', meters: 'm', youAreHere: 'You are here' }
+};
+
+function mapStatusLabel(status) {
+  const d = MAP_STATUS_I18N[uiLang()] || MAP_STATUS_I18N.en;
+  return d[status] || status;
+}
+
+const OBJECTIVE_I18N = {
+  ar: {
+    searchSignal: 'ابحث عن الإشارة الهولوجرامية القريبة', lightHint: 'تلميح: أعمدة الضوء تظهر من بعيد',
+    gateOpen: 'بوابة الاستخراج مفتوحة — اتجه جنوباً واعبر', gateDist: (d) => `المسافة إلى البوابة: ${d} م`,
+    breach: (label) => `اخترق ${label} — إجابة صحيحة = شظية إضافية`,
+    signalDist: (d) => `الإشارة على بعد ${d} م • اتبع العمود الضوئي`,
+    chapterWord: 'الفصل', clearRemaining: (n, site) => `بقي ${n} من كائنات الظلام داخل ${site}`,
+    siteCleared: 'الموقع مُطهّر — فعّل الختم', sealTitle: (n, site) => `الفصل ${n}: فعّل ختم ${site}`,
+    sealDetail: (skill, site) => `اقترب من المنصة الهولوجرامية داخل ${site} واضغط E${skill ? ' — مهارة الختم: ' + skill : ''}`,
+    bossTitle: 'الفصل الخامس: أسقط الجلاد', bossChase: 'الجلاد يطاردك داخل فيلا 13 — لا تدعه يمسك بك',
+    bossDone: 'الجلاد يسقط… انتهى الليل', enterVilla: 'الفصل الخامس: ادخل فيلا 13',
+    villaDist: (d) => `الموقع: الحي الجنوبي — بوابة الفيلا على بعد ${d} م`,
+    doneTitle: 'اكتملت الفصول الخمسة — المدينة حرة', doneDetail: 'سقط الجلاد وانتهى الليل',
+    searchSite: 'ابحث عن موقع الفصل', travelDetail: (site, district, d) => `الموقع: ${district} — ${site} على بعد ${d} م، اتبع العمود الضوئي وادخل`,
+    clearTitle: (n, site) => `الفصل ${n}: طهّر ${site}`
+  },
+  en: {
+    searchSignal: 'Find the nearest hologram signal', lightHint: 'Hint: light columns are visible from afar',
+    gateOpen: 'Extraction gate open — head south and cross through', gateDist: (d) => `Distance to gate: ${d} m`,
+    breach: (label) => `Breach ${label} — correct answer = bonus shard`,
+    signalDist: (d) => `Signal ${d} m away • follow the light column`,
+    chapterWord: 'Chapter', clearRemaining: (n, site) => `${n} shadow creatures remain inside ${site}`,
+    siteCleared: 'Site cleared — activate the seal', sealTitle: (n, site) => `Chapter ${n}: activate the ${site} seal`,
+    sealDetail: (skill, site) => `Approach the hologram platform inside ${site} and press E${skill ? ' — seal skill: ' + skill : ''}`,
+    bossTitle: 'Chapter Five: bring down the Slasher', bossChase: 'The Slasher is hunting you inside Villa 13 — do not let him reach you',
+    bossDone: 'The Slasher falls… the night is over', enterVilla: 'Chapter Five: enter Villa 13',
+    villaDist: (d) => `Southern District — villa gate ${d} m away`,
+    doneTitle: 'All five chapters complete — the city is free', doneDetail: 'The Slasher has fallen. The night is over.',
+    searchSite: 'Find the chapter site', travelDetail: (site, district, d) => `${district} — ${site} is ${d} m away. Follow the light column and enter.`,
+    clearTitle: (n, site) => `Chapter ${n}: clear ${site}`
+  }
+};
+
+function objectiveStrings() {
+  return OBJECTIVE_I18N[uiLang()] || OBJECTIVE_I18N.en;
+}
+
+function localizedStageLabel(grade, short = false) {
+  try {
+    const st = stageForGrade(grade);
+    if (uiLang() === 'ar') return short ? st.short : st.label;
+    if (short) return st.shortEn || st.short;
+    return st.labelEn || st.label;
+  } catch (e) { return String(grade); }
+}
+
+const RESULT_I18N = {
+  ar: { chapters: 'الفصول', points: 'النقاط', time: 'الوقت', hero: 'البطل', stage: 'المرحلة', creatures: 'الكائنات', aimAccuracy: 'دقة التصويب', bonusShards: 'الشظايا الإضافية', bestStreak: 'أفضل تتابع', winTitle: 'سقط الجلاد… انتهى الليل', loseTitle: 'لقد ابتلعك الظلام', winDesc: 'أكملت الفصول الخمسة: المبنى، المستشفى، البيت المهجور، المدرسة، ثم فيلا 13. سقط الجلاد، وعادت المدينة إلى سكانها.', loseDesc: 'نفدت ذخيرتك، أو خانتك خطوةٌ واحدة قبل إتمام الفصول. المدينة لا ترحم من يخطئ… لكنها تمنحك فرصة أخرى.', winQuote: '«كان الظلام يُطارد المدينة… حتى وقف له رجلٌ واحد.»', loseQuote: '«في مدينةٍ لا تنام، الأسئلة هي الباب الوحيد للنجاة.»', failTag: 'فشل', settingsNote: 'تُطبق الجودة ووضع التهدئة فورًا. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.', pauseTip: 'نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.', lockHint: 'انقر على الشاشة لاستعادة التحكم بالكاميرا', qualityApplied: (q) => `تم تطبيق جودة «${q}»`, slowDevice: 'الجهاز بطيء — تم تفعيل وضع الأداء تلقائيًا لتشغيل سلس', autoReduced: 'تم تخفيف الجودة تلقائيًا للحفاظ على السلاسة', subjectApplied: (s) => `مادة الألغاز: ${s}`, copied: 'تم نسخ تقرير التعلم', copyFailed: 'تعذر النسخ — استخدم زر التنزيل', downloaded: 'تم تنزيل تقرير التعلم', calmOn: 'وضع التهدئة مفعّل — وقت أطول ووميض أقل', calmOff: 'وضع التهدئة متوقف' },
+  en: { chapters: 'Chapters', points: 'Points', time: 'Time', hero: 'Hero', stage: 'Stage', creatures: 'Creatures', aimAccuracy: 'Aim Accuracy', bonusShards: 'Bonus Shards', bestStreak: 'Best Streak', winTitle: 'The Slasher has fallen… the night is over', loseTitle: 'The darkness swallowed you', winDesc: 'You completed all five chapters: Office, Hospital, Abandoned House, School, then Villa 13. The Slasher fell and the city returned to its people.', loseDesc: 'Your ammo ran out, or one step betrayed you before the chapters were complete. The city shows no mercy… but it gives you another chance.', winQuote: '"Darkness haunted the city… until one person stood against it."', loseQuote: '"In a city that never sleeps, questions are the only door to survival."', failTag: '// FAILED', settingsNote: 'Quality and Calm Mode apply instantly. Calm Mode lengthens question time, reduces flashes and sudden sounds, and prevents monster alerts on wrong answers.', pauseTip: 'Tip: complete the five chapters in order. Shards are optional bonuses, and the extraction gate opens only when the Slasher falls.', lockHint: 'Click the screen to restore camera control', qualityApplied: (q) => `Applied quality "${q}"`, slowDevice: 'Slow device — performance mode enabled automatically for smooth play', autoReduced: 'Quality reduced automatically to keep things smooth', subjectApplied: (s) => `Puzzle subject: ${s}`, copied: 'Learning report copied', copyFailed: 'Copy failed — use the download button', downloaded: 'Learning report downloaded', calmOn: 'Calm Mode on — more time, fewer flashes', calmOff: 'Calm Mode off' }
+};
+
+function resultStrings() {
+  return RESULT_I18N[uiLang()] || RESULT_I18N.en;
+}
+
+const CHROME_I18N = {
+  ar: { move: 'حركة', run: 'جري', crouchK: 'انخفاض', aim: 'تصويب', fire: 'إطلاق', reload: 'تعبئة', flashlight: 'كشاف', map: 'خريطة', skillK: 'مهارة', swap: 'تبديل', subjectK: 'المادة', pauseK: 'إيقاف', interact: 'تفاعل / تطبيق مهارة', jump: 'قفز', touchMap: 'خريطة', touchJournal: 'سجل', touchPause: 'إيقاف', touchSwap: 'تبديل', touchAbility: 'قدرة', touchCrouch: 'انخفاض', touchJump: 'قفز', touchAim: 'تصويب', touchReload: 'تعبئة', touchFire: 'إطلاق', touchInteract: 'تفاعل E', qualityLow: 'منخفضة', qualityBalanced: 'متوازنة', qualityHigh: 'عالية', bossName: 'الجلاد' },
+  en: { move: 'Move', run: 'Run', crouchK: 'Crouch', aim: 'Aim', fire: 'Fire', reload: 'Reload', flashlight: 'Flashlight', map: 'Map', skillK: 'Skill', swap: 'Swap', subjectK: 'Subject', pauseK: 'Pause', interact: 'Interact / Apply Skill', jump: 'Jump', touchMap: 'Map', touchJournal: 'Journal', touchPause: 'Pause', touchSwap: 'Swap', touchAbility: 'Ability', touchCrouch: 'Crouch', touchJump: 'Jump', touchAim: 'Aim', touchReload: 'Reload', touchFire: 'Fire', touchInteract: 'Interact E', qualityLow: 'Low', qualityBalanced: 'Balanced', qualityHigh: 'High', bossName: 'The Slasher' }
+};
+
+function chromeStrings() {
+  return CHROME_I18N[uiLang()] || CHROME_I18N.en;
+}
+
+const EXTRA_UI_KEYS = ['settingsNote', 'pauseTip'];
+const EXTRA_FALLBACK = {
+  settingsNote: { ar: 'تُطبق الجودة ووضع التهدئة فورًا. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.', en: 'Quality and Calm Mode apply instantly. Calm Mode lengthens question time, reduces flashes and sudden sounds, and prevents monster alerts on wrong answers.' },
+  pauseTip: { ar: 'نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.', en: 'Tip: complete the five chapters in order. Shards are optional bonuses, and the extraction gate opens only when the Slasher falls.' }
+};
 
 function localizedHeroGender(key) {
   return key === 'male' ? t('heroMale') : t('heroFemale');
@@ -11857,11 +12005,15 @@ class ChapterSystem {
     const player = GAME.player ? GAME.player.position : { x: 0, z: 116 };
     const doneCount = clamp(state.chaptersDone || 0, 0, CHAPTER_COUNT);
     const countLabel = `${doneCount} / ${CHAPTER_COUNT}`;
+    const lang = typeof uiLang === 'function' ? uiLang() : 'ar';
+    const obj = typeof objectiveStrings === 'function' ? objectiveStrings() : null;
+    const siteName = (site) => (typeof localizedSiteName === 'function' ? localizedSiteName(site.chapter) : site.name);
+    const districtName = (site) => (typeof localizedDistrict === 'function' ? localizedDistrict(site.chapter) : site.def.district);
 
     if (!state.chapter || state.chapterStage === 'done') {
       return {
-        title: 'اكتملت الفصول الخمسة — المدينة حرة',
-        detail: 'سقط الجلاد وانتهى الليل',
+        title: obj ? obj.doneTitle : 'اكتملت الفصول الخمسة — المدينة حرة',
+        detail: obj ? obj.doneDetail : 'سقط الجلاد وانتهى الليل',
         target: null,
         count: `${CHAPTER_COUNT} / ${CHAPTER_COUNT}`,
         done: true
@@ -11873,8 +12025,10 @@ class ChapterSystem {
         const bossAlive = this.boss && !this.boss.dead;
         const target = bossAlive ? this.boss.group.position : (this.villa ? this.villa.trigger : null);
         return {
-          title: 'الفصل الخامس: أسقط الجلاد',
-          detail: bossAlive ? 'الجلاد يطاردك داخل فيلا 13 — لا تدعه يمسك بك' : 'الجلاد يسقط… انتهى الليل',
+          title: obj ? obj.bossTitle : 'الفصل الخامس: أسقط الجلاد',
+          detail: bossAlive
+            ? (obj ? obj.bossChase : 'الجلاد يطاردك داخل فيلا 13 — لا تدعه يمسك بك')
+            : (obj ? obj.bossDone : 'الجلاد يسقط… انتهى الليل'),
           target,
           count: countLabel,
           kills: 1,
@@ -11883,8 +12037,10 @@ class ChapterSystem {
       }
       const gate = this.villa && this.villa.gate ? this.villa.gate : null;
       return {
-        title: 'الفصل الخامس: ادخل فيلا 13',
-        detail: gate ? `الموقع: الحي الجنوبي — بوابة الفيلا على بعد ${Math.round(Math.hypot(gate.x - player.x, gate.z - player.z))} م` : 'اتجه إلى فيلا 13 في الحي الجنوبي',
+        title: obj ? obj.enterVilla : 'الفصل الخامس: ادخل فيلا 13',
+        detail: gate
+          ? (obj ? obj.villaDist(Math.round(Math.hypot(gate.x - player.x, gate.z - player.z))) : `الموقع: الحي الجنوبي — بوابة الفيلا على بعد ${Math.round(Math.hypot(gate.x - player.x, gate.z - player.z))} م`)
+          : (lang === 'ar' ? 'اتجه إلى فيلا 13 في الحي الجنوبي' : 'Head to Villa 13 in the Southern District'),
         target: gate,
         count: countLabel
       };
@@ -11892,15 +12048,18 @@ class ChapterSystem {
 
     const site = this.currentSite();
     if (!site) {
-      return { title: 'ابحث عن موقع الفصل', detail: 'اتبع العمود الضوئي', target: null, count: countLabel };
+      return { title: obj ? obj.searchSite : 'ابحث عن موقع الفصل', detail: obj ? obj.lightHint : 'اتبع العمود الضوئي', target: null, count: countLabel };
     }
     const distTo = (v) => (v ? Math.round(Math.hypot(v.x - player.x, v.z - player.z)) : 0);
+    const sName = siteName(site);
 
     if (state.chapterStage === 'clear') {
       const remaining = Math.max(0, site.def.killGoal - (state.chapterKills || 0));
       return {
-        title: `الفصل ${state.chapter}: طهّر ${site.name}`,
-        detail: remaining > 0 ? `بقي ${remaining} من كائنات الظلام داخل الموقع` : 'الموقع مُطهّر — فعّل الختم',
+        title: obj ? obj.clearTitle(state.chapter, sName) : `الفصل ${state.chapter}: طهّر ${site.name}`,
+        detail: remaining > 0
+          ? (obj ? obj.clearRemaining(remaining, sName) : `بقي ${remaining} من كائنات الظلام داخل الموقع`)
+          : (obj ? obj.siteCleared : 'الموقع مُطهّر — فعّل الختم'),
         target: site.roomCenter,
         count: `${Math.min(state.chapterKills || 0, site.def.killGoal)} / ${site.def.killGoal}`,
         kills: state.chapterKills || 0,
@@ -11911,16 +12070,16 @@ class ChapterSystem {
     if (state.chapterStage === 'seal') {
       const learn = CHAPTER_LEARNING[state.chapter];
       return {
-        title: `الفصل ${state.chapter}: فعّل ختم ${site.name}`,
-        detail: `اقترب من المنصة واضغط E لتطبيق المهارة${learn ? `: ${learn.skill}` : ''}`,
+        title: obj ? obj.sealTitle(state.chapter, sName) : `الفصل ${state.chapter}: فعّل ختم ${site.name}`,
+        detail: obj ? obj.sealDetail(learn ? learn.skill : '', sName) : `اقترب من المنصة واضغط E لتطبيق المهارة${learn ? `: ${learn.skill}` : ''}`,
         target: site.artifact,
         count: countLabel
       };
     }
 
     return {
-      title: site.chapterTitle,
-      detail: `الموقع: ${site.def.district} — ${site.name} على بعد ${distTo(site.entrance)} م، اتبع العمود الضوئي وادخل`,
+      title: lang === 'en' ? `${obj ? obj.chapterWord : 'Chapter'} ${site.chapter}: ${sName}` : site.chapterTitle,
+      detail: obj ? obj.travelDetail(sName, districtName(site), distTo(site.entrance)) : `الموقع: ${site.def.district} — ${site.name} على بعد ${distTo(site.entrance)} م، اتبع العمود الضوئي وادخل`,
       target: site.entrance,
       count: countLabel
     };
@@ -14730,7 +14889,7 @@ class HUDSystem {
     if (this.el.startAge && this.el.startAge.value !== String(stage.age)) {
       this.el.startAge.value = String(stage.age);
     }
-    if (this.el.hudStage) this.el.hudStage.textContent = stage.label;
+    if (this.el.hudStage) this.el.hudStage.textContent = typeof localizedStageLabel === 'function' ? localizedStageLabel(state.grade) : stage.label;
   }
 
   syncLearningPreview() {
@@ -15159,7 +15318,7 @@ class HUDSystem {
     const otherState = charactersState[otherKey];
 
     if (this.el.charName) this.el.charName.textContent = characterDisplayName(key);
-    if (this.el.charRole) this.el.charRole.textContent = def.role;
+    if (this.el.charRole) this.el.charRole.textContent = def.roleI18n && def.roleI18n[uiLang()] ? def.roleI18n[uiLang()] : def.role;
     if (this.el.charTag) this.el.charTag.textContent = def.en;
 
     if (this.el.avatar) {
@@ -15190,8 +15349,8 @@ class HUDSystem {
     }
 
     if (this.el.abilityOwner) this.el.abilityOwner.textContent = characterDisplayName(key);
-    if (this.el.abilityName) this.el.abilityName.textContent = def.ability.name;
-    if (this.el.abilityDesc) this.el.abilityDesc.textContent = def.ability.desc;
+    if (this.el.abilityName) this.el.abilityName.textContent = def.ability.nameI18n && def.ability.nameI18n[uiLang()] ? def.ability.nameI18n[uiLang()] : def.ability.name;
+    if (this.el.abilityDesc) this.el.abilityDesc.textContent = def.ability.descI18n && def.ability.descI18n[uiLang()] ? def.ability.descI18n[uiLang()] : def.ability.desc;
     if (this.el.abilityEmblem) this.el.abilityEmblem.textContent = def.ability.icon;
 
     if (this.el.hudSubject) this.el.hudSubject.textContent = subjectLabel(state.subject);
@@ -15277,14 +15436,17 @@ class HUDSystem {
     const chapterSystem = GAME.chapters;
     const inChapters = chapterSystem && state.chapter > 0;
     const chapterNo = inChapters ? clamp(state.chapter, 1, CHAPTER_COUNT) : 0;
+    const obj = typeof objectiveStrings === 'function' ? objectiveStrings() : null;
     if (this.el.hudStage) {
+      const chWord = obj ? obj.chapterWord : 'الفصل';
+      const stageShort = typeof localizedStageLabel === 'function' ? localizedStageLabel(state.grade, true) : stageForGrade(state.grade).short;
       this.setText(this.el.hudStage, inChapters
-        ? `الفصل ${chapterNo}/5 • ${stageForGrade(state.grade).short}`
-        : stageForGrade(state.grade).label);
+        ? `${chWord} ${chapterNo}/5 • ${stageShort}`
+        : (typeof localizedStageLabel === 'function' ? localizedStageLabel(state.grade) : stageForGrade(state.grade).label));
     }
 
-    let text = 'ابحث عن الإشارة الهولوجرامية القريبة';
-    let distText = 'تلميح: أعمدة الضوء تظهر من بعيد';
+    let text = obj ? obj.searchSignal : 'ابحث عن الإشارة الهولوجرامية القريبة';
+    let distText = obj ? obj.lightHint : 'تلميح: أعمدة الضوء تظهر من بعيد';
     let countText = `${clamp(state.shards, 0, SHARDS_NEEDED)} / ${SHARDS_NEEDED}`;
     let filled = clamp(state.shards, 0, SHARDS_NEEDED);
 
@@ -15295,15 +15457,16 @@ class HUDSystem {
       countText = objective.count || `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)} / ${CHAPTER_COUNT}`;
       filled = clamp(state.chaptersDone, 0, CHAPTER_COUNT);
     } else if (state.gateUnlocked) {
-      text = 'بوابة الاستخراج مفتوحة — اتجه جنوباً واعبر';
-      distText = `المسافة إلى البوابة: ${Math.max(0, Math.round(Math.hypot(-playerPos.x, -129 - playerPos.z)))} م`;
+      text = obj ? obj.gateOpen : 'بوابة الاستخراج مفتوحة — اتجه جنوباً واعبر';
+      const gd = Math.max(0, Math.round(Math.hypot(-playerPos.x, -129 - playerPos.z)));
+      distText = obj ? obj.gateDist(gd) : `المسافة إلى البوابة: ${gd} م`;
     } else if (GAME.stationSystem) {
       const nearest = GAME.stationSystem.nearestMain(this._mapPos);
       if (nearest) {
         const target = nearest.group.position;
-        text = `اخترق ${nearest.label} — إجابة صحيحة = شظية إضافية`;
+        text = obj ? obj.breach(nearest.label) : `اخترق ${nearest.label} — إجابة صحيحة = شظية إضافية`;
         const dist = Math.round(Math.hypot(target.x - playerPos.x, target.z - playerPos.z));
-        distText = `الإشارة على بعد ${dist} م • اتبع العمود الضوئي`;
+        distText = obj ? obj.signalDist(dist) : `الإشارة على بعد ${dist} م • اتبع العمود الضوئي`;
       }
     }
 
@@ -15873,10 +16036,11 @@ class HUDSystem {
   }
 
   mapStatusMeta(status) {
-    if (status === 'done') return { label: 'مكتمل', cls: 'done' };
-    if (status === 'seal') return { label: 'الختم جاهز', cls: 'ready' };
-    if (status === 'active') return { label: 'متاح الآن', cls: 'active' };
-    return { label: 'مغلق', cls: 'locked' };
+    const label = typeof mapStatusLabel === 'function' ? mapStatusLabel(status) : status;
+    if (status === 'done') return { label, cls: 'done' };
+    if (status === 'seal') return { label, cls: 'ready' };
+    if (status === 'active') return { label, cls: 'active' };
+    return { label, cls: 'locked' };
   }
 
   refreshMapPanel() {
@@ -15922,22 +16086,34 @@ class HUDSystem {
       const item = document.createElement('div');
       item.className = `map-site ${meta.cls}${row.chapter === state.chapter ? ' current' : ''}`;
       item.style.setProperty('--site-color', color);
+      const rowName = row.chapter === 5 && row.name === 'فيلا 13'
+        ? (typeof localizedSiteName === 'function' ? localizedSiteName(5) : row.name)
+        : row.name;
+      const rowDistrict = typeof localizedDistrict === 'function' && row.chapter <= 5
+        ? (localizedDistrict(row.chapter) || row.district)
+        : row.district;
+      const mUnit = (typeof MAP_STATUS_I18N !== 'undefined' && MAP_STATUS_I18N[uiLang()]) ? MAP_STATUS_I18N[uiLang()].meters : 'م';
       item.innerHTML = `<span class="site-num">${String(row.chapter).padStart(2, '0')}</span>`
-        + `<span class="site-copy"><b>${row.name}</b><small>${row.district} · ${distance} م</small></span>`
+        + `<span class="site-copy"><b>${rowName}</b><small>${rowDistrict} · ${distance} ${mUnit}</small></span>`
         + `<em class="site-state">${meta.label}</em>`;
       list.appendChild(item);
     }
 
     if (this.el.mapProgress) this.el.mapProgress.textContent = `${doneCount} / 5`;
     if (this.el.mapSubtitle) {
-      let subtitle = 'الفصول الخمسة — اتبع الأرقام المضيئة';
+      const m = (typeof MAP_STATUS_I18N !== 'undefined' && MAP_STATUS_I18N[uiLang()]) ? MAP_STATUS_I18N[uiLang()] : MAP_STATUS_I18N.en;
+      let subtitle = m.hint;
       if (state.won) {
-        subtitle = 'اكتملت الفصول الخمسة — المدينة آمنة';
+        subtitle = m.won;
       } else if (state.chapter === 5) {
-        subtitle = 'الفصل الخامس — فيلا 13 والزعيم';
+        subtitle = m.boss;
       } else {
         const site = sites.find((s) => s.chapter === state.chapter);
-        if (site) subtitle = site.chapterTitle;
+        if (site) {
+          subtitle = uiLang() === 'ar'
+            ? site.chapterTitle
+            : `${typeof objectiveStrings === 'function' ? objectiveStrings().chapterWord : 'Chapter'} ${site.chapter} — ${typeof localizedSiteName === 'function' ? localizedSiteName(site.chapter) : site.name}`;
+        }
       }
       this.el.mapSubtitle.textContent = subtitle;
     }
@@ -16307,7 +16483,19 @@ class HUDSystem {
     if (GAME.player) GAME.player.releaseLockForUI();
 
     const accuracy = state.shotsFired > 0 ? Math.round((state.shotsHit / state.shotsFired) * 100) : 0;
-    const stats = [
+    const rs = typeof resultStrings === 'function' ? resultStrings() : null;
+    const stageLabel = typeof localizedStageLabel === 'function' ? localizedStageLabel(state.grade) : stageForGrade(state.grade).label;
+    const stats = rs ? [
+      [rs.chapters, `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)}/${CHAPTER_COUNT}`],
+      [rs.points, String(state.points)],
+      [rs.time, formatTime(state.elapsed)],
+      [rs.hero, characterDisplayName(state.activeKey)],
+      [rs.stage, stageLabel],
+      [rs.creatures, String(state.kills)],
+      [rs.aimAccuracy, `${accuracy}%`],
+      [rs.bonusShards, `${Math.min(state.shards, SHARDS_NEEDED)}/${SHARDS_NEEDED}`],
+      [rs.bestStreak, `×${state.bestStreak}`]
+    ] : [
       ['الفصول', `${clamp(state.chaptersDone, 0, CHAPTER_COUNT)}/${CHAPTER_COUNT}`],
       ['النقاط', String(state.points)],
       ['الوقت', formatTime(state.elapsed)],
@@ -16320,17 +16508,13 @@ class HUDSystem {
     ];
 
     if (this.el.resultPanel) this.el.resultPanel.classList.toggle('win', !!win);
-    if (this.el.resultKicker) this.el.resultKicker.textContent = win ? 'NIGHT PROTOCOL // COMPLETE' : 'SIGNAL LOST // فشل';
-    if (this.el.resultTitle) this.el.resultTitle.textContent = win ? 'سقط الجلاد… انتهى الليل' : 'لقد ابتلعك الظلام';
+    if (this.el.resultKicker) this.el.resultKicker.textContent = win ? 'NIGHT PROTOCOL // COMPLETE' : `SIGNAL LOST ${rs ? rs.failTag : '// فشل'}`;
+    if (this.el.resultTitle) this.el.resultTitle.textContent = win ? (rs ? rs.winTitle : 'سقط الجلاد… انتهى الليل') : (rs ? rs.loseTitle : 'لقد ابتلعك الظلام');
     if (this.el.resultDesc) {
-      this.el.resultDesc.textContent = win
-        ? 'أكملت الفصول الخمسة: المبنى، المستشفى، البيت المهجور، المدرسة، ثم فيلا 13. سقط الجلاد، وعادت المدينة إلى سكانها.'
-        : 'نفدت ذخيرتك، أو خانتك خطوةٌ واحدة قبل إتمام الفصول. المدينة لا ترحم من يخطئ… لكنها تمنحك فرصة أخرى.';
+      this.el.resultDesc.textContent = win ? (rs ? rs.winDesc : '') : (rs ? rs.loseDesc : '');
     }
     if (this.el.resultQuote) {
-      this.el.resultQuote.textContent = win
-        ? '«كان الظلام يُطارد المدينة… حتى وقف له رجلٌ واحد.»'
-        : '«في مدينةٍ لا تنام، الأسئلة هي الباب الوحيد للنجاة.»';
+      this.el.resultQuote.textContent = win ? (rs ? rs.winQuote : '') : (rs ? rs.loseQuote : '');
     }
     if (this.el.resultStats) {
       this.el.resultStats.innerHTML = '';
@@ -16356,7 +16540,7 @@ class HUDSystem {
   showLockHint() {
     if (GAME.time - this._lockHintAt < 3) return;
     this._lockHintAt = GAME.time;
-    toast('انقر على الشاشة لاستعادة التحكم بالكاميرا', 'amber');
+    toast(typeof resultStrings === 'function' ? resultStrings().lockHint : 'انقر على الشاشة لاستعادة التحكم بالكاميرا', 'amber');
   }
 
   flashDamage() {
@@ -16663,7 +16847,13 @@ function applyQuality(quality, silent = false) {
   }
   if (GAME.renderer && GAME.scene && GAME.camera) setupPostProcessing();
   resizeRenderer();
-  if (!silent) toast(`تم تطبيق جودة «${q === 'low' ? 'منخفضة' : q === 'high' ? 'عالية' : 'متوازنة'}»`, 'success');
+  if (!silent) {
+    const qLabel = typeof chromeStrings === 'function'
+      ? (q === 'low' ? chromeStrings().qualityLow : q === 'high' ? chromeStrings().qualityHigh : chromeStrings().qualityBalanced)
+      : (q === 'low' ? 'منخفضة' : q === 'high' ? 'عالية' : 'متوازنة');
+    const msg = typeof resultStrings === 'function' ? resultStrings().qualityApplied(qLabel) : `تم تطبيق جودة «${qLabel}»`;
+    toast(msg, 'success');
+  }
 }
 
 function updateMenuCamera(dt) {
@@ -16731,8 +16921,8 @@ function updateAutoQuality(dt) {
   applyQuality(next, true);
   if (next !== 'low') GAME.perfAuto = { warm: 0, frames: 0, time: 0, done: false };
   toast(next === 'low'
-    ? 'الجهاز بطيء — تم تفعيل وضع الأداء تلقائيًا لتشغيل سلس'
-    : 'تم تخفيف الجودة تلقائيًا للحفاظ على السلاسة', 'success');
+    ? (typeof resultStrings === 'function' ? resultStrings().slowDevice : 'الجهاز بطيء — تم تفعيل وضع الأداء تلقائيًا لتشغيل سلس')
+    : (typeof resultStrings === 'function' ? resultStrings().autoReduced : 'تم تخفيف الجودة تلقائيًا للحفاظ على السلاسة'), 'success');
 }
 
 function updateShadowSchedule() {

@@ -178,7 +178,13 @@ function applyQuality(quality, silent = false) {
   }
   if (GAME.renderer && GAME.scene && GAME.camera) setupPostProcessing();
   resizeRenderer();
-  if (!silent) toast(`تم تطبيق جودة «${q === 'low' ? 'منخفضة' : q === 'high' ? 'عالية' : 'متوازنة'}»`, 'success');
+  if (!silent) {
+    const qLabel = typeof chromeStrings === 'function'
+      ? (q === 'low' ? chromeStrings().qualityLow : q === 'high' ? chromeStrings().qualityHigh : chromeStrings().qualityBalanced)
+      : (q === 'low' ? 'منخفضة' : q === 'high' ? 'عالية' : 'متوازنة');
+    const msg = typeof resultStrings === 'function' ? resultStrings().qualityApplied(qLabel) : `تم تطبيق جودة «${qLabel}»`;
+    toast(msg, 'success');
+  }
 }
 
 function updateMenuCamera(dt) {
@@ -246,8 +252,8 @@ function updateAutoQuality(dt) {
   applyQuality(next, true);
   if (next !== 'low') GAME.perfAuto = { warm: 0, frames: 0, time: 0, done: false };
   toast(next === 'low'
-    ? 'الجهاز بطيء — تم تفعيل وضع الأداء تلقائيًا لتشغيل سلس'
-    : 'تم تخفيف الجودة تلقائيًا للحفاظ على السلاسة', 'success');
+    ? (typeof resultStrings === 'function' ? resultStrings().slowDevice : 'الجهاز بطيء — تم تفعيل وضع الأداء تلقائيًا لتشغيل سلس')
+    : (typeof resultStrings === 'function' ? resultStrings().autoReduced : 'تم تخفيف الجودة تلقائيًا للحفاظ على السلاسة'), 'success');
 }
 
 function updateShadowSchedule() {

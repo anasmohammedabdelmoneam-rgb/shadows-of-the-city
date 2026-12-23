@@ -1414,8 +1414,8 @@ class HUDSystem {
     const sites = Object.values((GAME.city && GAME.city.landmarks) || {});
     const rows = sites.map((site) => ({
       chapter: site.chapter,
-      name: site.name,
-      district: site.def.district,
+      name: typeof localizedSiteName === 'function' ? localizedSiteName(site.chapter) : site.name,
+      district: typeof localizedDistrict === 'function' ? localizedDistrict(site.chapter) : site.def.district,
       x: site.x,
       z: site.z,
       status: site.status,
@@ -1660,13 +1660,14 @@ class HUDSystem {
       const color = site.status === 'done' ? '#70ffb0'
         : site.status === 'seal' ? '#ffd166'
           : site.status === 'active' ? (site.def.accent || '#58e6ff') : '#ff5364';
-      drawMarker(site.x, site.z, String(site.chapter).padStart(2, '0'), site.name, color, done, site.chapter === state.chapter);
+      const label = typeof localizedSiteName === 'function' ? localizedSiteName(site.chapter) : site.name;
+      drawMarker(site.x, site.z, String(site.chapter).padStart(2, '0'), label, color, done, site.chapter === state.chapter);
     }
     if (villa) {
       const center = villa.houseCenter || villa;
       const done = !!state.won;
       const color = done ? '#70ffb0' : state.chapter === 5 ? '#ffb45c' : '#ff5364';
-      drawMarker(center.x, center.z, '05', villa.name || 'فيلا 13', color, done, state.chapter === 5 || done);
+      drawMarker(center.x, center.z, '05', typeof localizedSiteName === 'function' ? localizedSiteName(5) : (villa.name || 'فيلا 13'), color, done, state.chapter === 5 || done);
     }
 
     // سهم اللاعب فوق العلامات

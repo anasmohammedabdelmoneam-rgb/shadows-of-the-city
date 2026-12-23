@@ -792,7 +792,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-23T22:07:26.935Z — 29 source modules */
+/* Built 2026-12-23T22:12:31.872Z — 29 source modules */
 </style>
 <script type="importmap">
 {
@@ -1210,11 +1210,11 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
     <div class="map-head">
       <div class="map-title">
         <span class="panel-kicker">CITY TACTICAL MAP // NIGHT PROTOCOL</span>
-        <h3>خريطة المدينة</h3>
+        <h3 data-i18n="mapTitle">خريطة المدينة</h3>
         <p id="map-subtitle">الفصل الأول — المبنى الإداري</p>
       </div>
       <div class="map-head-side">
-        <div class="map-compass" title="الشمال أعلى الخريطة"><b>N</b><i></i><span>الشمال</span></div>
+        <div class="map-compass" title="الشمال أعلى الخريطة"><b>N</b><i></i><span data-i18n="mapNorth">الشمال</span></div>
         <button class="modal-close" id="map-close" type="button" aria-label="إغلاق الخريطة">✕</button>
       </div>
     </div>
@@ -1227,12 +1227,12 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
         <div class="map-side-head"><span data-i18n="chapterSites">المواقع الخمسة</span><em id="map-progress">0 / 5</em></div>
         <div class="map-sites" id="map-sites"></div>
         <div class="map-legend">
-          <span><i class="lg-player"></i>موقعك</span>
-          <span><i class="lg-active"></i>الهدف</span>
-          <span><i class="lg-done"></i>مكتمل</span>
-          <span><i class="lg-locked"></i>مغلق</span>
+          <span><i class="lg-player"></i><span data-i18n="mapYou">موقعك</span></span>
+          <span><i class="lg-active"></i><span data-i18n="mapTarget">الهدف</span></span>
+          <span><i class="lg-done"></i><span data-i18n="mapDone">مكتمل</span></span>
+          <span><i class="lg-locked"></i><span data-i18n="mapLocked">مغلق</span></span>
         </div>
-        <div class="map-foot"><span class="keycap">M</span> أو <span class="keycap">Esc</span> للإغلاق</div>
+        <div class="map-foot"><span class="keycap">M</span> <span data-i18n="mapOr">أو</span> <span class="keycap">Esc</span> <span data-i18n="mapCloseHint">للإغلاق</span></div>
       </aside>
     </div>
   </div>
@@ -1782,9 +1782,9 @@ const SUPPORTED_LANGUAGES = [
 ];
 
 const UI_STRINGS = {
-  ar: { setup:'إعداد المهمة', start:'ابدأ المهمة', hero:'اختر البطل', pName:'اسم الشخصية', age:'العمر والمرحلة الدراسية', stage:'المرحلة الدراسية', subjectTitle:'مادة الألغاز', subjectHint:'أسئلة مناسبة لعمرك في كل المواد', outcome:'ناتج التعلم', record:'سجل التعلم', calm:'وضع التهدئة', calmDesc:'وقت أطول للأسئلة وتقليل الوميض والأصوات المفاجئة', language:'اللغة', nowChapter:'الفصل الحالي', subject:'المادة', points:'النقاط', streak:'التتابع', map:'خريطة المدينة', journal:'سجل التعلم', paused:'توقف مؤقت', resume:'متابعة اللعب', changeSubject:'تغيير مادة الألغاز', restart:'إعادة بدء المهمة', sensitivity:'حساسية التصويب', volume:'مستوى الصوت', quality:'جودة الرسوميات', shake:'الاهتزاز السينمائي للكاميرا', retry:'محاولة جديدة', journalReport:'سجل التعلم والتقرير', hint:'عرض تلميح', hintDone:'تم عرض التلميح', langApplied:'تم تطبيق اللغة', resultRetry:'تغيير المادة وإعادة المحاولة', heroMale:'ولد', heroFemale:'بنت', selectedHero:'المختار', yearsOld:'سنة', middleOnly:'المرحلة المتوسطة فقط', heroDescJ:'رامٍ هادئ. مهارة «التركيز» تضاعف الضرر وتبطئ العالم.', heroDescL:'سريعة وحيّة. مهارة «الأدرينالين» تمنحها سرعة ودرعًا مؤقتًا.', health:'صحة', accuracyWord:'دقة', speed:'سرعة', copyReport:'نسخ تقرير التعلم', downloadReport:'تنزيل التقرير (.txt)', journalLocal:'يُحفظ التقرير في متصفحك فقط ولا يُرسل لأي خادم.', chapterSites:'المواقع الخمسة', close:'إغلاق', objectiveHint:'اتبع العمود الضوئي وادخل الموقع', reloadBtn:'تعبئة', reloadHint:'تعبئة الذخيرة...', switchTo:'التبديل إلى', puzzleSubjectName:'مادة الألغاز',
+  ar: {mapTitle:'خريطة المدينة', mapNorth:'الشمال', mapYou:'موقعك', mapTarget:'الهدف', mapDone:'مكتمل', mapLocked:'مغلق', mapCloseHint:'للإغلاق', mapOr:'أو',  setup:'إعداد المهمة', start:'ابدأ المهمة', hero:'اختر البطل', pName:'اسم الشخصية', age:'العمر والمرحلة الدراسية', stage:'المرحلة الدراسية', subjectTitle:'مادة الألغاز', subjectHint:'أسئلة مناسبة لعمرك في كل المواد', outcome:'ناتج التعلم', record:'سجل التعلم', calm:'وضع التهدئة', calmDesc:'وقت أطول للأسئلة وتقليل الوميض والأصوات المفاجئة', language:'اللغة', nowChapter:'الفصل الحالي', subject:'المادة', points:'النقاط', streak:'التتابع', map:'خريطة المدينة', journal:'سجل التعلم', paused:'توقف مؤقت', resume:'متابعة اللعب', changeSubject:'تغيير مادة الألغاز', restart:'إعادة بدء المهمة', sensitivity:'حساسية التصويب', volume:'مستوى الصوت', quality:'جودة الرسوميات', shake:'الاهتزاز السينمائي للكاميرا', retry:'محاولة جديدة', journalReport:'سجل التعلم والتقرير', hint:'عرض تلميح', hintDone:'تم عرض التلميح', langApplied:'تم تطبيق اللغة', resultRetry:'تغيير المادة وإعادة المحاولة', heroMale:'ولد', heroFemale:'بنت', selectedHero:'المختار', yearsOld:'سنة', middleOnly:'المرحلة المتوسطة فقط', heroDescJ:'رامٍ هادئ. مهارة «التركيز» تضاعف الضرر وتبطئ العالم.', heroDescL:'سريعة وحيّة. مهارة «الأدرينالين» تمنحها سرعة ودرعًا مؤقتًا.', health:'صحة', accuracyWord:'دقة', speed:'سرعة', copyReport:'نسخ تقرير التعلم', downloadReport:'تنزيل التقرير (.txt)', journalLocal:'يُحفظ التقرير في متصفحك فقط ولا يُرسل لأي خادم.', chapterSites:'المواقع الخمسة', close:'إغلاق', objectiveHint:'اتبع العمود الضوئي وادخل الموقع', reloadBtn:'تعبئة', reloadHint:'تعبئة الذخيرة...', switchTo:'التبديل إلى', puzzleSubjectName:'مادة الألغاز',
     subjects:{math:'الرياضيات',physics:'الفيزياء',chemistry:'الكيمياء',biology:'الأحياء',history:'التاريخ',english:'الإنجليزية',programming:'البرمجة',networks:'الشبكات',mixed:'الاختبار الشامل'} },
-  en: { setup:'Mission Setup', start:'Start Mission', hero:'Choose Hero', pName:'Character Name', age:'Age & School Stage', stage:'School Stage', subjectTitle:'Puzzle Subject', subjectHint:'Questions suited to your age in every subject', outcome:'Learning Outcome', record:'Learning Journal', calm:'Calm Mode', calmDesc:'Longer thinking time and fewer flashes or sudden sounds', language:'Language', nowChapter:'Current Chapter', subject:'Subject', points:'Points', streak:'Streak', map:'City Map', journal:'Learning Journal', paused:'Paused', resume:'Resume Play', changeSubject:'Change Puzzle Subject', restart:'Restart Mission', sensitivity:'Aim Sensitivity', volume:'Volume', quality:'Graphics Quality', shake:'Cinematic Camera Shake', retry:'Try Again', journalReport:'Learning Journal & Report', hint:'Show Hint', hintDone:'Hint Shown', langApplied:'Language Applied', resultRetry:'Change Subject & Retry', heroMale:'boy', heroFemale:'girl', selectedHero:'Selected', yearsOld:'years old', middleOnly:'Middle school only', heroDescJ:'Calm marksman. "Focus" doubles damage and slows time.', heroDescL:'Fast and agile. "Adrenaline" grants speed and a temporary shield.', health:'Health', accuracyWord:'Accuracy', speed:'Speed', copyReport:'Copy Learning Report', downloadReport:'Download Report (.txt)', journalLocal:'The report stays in your browser only and is never sent to a server.', chapterSites:'The Five Sites', close:'Close', objectiveHint:'Follow the light column and enter the site', reloadBtn:'Reload', reloadHint:'Reloading...', switchTo:'Switch to', puzzleSubjectName:'Puzzle Subject',
+  en: {mapTitle:'City Map', mapNorth:'North', mapYou:'You are here', mapTarget:'Target', mapDone:'Complete', mapLocked:'Locked', mapCloseHint:'to close', mapOr:'or',  setup:'Mission Setup', start:'Start Mission', hero:'Choose Hero', pName:'Character Name', age:'Age & School Stage', stage:'School Stage', subjectTitle:'Puzzle Subject', subjectHint:'Questions suited to your age in every subject', outcome:'Learning Outcome', record:'Learning Journal', calm:'Calm Mode', calmDesc:'Longer thinking time and fewer flashes or sudden sounds', language:'Language', nowChapter:'Current Chapter', subject:'Subject', points:'Points', streak:'Streak', map:'City Map', journal:'Learning Journal', paused:'Paused', resume:'Resume Play', changeSubject:'Change Puzzle Subject', restart:'Restart Mission', sensitivity:'Aim Sensitivity', volume:'Volume', quality:'Graphics Quality', shake:'Cinematic Camera Shake', retry:'Try Again', journalReport:'Learning Journal & Report', hint:'Show Hint', hintDone:'Hint Shown', langApplied:'Language Applied', resultRetry:'Change Subject & Retry', heroMale:'boy', heroFemale:'girl', selectedHero:'Selected', yearsOld:'years old', middleOnly:'Middle school only', heroDescJ:'Calm marksman. "Focus" doubles damage and slows time.', heroDescL:'Fast and agile. "Adrenaline" grants speed and a temporary shield.', health:'Health', accuracyWord:'Accuracy', speed:'Speed', copyReport:'Copy Learning Report', downloadReport:'Download Report (.txt)', journalLocal:'The report stays in your browser only and is never sent to a server.', chapterSites:'The Five Sites', close:'Close', objectiveHint:'Follow the light column and enter the site', reloadBtn:'Reload', reloadHint:'Reloading...', switchTo:'Switch to', puzzleSubjectName:'Puzzle Subject',
     subjects:{math:'Math',physics:'Physics',chemistry:'Chemistry',biology:'Biology',history:'History',english:'English',programming:'Programming',networks:'Networks',mixed:'All Subjects'} },
   fr: { setup:'Préparer la mission', start:'Commencer la mission', hero:'Choisir le héros', pName:'Nom du personnage', age:'Âge et niveau scolaire', stage:'Niveau scolaire', subjectTitle:'Matière des énigmes', subjectHint:'Des questions adaptées à ton âge dans toutes les matières', outcome:'Objectif d’apprentissage', record:'Journal d’apprentissage', calm:'Mode calme', calmDesc:'Plus de temps pour réfléchir, moins de flashs et de sons brusques', language:'Langue', nowChapter:'Chapitre actuel', subject:'Matière', points:'Points', streak:'Série', map:'Carte de la ville', journal:'Journal d’apprentissage', paused:'Pause', resume:'Reprendre', changeSubject:'Changer de matière', restart:'Recommencer la mission', sensitivity:'Sensibilité de visée', volume:'Volume', quality:'Qualité graphique', shake:'Secousse cinématique', retry:'Réessayer', journalReport:'Journal et rapport', hint:'Afficher l’indice', hintDone:'Indice affiché', langApplied:'Langue appliquée', resultRetry:'Changer de matière et réessayer', heroMale:'garçon', heroFemale:'fille', selectedHero:'Choisi', yearsOld:'ans', middleOnly:'Collège uniquement', heroDescJ:'Tireur calme. « Concentration » double les dégâts et ralentit le temps.', heroDescL:'Rapide et vive. « Adrénaline » donne vitesse et bouclier temporaire.', health:'Santé', accuracyWord:'Précision', speed:'Vitesse', copyReport:'Copier le rapport', downloadReport:'Télécharger le rapport (.txt)', journalLocal:'Le rapport reste dans votre navigateur, jamais envoyé à un serveur.', chapterSites:'Les cinq sites', close:'Fermer', objectiveHint:'Suis la colonne de lumière et entre dans le site', reloadBtn:'Recharger', reloadHint:'Rechargement...', switchTo:'Basculer vers', puzzleSubjectName:'Matière des énigmes',
     subjects:{math:'Maths',physics:'Physique',chemistry:'Chimie',biology:'Biologie',history:'Histoire',english:'Anglais',programming:'Programmation',networks:'Réseaux',mixed:'Toutes matières'} },
@@ -2014,6 +2014,15 @@ const EXTRA_FALLBACK = {
   settingsNote: { ar: 'تُطبق الجودة ووضع التهدئة فورًا. التهدئة تطيل وقت الأسئلة، وتقلل الوميض والأصوات المفاجئة، وتمنع إنذار الوحوش عند الخطأ.', en: 'Quality and Calm Mode apply instantly. Calm Mode lengthens question time, reduces flashes and sudden sounds, and prevents monster alerts on wrong answers.' },
   pauseTip: { ar: 'نصيحة: أكمل الفصول الخمسة بالترتيب. الشظايا مكافآت اختيارية، وبوابة الاستخراج لا تُفتح إلا بسقوط الجلاد.', en: 'Tip: complete the five chapters in order. Shards are optional bonuses, and the extraction gate opens only when the Slasher falls.' }
 };
+
+const MAP_I18N = {
+  ar: { title: 'خريطة المدينة', north: 'الشمال', you: 'موقعك', target: 'الهدف', done: 'مكتمل', locked: 'مغلق', closeHint: 'للإغلاق', orWord: 'أو' },
+  en: { title: 'City Map', north: 'North', you: 'You are here', target: 'Target', done: 'Complete', locked: 'Locked', closeHint: 'to close', orWord: 'or' }
+};
+
+function mapStrings() {
+  return MAP_I18N[uiLang()] || MAP_I18N.en;
+}
 
 function localizedHeroGender(key) {
   return key === 'male' ? t('heroMale') : t('heroFemale');
@@ -16049,8 +16058,8 @@ class HUDSystem {
     const sites = Object.values((GAME.city && GAME.city.landmarks) || {});
     const rows = sites.map((site) => ({
       chapter: site.chapter,
-      name: site.name,
-      district: site.def.district,
+      name: typeof localizedSiteName === 'function' ? localizedSiteName(site.chapter) : site.name,
+      district: typeof localizedDistrict === 'function' ? localizedDistrict(site.chapter) : site.def.district,
       x: site.x,
       z: site.z,
       status: site.status,
@@ -16295,13 +16304,14 @@ class HUDSystem {
       const color = site.status === 'done' ? '#70ffb0'
         : site.status === 'seal' ? '#ffd166'
           : site.status === 'active' ? (site.def.accent || '#58e6ff') : '#ff5364';
-      drawMarker(site.x, site.z, String(site.chapter).padStart(2, '0'), site.name, color, done, site.chapter === state.chapter);
+      const label = typeof localizedSiteName === 'function' ? localizedSiteName(site.chapter) : site.name;
+      drawMarker(site.x, site.z, String(site.chapter).padStart(2, '0'), label, color, done, site.chapter === state.chapter);
     }
     if (villa) {
       const center = villa.houseCenter || villa;
       const done = !!state.won;
       const color = done ? '#70ffb0' : state.chapter === 5 ? '#ffb45c' : '#ff5364';
-      drawMarker(center.x, center.z, '05', villa.name || 'فيلا 13', color, done, state.chapter === 5 || done);
+      drawMarker(center.x, center.z, '05', typeof localizedSiteName === 'function' ? localizedSiteName(5) : (villa.name || 'فيلا 13'), color, done, state.chapter === 5 || done);
     }
 
     // سهم اللاعب فوق العلامات

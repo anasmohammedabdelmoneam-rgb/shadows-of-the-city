@@ -287,6 +287,97 @@ function chapterChallengeQuestion(chapterId) {
   return buildLearningQuestion(def, def.subject, { applied: true, context: def.story });
 }
 
+/* ------------------------------- مهام تفاعلية عملية -------------------------------
+   كل ختم فصل مهمة يدوية فعلية داخل واجهة اللغز:
+   - الترتيب: رتّب الخطوات بالضغط (1: إحداثيات/مسافة، 4: خوارزمية)
+   - التمييز: اختر العنصر الصحيح بين بدائل (2: انتشار، 3: طاقة)
+   تُسجَّل كمحاولة تعلم مثل الأسئلة، ويُفتح الختم عند الإنجاز. */
+const HANDS_ON_TASKS = {
+  1: {
+    type: 'order', subject: 'math', skill: 'قراءة الإحداثيات والمسافة',
+    title: 'رتّب حساب المسافة إلى ختم المبنى الإداري',
+    prompt: 'اضغط الخطوات بالترتيب الصحيح: من الصف 3 إلى الصف 5، وكل مربع يساوي 20 مترًا.',
+    hint: 'ابدأ بطرح الصفين، ثم اضرب الفرق في قيمة المربع.',
+    explain: 'الفرق = 5 − 3 = مربعان، و2 × 20 = 40 مترًا — هكذا تُقرأ الإحداثيات قبل التحرك.',
+    items: [
+      { id: 'read', text: 'اقرأ الصف الحالي (3) وصف المنصة (5) من الخريطة' },
+      { id: 'diff', text: 'احسب الفرق: 5 − 3 = 2' },
+      { id: 'mul', text: 'اضرب في قيمة المربع: 2 × 20 = 40 مترًا' },
+      { id: 'move', text: 'اتجه إلى المنصة على بعد 40 مترًا' }
+    ],
+    order: ['read', 'diff', 'mul', 'move'],
+    wrongHint: 'أعد الترتيب: اقرأ الصفين أولًا، ثم الفرق، ثم الضرب، ثم الحركة.'
+  },
+  2: {
+    type: 'pick', subject: 'biology', skill: 'الانتشار والتركيز',
+    title: 'اختر آلية وصول الدواء إلى الخلية',
+    prompt: 'دواء مركّز يجب أن يصل عبر الغشاء إلى الخلية المجاورة دون استهلاك طاقة. أي وسيلة تختار؟',
+    hint: 'الجزيئات تنتقل من الأعلى تركيزًا إلى الأقل دون طاقة.',
+    explain: 'الانتشار هو حركة الجزيئات من الأعلى تركيزًا إلى الأقل عبر الغشاء دون طاقة.',
+    options: [
+      { id: 'diffusion', text: 'الانتشار: من الأعلى تركيزًا إلى الأقل' },
+      { id: 'light', text: 'البناء الضوئي' },
+      { id: 'meiosis', text: 'الانقسام المنصف' },
+      { id: 'ferment', text: 'التخمر' }
+    ],
+    correct: 'diffusion',
+    wrongHint: 'البناء الضوئي لصنع الغذاء، والانقسام لتكاثر الخلايا — المطلوب هنا حركة جزيئات عبر الغشاء.'
+  },
+  3: {
+    type: 'order', subject: 'physics', skill: 'تحوّلات الطاقة',
+    title: 'رتّب مسار الطاقة لتشغيل مصباح البيت المهجور',
+    prompt: 'اضغط تحوّلات الطاقة بالترتيب الصحيح من البطارية حتى يضيء المصباح.',
+    hint: 'ابدأ من الطاقة المخزنة في البطارية وانتهِ بالضوء والحرارة.',
+    explain: 'تخزّن البطارية طاقة كيميائية تتحول إلى ضوء وحرارة في المصباح.',
+    items: [
+      { id: 'chem', text: 'طاقة كيميائية مخزّنة في البطارية' },
+      { id: 'elec', text: 'تيار كهربائي في الدائرة' },
+      { id: 'light', text: 'ضوء المصباح' },
+      { id: 'heat', text: 'حرارة خفيفة متبددة حول المصباح' }
+    ],
+    order: ['chem', 'elec', 'light', 'heat'],
+    wrongHint: 'الترتيب: كيميائية ← كهربائية ← ضوئية، والحرارة ناتج مصاحب لا بداية المسار.'
+  },
+  4: {
+    type: 'order', subject: 'programming', skill: 'التحليل والخوارزميات',
+    title: 'رتّب خوارزمية الوصول إلى ختم أرشيف المدرسة',
+    prompt: 'الممرات مغلقة جزئيًا. اضغط خطوات الخوارزمية بالترتيب الآمن.',
+    hint: 'الخوارزمية الجيدة تتحقق من الشرط قبل كل خطوة.',
+    explain: 'خطوات مرتبة وقابلة للتحقق والتكرار: حدّد الهدف، تحقق، تقدّم خطوة، كرر حتى تصل.',
+    items: [
+      { id: 'goal', text: 'حدّد هدفك: ختم أرشيف المدرسة' },
+      { id: 'check', text: 'تحقق من الطرق المفتوحة في كل ممر' },
+      { id: 'step', text: 'امشِ خطوة واحدة في الطريق الصحيح' },
+      { id: 'repeat', text: 'كرر التحقق والتقدم حتى تصل' }
+    ],
+    order: ['goal', 'check', 'step', 'repeat'],
+    wrongHint: 'لا تبدأ بالركض: حدّد الهدف، تحقق من الطريق، تقدّم خطوة، ثم كرر.'
+  }
+};
+
+function chapterHandsOnTask(chapterId) {
+  const def = HANDS_ON_TASKS[chapterId];
+  const learn = CHAPTER_LEARNING[chapterId];
+  if (!def || !learn) return null;
+  const task = JSON.parse(JSON.stringify(def));
+  if (task.type === 'order') {
+    task.items = shuffle(task.items);
+  } else if (task.type === 'pick') {
+    task.options = shuffle(task.options);
+  }
+  task.subject = def.subject;
+  task.subjectName = trackForSubject(def.subject).name;
+  task.skill = def.skill;
+  task.outcome = learn.outcome;
+  task.context = learn.story;
+  task.mistakeHint = def.wrongHint || learn.hint;
+  task.chapterId = chapterId;
+  return task;
+}
+
+GAME.handsOnTasks = HANDS_ON_TASKS;
+GAME.chapterHandsOnTask = chapterHandsOnTask;
+
 function recordLearningAttempt(entry) {
   const subject = entry.subject && SUBJECT_META[entry.subject] && entry.subject !== 'mixed' ? entry.subject : 'mixed';
   const skill = entry.skill || (trackForSubject(subject).skills || ['مهارة عامة'])[0];

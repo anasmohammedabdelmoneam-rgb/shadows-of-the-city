@@ -69,6 +69,8 @@ function t(key) {
     const rs = (typeof uiLang === 'function' ? RESULT_I18N[uiLang()] : null) || RESULT_I18N.en;
     if (rs && rs[key]) return rs[key];
   }
+  if (typeof START_I18N !== 'undefined' && START_I18N && START_I18N[uiLang()] && START_I18N[uiLang()][key]) return START_I18N[uiLang()][key];
+  if (typeof START_I18N !== 'undefined' && START_I18N && START_I18N.en[key]) return START_I18N.en[key];
   if (typeof EXTRA_FALLBACK !== 'undefined' && EXTRA_FALLBACK[key]) {
     const lang = (typeof uiLang === 'function' ? uiLang() : 'en');
     return EXTRA_FALLBACK[key][lang] || EXTRA_FALLBACK[key].en || EXTRA_FALLBACK[key].ar || key;
@@ -132,6 +134,10 @@ function applyLanguage(lang, silent = false) {
   document.querySelectorAll('#start-screen [data-subject]').forEach((chip) => {
     const b = chip.querySelector('b');
     if (b) b.textContent = localizedSubjectName(chip.dataset.subject);
+    const small = chip.querySelector('small');
+    if (small && chip.dataset.subject === 'mixed') {
+      small.textContent = info.code === 'ar' ? 'ALL SUBJECTS — مكافآت مضاعفة' : 'ALL SUBJECTS — DOUBLE REWARDS';
+    }
   });
   populateLanguageSelects();
   if (GAME.hud) {
@@ -263,6 +269,38 @@ const MAP_I18N = {
 
 function mapStrings() {
   return MAP_I18N[uiLang()] || MAP_I18N.en;
+}
+
+const START_I18N = {
+  ar: { networkCity: 'المدينة متصلة', midnight: 'منتصف الليل', heroTitle1: 'ظلالُ', heroTitle2: 'المدينة', heroDesc: 'مدينةٌ غارقة في المطر والظلام. شابٌّ وفتاة، سلاحٌ واحد، وأسرارٌ يحرصها نظامٌ تعليمي هولوجرامي. الرياضيات لغة قياس المدينة، وكل ختم فصلٍ يتطلب تطبيق مهارة قصصية حقيقية — لا مجرد سؤال جانبي. اخترق الأقفال، افتح الطرق، وابقَ حياً. كل إجابةٍ خاطئة لها صوت... وكل صوتٍ يجلب شيئاً في الظلام.', tagOpen: 'عالم مفتوح', tagGoals: 'أهداف تعليمية واضحة', tagMastery: 'تتبّع إتقان', tagApplied: 'ألغاز تطبيقية', tagSwap: 'تبديل فوري', statStations: 'محطات مطلوبة', statSubjects: 'مواد دراسية', statEscape: 'طرق للهروب', headphones: 'سماعات رأس يُنصح بها · تجربة ليلية غامرة', ageNote: 'أجواء ليلية متوترة مناسبة للمرحلة المتوسطة (12–14 سنة)؛ فعّل التهدئة عند الحاجة.' },
+  en: { networkCity: 'City Connected', midnight: 'Midnight', heroTitle1: 'SHADOWS', heroTitle2: 'OF THE CITY', heroDesc: 'A city drowning in rain and darkness. A boy and a girl, one weapon, and secrets guarded by a holographic learning system. Math is the language of measurement in this city, and every chapter seal requires applying a real story skill — not just a side question. Break the locks, open the roads, and stay alive. Every wrong answer makes a sound… and every sound draws something in the dark.', tagOpen: 'Open World', tagGoals: 'Clear Learning Goals', tagMastery: 'Mastery Tracking', tagApplied: 'Applied Puzzles', tagSwap: 'Instant Swap', statStations: 'Required Stations', statSubjects: 'School Subjects', statEscape: 'Escape Routes', headphones: 'Headphones recommended · immersive night experience', ageNote: 'Tense night atmosphere suited to middle school (ages 12–14); enable Calm Mode if needed.' }
+};
+
+function startStrings() {
+  return START_I18N[uiLang()] || START_I18N.en;
+}
+
+const TRACK_I18N = {
+  en: {
+    math: { outcome: 'Calculates distance, ratio and probability, and uses coordinates and angles for safe navigation decisions.', storyUse: 'Tactical map, ammo and stamina planning, and safe aiming angles.', skills: ['Reading coordinates & distance', 'Ratios & percentages', 'Probability & angles'] },
+    physics: { outcome: 'Connects force, energy, waves and electricity to devices and hazards in the city.', storyUse: 'Tactical flashlight, electric traps, and sound that attracts creatures.', skills: ['Forces & motion', 'Energy transfers', 'Electricity & waves'] },
+    chemistry: { outcome: 'Distinguishes elements, compounds, reactions, and separation methods applied to lab symbols.', storyUse: 'Hospital archive and material codes that control power and medicine paths.', skills: ['Elements & compounds', 'Reactions & neutralization', 'Separation & concentration'] },
+    biology: { outcome: 'Explains cell structure, body systems and ecological relationships using story evidence.', storyUse: 'Hospital and garden: reading cell and creature states before acting.', skills: ['Cell structure & function', 'Body systems & hormones', 'Environment & life relationships'] },
+    history: { outcome: 'Orders events chronologically and explains the impact of figures and civilizations on places.', storyUse: 'Office and school archives reveal district histories and locks.', skills: ['Timeline', 'Figures & events', 'Civilizational impact'] },
+    english: { outcome: 'Understands guidance phrases and core grammar to read signs and codes.', storyUse: 'City signs and hologram instructions sometimes appear in English.', skills: ['Vocabulary & comprehension', 'Tense grammar', 'Conditionals'] },
+    programming: { outcome: 'Breaks problems into steps and uses loops, conditions and error handling.', storyUse: 'Archive, map and trap systems run on algorithms you must trace.', skills: ['Analysis & algorithms', 'Loops & variables', 'Error handling'] },
+    networks: { outcome: 'Understands data transfer, addressing, routing and account protection in the city network.', storyUse: 'The city network routes signals between stations; wrong answers send alarms.', skills: ['Protocols', 'Routing & addressing', 'Digital safety'] },
+    mixed: { outcome: 'Integrates math as the language of measurement with other subjects in varied story tasks.', storyUse: 'Each chapter links a core skill to a supporting subject; stations train the chosen subject.', skills: ['Subject integration', 'Transfer to new situations', 'Planning under pressure'] }
+  }
+};
+
+function localizedTrack(subject) {
+  const base = trackForSubject(subject);
+  const lang = uiLang();
+  if (lang === 'ar') return base;
+  const over = TRACK_I18N[lang] && TRACK_I18N[lang][subject];
+  if (!over) return base;
+  return { ...base, outcome: over.outcome, storyUse: over.storyUse, skills: over.skills };
 }
 
 function localizedHeroGender(key) {

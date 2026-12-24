@@ -241,7 +241,9 @@ class HUDSystem {
     for (const stage of MIDDLE_STAGES) {
       const option = document.createElement('option');
       option.value = String(stage.age);
-      option.textContent = `${stage.age} سنة · ${stage.label}`;
+      const label = typeof localizedStageLabel === 'function' ? localizedStageLabel(stage.grade) : stage.label;
+      const yearsWord = typeof t === 'function' ? t('yearsOld') : 'سنة';
+      option.textContent = `${stage.age} ${yearsWord} · ${label}`;
       this.el.startAge.appendChild(option);
     }
     this.el.startAge.value = String(state.age);
@@ -249,8 +251,15 @@ class HUDSystem {
 
   syncStageUI() {
     const stage = stageForGrade(state.grade);
-    if (this.el.startGrade) this.el.startGrade.textContent = stage.label;
-    if (this.el.startStageAge) this.el.startStageAge.textContent = `عمر ${stage.age} سنة · ${stage.band}`;
+    const stageLabel = typeof localizedStageLabel === 'function' ? localizedStageLabel(state.grade) : stage.label;
+    if (this.el.startGrade) this.el.startGrade.textContent = stageLabel;
+    if (this.el.startStageAge) {
+      const yearsWord = typeof t === 'function' ? t('yearsOld') : 'سنة';
+      const isAr = (typeof uiLang === 'function' ? uiLang() : 'ar') === 'ar';
+      this.el.startStageAge.textContent = isAr
+        ? `عمر ${stage.age} سنة · ${stage.band}`
+        : `Age ${stage.age} · ${typeof t === 'function' ? t('middleOnly') : 'Middle school'}`;
+    }
     if (this.el.startAge && this.el.startAge.value !== String(stage.age)) {
       this.el.startAge.value = String(stage.age);
     }
@@ -258,11 +267,14 @@ class HUDSystem {
   }
 
   syncLearningPreview() {
-    const track = typeof trackForSubject === 'function' ? trackForSubject(state.subject) : null;
+    const track = typeof localizedTrack === 'function' ? localizedTrack(state.subject) : (typeof trackForSubject === 'function' ? trackForSubject(state.subject) : null);
     if (!track) return;
     if (this.el.startLearningSubject) this.el.startLearningSubject.textContent = typeof localizedSubjectName === 'function' ? localizedSubjectName(state.subject) : track.name;
     if (this.el.startLearningOutcome) this.el.startLearningOutcome.textContent = track.outcome;
-    if (this.el.startLearningStory) this.el.startLearningStory.textContent = `داخل اللعبة: ${track.storyUse}`;
+    if (this.el.startLearningStory) {
+      const prefix = (typeof uiLang === 'function' && uiLang() === 'ar') ? 'داخل اللعبة: ' : 'In game: ';
+      this.el.startLearningStory.textContent = `${prefix}${track.storyUse}`;
+    }
     if (this.el.startLearningSkills) {
       this.el.startLearningSkills.innerHTML = '';
       for (const skill of track.skills || []) {

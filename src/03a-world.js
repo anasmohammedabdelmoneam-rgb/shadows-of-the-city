@@ -78,7 +78,8 @@ function createRenderer() {
 /* ------------------------------- السماء والقمر ------------------------------- */
 function buildEnvironment(scene, renderer) {
   scene.background = new THREE.Color(0x02040a);
-  scene.fog = new THREE.FogExp2(0x040a10, 0.0145);
+  // ضباب أخف من السابق (0.0145 كان يحجب المباني كليًا على مسافات المدينة)
+  scene.fog = new THREE.FogExp2(0x0a1620, 0.0062);
 
   // بيئة انعكاسات PBR: سماء ليلية مع توهج مدينة عند الأفق
   const envCanvas = document.createElement('canvas');
@@ -248,7 +249,7 @@ function buildEnvironment(scene, renderer) {
   moonDisc.scale.set(24, 24, 1);
   scene.add(moonDisc);
 
-  const moonLight = new THREE.DirectionalLight(0x9fb9e3, 1.28);
+  const moonLight = new THREE.DirectionalLight(0x9fb9e3, 1.9);
   moonLight.position.copy(moonDir.clone().multiplyScalar(130));
   moonLight.castShadow = SETTINGS.quality !== 'low';
   moonLight.shadow.mapSize.set(SETTINGS.quality === 'high' ? 2048 : 1024, SETTINGS.quality === 'high' ? 2048 : 1024);
@@ -269,7 +270,7 @@ function buildEnvironment(scene, renderer) {
   fill.position.set(60, 40, 70);
   scene.add(fill);
 
-  const hemi = new THREE.HemisphereLight(0x2b4764, 0x04050a, 0.46);
+  const hemi = new THREE.HemisphereLight(0x3d5f88, 0x0a0d14, 0.72);
   scene.add(hemi);
 
   GAME.sky = sky;

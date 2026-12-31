@@ -30,10 +30,10 @@ function createFacadeTextures(seed, band) {
   const rows = band === 'low' ? 6 : band === 'mid' ? 10 : 16;
   const cols = 6;
   const styles = [
-    { base: '#161a20', dark: '#0a0d12', slab: '#242a31', brick: false },
-    { base: '#1c1715', dark: '#0d0a09', slab: '#2a201b', brick: true },
-    { base: '#111a20', dark: '#080e12', slab: '#1b2930', brick: false },
-    { base: '#201c18', dark: '#100d0b', slab: '#302822', brick: true }
+    { base: '#3a4450', dark: '#232b34', slab: '#4a545e', brick: false },
+    { base: '#453a34', dark: '#2c2420', slab: '#574a42', brick: true },
+    { base: '#31424e', dark: '#1e2b34', slab: '#42525e', brick: false },
+    { base: '#4a4239', dark: '#2f2924', slab: '#5e554c', brick: true }
   ];
   const style = styles[seed % styles.length];
   const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -79,7 +79,7 @@ function createFacadeTextures(seed, band) {
       const wy = floorY + cellH * 0.2;
       const ww = cellW * 0.64;
       const wh = cellH * 0.52;
-      const lit = rnd() < 0.135;
+      const lit = rnd() < 0.38;
       const cold = rnd() < 0.32;
       const litColor = cold ? '#a9d9ff' : '#ffc47d';
       // إطار النافذة
@@ -330,7 +330,7 @@ class CityBuilder {
           map,
           emissiveMap: emissive,
           emissive: 0xffffff,
-          emissiveIntensity: 1.55,
+          emissiveIntensity: 2.4,
           roughness: 0.86,
           metalness: 0.12,
           envMapIntensity: 0.38

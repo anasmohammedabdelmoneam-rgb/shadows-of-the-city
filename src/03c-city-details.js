@@ -45,7 +45,8 @@ Object.assign(CityBuilder.prototype, {
           opacity: 0.92,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
-          side: THREE.DoubleSide,
+          // AAA: أحادية الوجه باتجاه الشارع حتى لا تنعكس الكتابة أبدًا
+          side: THREE.FrontSide,
           toneMapped: false
         })
       );
@@ -368,8 +369,8 @@ Object.assign(CityBuilder.prototype, {
       this.lampCandidates.push({
         position: new THREE.Vector3(hx, 5.2, hz),
         color: 0xffb46a,
-        intensity: 50,
-        distance: 25
+        intensity: 42,
+        distance: 26
       });
     });
 
@@ -390,7 +391,7 @@ Object.assign(CityBuilder.prototype, {
       size: 1.35,
       map: makeGlowTexture('rgba(255,220,170,1)', 'rgba(255,150,60,0)'),
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.16,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true
@@ -404,7 +405,7 @@ Object.assign(CityBuilder.prototype, {
       map: makeGlowTexture('rgba(255,205,140,.3)', 'rgba(255,145,50,0)'),
       color: 0xffb36a,
       transparent: true,
-      opacity: 0.1,
+      opacity: 0.09,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       toneMapped: false

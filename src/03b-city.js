@@ -30,10 +30,10 @@ function createFacadeTextures(seed, band) {
   const rows = band === 'low' ? 6 : band === 'mid' ? 10 : 16;
   const cols = 6;
   const styles = [
-    { base: '#3a4450', dark: '#232b34', slab: '#4a545e', brick: false },
-    { base: '#453a34', dark: '#2c2420', slab: '#574a42', brick: true },
-    { base: '#31424e', dark: '#1e2b34', slab: '#42525e', brick: false },
-    { base: '#4a4239', dark: '#2f2924', slab: '#5e554c', brick: true }
+    { base: '#46525e', dark: '#2b333c', slab: '#57626e', brick: false },
+    { base: '#54463d', dark: '#382e28', slab: '#66564b', brick: true },
+    { base: '#3d515f', dark: '#263540', slab: '#4e626f', brick: false },
+    { base: '#584e43', dark: '#3a332c', slab: '#6d6256', brick: true }
   ];
   const style = styles[seed % styles.length];
   const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -152,48 +152,153 @@ function createFacadeTextures(seed, band) {
   return { map, emissive };
 }
 
-function makeAsphaltTexture(seed = 3) {
-  const rnd = mulberry32(seed);
-  return makeCanvasTexture(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#0c1116';
-    ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 15000; i++) {
-      const v = Math.floor(15 + rnd() * 40);
-      ctx.fillStyle = `rgba(${v},${v + rnd() * 8},${v + rnd() * 12},${0.08 + rnd() * 0.22})`;
-      ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 3);
+// أسفلت PBR حقيقي الطابع: حقل ارتفاع واحد (ضجيج متعدد الطبقات قابل للبلاط) يُشتق منه
+// الألبيدو (بيتومين داكن محايد + حبيبات ركام مكشوفة)، الخشونة العالية الدقيقة الحبيبات،
+// خريطة النورمال (Sobel من الارتفاع)، والمعدنية صفر دائمًا كما في الأسفلت الحقيقي.
+function makeGroundPbrSet(seed = 11, size = 512, repeat = 44) {
+  const rnd = mulberry32(seed * 97 + 13);
+  const grids = new Map();
+  function noise(period, x, y) {
+    let grid = grids.get(period);
+    if (!grid) {
+      grid = new Float32Array(period * period);
+      for (let i = 0; i < grid.length; i++) grid[i] = rnd();
+      grids.set(period, grid);
     }
-    for (let i = 0; i < 30; i++) {
-      ctx.strokeStyle = `rgba(0,0,0,${0.1 + rnd() * 0.25})`;
-      ctx.lineWidth = 0.8 + rnd() * 2;
-      ctx.beginPath();
-      let x = rnd() * w;
-      let y = rnd() * h;
-      ctx.moveTo(x, y);
-      for (let j = 0; j < 4; j++) {
-        x += (rnd() - 0.5) * 90;
-        y += (rnd() - 0.5) * 90;
-        ctx.lineTo(x, y);
+    const gx = (x / size) * period;
+    const gy = (y / size) * period;
+    const x0 = Math.floor(gx);
+    const y0 = Math.floor(gy);
+    const fx = gx - x0;
+    const fy = gy - y0;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const w = period;
+    const v00 = grid[(y0 % w) * w + (x0 % w)];
+    const v10 = grid[(y0 % w) * w + ((x0 + 1) % w)];
+    const v01 = grid[((y0 + 1) % w) * w + (x0 % w)];
+    const v11 = grid[((y0 + 1) % w) * w + ((x0 + 1) % w)];
+    return (v00 * (1 - sx) + v10 * sx) * (1 - sy) + (v01 * (1 - sx) + v11 * sx) * sy;
+  }
+
+  const alb = document.createElement('canvas'); alb.width = alb.height = size;
+  const rgh = document.createElement('canvas'); rgh.width = rgh.height = size;
+  const nrm = document.createElement('canvas'); nrm.width = nrm.height = size;
+  const actx = alb.getContext('2d');
+  const rctx = rgh.getContext('2d');
+  const nctx = nrm.getContext('2d');
+  const aImg = actx.createImageData(size, size);
+  const rImg = rctx.createImageData(size, size);
+  const nImg = nctx.createImageData(size, size);
+  const height = new Float32Array(size * size);
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = y * size + x;
+      const n4 = noise(4, x, y);
+      const n16 = noise(16, x, y);
+      const n64 = noise(64, x, y);
+      const n256 = noise(256, x, y);
+      const h = n4 * 0.15 + n16 * 0.2 + n64 * 0.32 + n256 * 0.5 + rnd() * 0.16;
+      height[idx] = h;
+
+      // الألبيدو: بيتومين محايد داكن، ركام مكشوف أفتح في بقع دقيقة، كوارتز نادر لامع
+      const roll = rnd();
+      let r, g, b, rough;
+      if (roll < 0.16) {
+        const v = 118 + rnd() * 72;
+        if (rnd() < 0.18) { r = v * 1.06; g = v * 0.98; b = v * 0.84; }
+        else { r = v * 0.94; g = v * 0.98; b = v * 1.04; }
+        rough = 230 + rnd() * 24;
+      } else if (roll < 0.175) {
+        const v = 178 + rnd() * 40;
+        r = g = b = v;
+        rough = 205 + rnd() * 25;
+      } else {
+        const v = 44 + rnd() * 20 + n256 * 14;
+        r = v * 0.96; g = v; b = v * 1.06;
+        rough = 198 + rnd() * 40 - n4 * 10;
+        if (rnd() < 0.02) { r *= 0.5; g *= 0.5; b *= 0.5; }
       }
-      ctx.stroke();
+      const tone = 0.86 + n4 * 0.22 + n16 * 0.08;
+      const shade = 0.78 + clamp01(h) * 0.42;
+      const o = idx * 4;
+      aImg.data[o] = clamp01((r / 255) * tone * shade) * 255;
+      aImg.data[o + 1] = clamp01((g / 255) * tone * shade) * 255;
+      aImg.data[o + 2] = clamp01((b / 255) * tone * shade) * 255;
+      aImg.data[o + 3] = 255;
+      const rv = Math.max(0, Math.min(255, Math.round(rough)));
+      rImg.data[o] = rImg.data[o + 1] = rImg.data[o + 2] = rv;
+      rImg.data[o + 3] = 255;
     }
-    for (let i = 0; i < 18; i++) {
-      const x = rnd() * w;
-      const y = rnd() * h;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, rnd() * 40 + 12);
-      g.addColorStop(0, `rgba(30,50,60,${0.08 + rnd() * 0.12})`);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
+  }
+
+  // النورمال من الارتفاع بـ Sobel مع لفّ الحواف (بلاط سلس)
+  const strength = 2.4;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const xm = (x - 1 + size) % size;
+      const xp = (x + 1) % size;
+      const ym = (y - 1 + size) % size;
+      const yp = (y + 1) % size;
+      const dx = (height[y * size + xp] - height[y * size + xm]) * strength;
+      const dy = (height[yp * size + x] - height[ym * size + x]) * strength;
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+      const o = (y * size + x) * 4;
+      nImg.data[o] = (-dx * inv * 0.5 + 0.5) * 255;
+      nImg.data[o + 1] = (dy * inv * 0.5 + 0.5) * 255;
+      nImg.data[o + 2] = (inv * 0.5 + 0.5) * 255;
+      nImg.data[o + 3] = 255;
     }
-  });
+  }
+  actx.putImageData(aImg, 0, 0);
+  rctx.putImageData(rImg, 0, 0);
+  nctx.putImageData(nImg, 0, 0);
+
+  // شقوق شعرية داكنة رفيعة فوق الألبيدو فقط
+  for (let i = 0; i < 10; i++) {
+    actx.strokeStyle = 'rgba(8,9,10,.4)';
+    actx.lineWidth = 1;
+    actx.beginPath();
+    let cx = rnd() * size;
+    let cy = rnd() * size;
+    actx.moveTo(cx, cy);
+    for (let j = 0; j < 5; j++) {
+      cx += (rnd() - 0.5) * 70;
+      cy += (rnd() - 0.5) * 70;
+      actx.lineTo(cx, cy);
+    }
+    actx.stroke();
+  }
+
+  const mk = (cv, srgb) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeat, repeat);
+    t.anisotropy = 8;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const metal = document.createElement('canvas');
+  metal.width = metal.height = size;
+  const mctx = metal.getContext('2d');
+  mctx.fillStyle = '#000000';
+  mctx.fillRect(0, 0, size, size);
+  return {
+    map: mk(alb, true),
+    roughnessMap: mk(rgh, false),
+    metalnessMap: mk(metal, false),
+    normalMap: mk(nrm, false)
+  };
 }
 
 function makeSidewalkTexture() {
   return makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#252a2e';
+    ctx.fillStyle = '#3d4349';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 4000; i++) {
-      const v = randInt(20, 62);
+      const v = randInt(48, 108);
       ctx.fillStyle = `rgba(${v},${v},${v},${rand(0.05, 0.2)})`;
       ctx.fillRect(rand(0, w), rand(0, h), rand(1, 3), rand(1, 3));
     }
@@ -219,10 +324,10 @@ function makeSidewalkTexture() {
 
 function makeConcreteTexture() {
   return makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#0e1216';
+    ctx.fillStyle = '#434a51';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 5000; i++) {
-      const v = randInt(10, 40);
+      const v = randInt(52, 118);
       ctx.fillStyle = `rgba(${v},${v},${v + 3},${rand(0.08, 0.22)})`;
       ctx.fillRect(rand(0, w), rand(0, h), rand(1, 4), rand(1, 4));
     }
@@ -267,6 +372,7 @@ class CityBuilder {
   build() {
     this.createMaterials();
     this.createGround();
+    this.createReferenceStreet();
     this.createBlocks();
     this.decorateBuildings();
     this.createStreetFurniture();
@@ -282,41 +388,55 @@ class CityBuilder {
 
   createMaterials() {
     this.materials = {};
-    this.materials.asphaltMap = makeAsphaltTexture(11);
-    this.materials.asphaltMap.wrapS = THREE.RepeatWrapping;
-    this.materials.asphaltMap.wrapT = THREE.RepeatWrapping;
-    this.materials.asphaltMap.repeat.set(24, 24);
+    // أسفلت: مجموعة PBR خاصة به (تكرار 44 على طريق 310م ← حبيبات بمقياسaggregate حقيقي تقريبًا)
+    this.materials.asphaltPbr = makeGroundPbrSet(11, 512, 44);
     this.materials.asphalt = new THREE.MeshPhysicalMaterial({
-      color: 0x6f7b84,
-      map: this.materials.asphaltMap,
-      metalness: 0.22,
-      roughness: 0.5,
-      clearcoat: 0.55,
-      clearcoatRoughness: 0.36,
-      envMapIntensity: 0.8
+      color: 0xb9bfc6,
+      map: this.materials.asphaltPbr.map,
+      roughnessMap: this.materials.asphaltPbr.roughnessMap,
+      metalnessMap: this.materials.asphaltPbr.metalnessMap,
+      normalMap: this.materials.asphaltPbr.normalMap,
+      normalScale: new THREE.Vector2(0.65, 0.65),
+      metalness: 0,
+      roughness: 1,
+      clearcoat: 0.38,
+      clearcoatRoughness: 0.3,
+      envMapIntensity: 0.5
     });
 
+    // أرصفة: مجموعتها الخاصة بتكرار يوافق بلاطاتها
+    this.materials.walkPbr = makeGroundPbrSet(23, 512, 7);
     this.materials.sidewalkMap = makeSidewalkTexture();
     this.materials.sidewalk = new THREE.MeshStandardMaterial({
-      color: 0x7f868a,
+      color: 0xb4babe,
       map: this.materials.sidewalkMap,
-      metalness: 0.1,
-      roughness: 0.74,
-      envMapIntensity: 0.45
+      roughnessMap: this.materials.walkPbr.roughnessMap,
+      metalnessMap: this.materials.walkPbr.metalnessMap,
+      normalMap: this.materials.walkPbr.normalMap,
+      normalScale: new THREE.Vector2(0.4, 0.4),
+      metalness: 0,
+      roughness: 1,
+      envMapIntensity: 0.3
     });
 
+    // خرسانة: مجموعة ثالثة أنعم بتكرار أوسع
+    this.materials.concretePbr = makeGroundPbrSet(37, 512, 3);
     this.materials.concreteMap = makeConcreteTexture();
     this.materials.base = new THREE.MeshStandardMaterial({
-      color: 0x30343a,
+      color: 0x9aa1a7,
       map: this.materials.concreteMap,
-      roughness: 0.82,
-      metalness: 0.16,
-      envMapIntensity: 0.35
+      roughnessMap: this.materials.concretePbr.roughnessMap,
+      metalnessMap: this.materials.concretePbr.metalnessMap,
+      normalMap: this.materials.concretePbr.normalMap,
+      normalScale: new THREE.Vector2(0.3, 0.3),
+      roughness: 1,
+      metalness: 0.02,
+      envMapIntensity: 0.3
     });
     this.materials.roof = new THREE.MeshStandardMaterial({ color: 0x0a0d11, roughness: 0.94, metalness: 0.18 });
     this.materials.darkMetal = new THREE.MeshStandardMaterial({ color: 0x11171c, roughness: 0.55, metalness: 0.7, envMapIntensity: 0.5 });
     this.materials.rust = new THREE.MeshStandardMaterial({ color: 0x2d1b13, roughness: 0.88, metalness: 0.25 });
-    this.materials.glass = new THREE.MeshPhysicalMaterial({ color: 0x071219, roughness: 0.08, metalness: 0.7, clearcoat: 1, envMapIntensity: 1.2 });
+    this.materials.glass = new THREE.MeshPhysicalMaterial({ color: 0x071219, roughness: 0.08, metalness: 0.7, clearcoat: 1, envMapIntensity: 0.85 });
 
     this.facadeBands = { low: [], mid: [], tall: [] };
     const bands = [
@@ -330,24 +450,25 @@ class CityBuilder {
           map,
           emissiveMap: emissive,
           emissive: 0xffffff,
-          emissiveIntensity: 2.4,
-          roughness: 0.86,
-          metalness: 0.12,
-          envMapIntensity: 0.38
+          emissiveIntensity: 1.35,
+          roughness: 0.85,
+          metalness: 0.05,
+          envMapIntensity: 0.3
         });
         this.facadeBands[band].push(mat);
       }
     });
 
+    // الماء عازل كهربائي ناعم: معدنية صفر وخشونة منتظمة منخفضة = مرآة حقيقية للإنارة
     this.materials.puddle = new THREE.MeshPhysicalMaterial({
-      color: 0x081118,
-      metalness: 0.96,
+      color: 0x0d1620,
+      metalness: 0,
       roughness: 0.06,
       clearcoat: 1,
       clearcoatRoughness: 0.04,
       transparent: true,
-      opacity: 0.88,
-      envMapIntensity: 1.6,
+      opacity: 0.85,
+      envMapIntensity: 1.1,
       depthWrite: false
     });
   }
@@ -387,9 +508,9 @@ class CityBuilder {
     this.world.addBody(groundBody);
     this.groundBody = groundBody;
 
-    // خطوطوط رطبة عريضة تعكس الأضواء
+    // خطوط رطبة عريضة تعكس الأضواء (AAA: برك أكثر وأكبر كما في الصورة المرجعية)
     const puddleGeo = new THREE.CircleGeometry(1, 22);
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 85; i++) {
       const onVertical = chance(0.5);
       const line = choice(CITY_LINES);
       const along = rand(-118, 118);
@@ -402,11 +523,47 @@ class CityBuilder {
       puddle.rotation.x = -Math.PI / 2;
       puddle.rotation.z = rand(0, Math.PI * 2);
       puddle.position.set(x, 0.012 + i * 0.00002, z);
-      puddle.scale.set(rand(1.1, 3.6), rand(0.6, 1.9), 1);
+      puddle.scale.set(rand(1.8, 5.2), rand(1.0, 2.8), 1);
       puddle.receiveShadow = true;
       puddle.renderOrder = 1;
       this.scene.add(puddle);
       this.puddles.push(puddle);
+    }
+  }
+
+  // AAA: مقطع شارع البداية مطابق لمرجع الصورة المولّدة — برج داكن مركزي،
+  // برج مضيء يمينًا، نقطة مهمة سماوية، مع بقاء بقية المدينة كما هي.
+  createReferenceStreet() {
+    const startZ = 116;
+    const brightMat = this.facadeBands.tall[0].clone();
+    brightMat.emissiveIntensity = 1.35;
+    brightMat.roughnessMap = this.materials.asphaltPbr.roughnessMap;
+    brightMat.metalnessMap = this.materials.asphaltPbr.metalnessMap;
+    brightMat.normalMap = this.materials.asphaltPbr.normalMap;
+    brightMat.normalScale = new THREE.Vector2(0.3, 0.3);
+    this.facadeBands.tall.unshift(brightMat);
+    const centerTower = this.addBuilding(-2, startZ - 78, 17, 14, 42, { buildings: [] });
+    if (centerTower && centerTower.mesh) centerTower.mesh.material = brightMat;
+    const rightTower = this.addBuilding(26, startZ - 92, 15, 14, 48, { buildings: [] });
+    if (rightTower && rightTower.mesh) rightTower.mesh.material = brightMat;
+    const leftTower = this.addBuilding(-30, startZ - 104, 13, 12, 30, { buildings: [] });
+    this.referenceBuildings = [centerTower, rightTower, leftTower];
+
+    // برك انعكاس إضافية على مقطع البداية
+    const trail = [
+      [0, 104, 5.5, 2.6], [-4, 94, 4.2, 2.0], [5, 84, 4.8, 2.2],
+      [-3, 74, 3.6, 1.8], [4, 64, 4.4, 2.0], [0, 54, 3.2, 1.6]
+    ];
+    for (const [x, z, sx, sz] of trail) {
+      const p = new THREE.Mesh(new THREE.CircleGeometry(1, 26), this.materials.puddle);
+      p.rotation.x = -Math.PI / 2;
+      p.rotation.z = rand(0, Math.PI * 2);
+      p.position.set(x, 0.02, z);
+      p.scale.set(sx, sz, 1);
+      p.receiveShadow = true;
+      p.renderOrder = 2;
+      this.scene.add(p);
+      this.puddles.push(p);
     }
   }
 

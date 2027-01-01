@@ -43,19 +43,44 @@ class EffectsSystem {
   }
 
   muzzleSmoke(position) {
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: this.glow,
-      color: 0x9aa6ad,
-      transparent: true,
-      opacity: 0.16,
-      depthWrite: false
+    // AAA: سحابة دخان فوهة من جسيمات متعددة تتمدد وتتلاشى
+    const count = 7;
+    const positions = new Float32Array(count * 3);
+    const velocities = [];
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = position.x + rand(-0.05, 0.05);
+      positions[i * 3 + 1] = position.y + rand(-0.03, 0.08);
+      positions[i * 3 + 2] = position.z + rand(-0.05, 0.05);
+      velocities.push(new THREE.Vector3(rand(-0.25, 0.45), rand(0.25, 0.65), rand(-0.25, 0.25)));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0xb9c4cb, size: 0.16, map: this.glow, transparent: true, opacity: 0.32, depthWrite: false
+    });
+    const pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    this.add(pts, 0.85, (t, dt) => {
+      const arr = geo.attributes.position.array;
+      for (let i = 0; i < count; i++) {
+        arr[i * 3] += velocities[i].x * dt;
+        arr[i * 3 + 1] += velocities[i].y * dt;
+        arr[i * 3 + 2] += velocities[i].z * dt;
+      }
+      geo.attributes.position.needsUpdate = true;
+      mat.opacity = (1 - t) * 0.32;
+      mat.size = 0.16 + t * 0.55;
+    });
+    // وميض فوهة سريع إضافي
+    const flash = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: this.glowWarm, color: 0xffd9a0, transparent: true, opacity: 0.9,
+      depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
     }));
-    sprite.position.copy(position);
-    sprite.scale.set(0.35, 0.35, 1);
-    this.add(sprite, 0.4, (t) => {
-      sprite.material.opacity = (1 - t) * 0.16;
-      sprite.scale.setScalar(0.35 + t * 0.8);
-      sprite.position.y += 0.006;
+    flash.position.copy(position);
+    flash.scale.set(0.4, 0.4, 1);
+    this.add(flash, 0.09, (t) => {
+      flash.material.opacity = (1 - t) * 0.9;
+      flash.scale.setScalar(0.4 + t * 0.5);
     });
   }
 
@@ -74,10 +99,10 @@ class EffectsSystem {
       flash.material.opacity = 1 - t;
       flash.scale.setScalar(0.32 + t * 0.25);
     });
-    this.sparks(point, color, 7, 0.9);
+    this.sparks(point, color, 16, 1.3);
   }
 
-  sparks(point, color = 0xffc47a, count = 7, spread = 1) {
+  sparks(point, color = 0xffc47a, count = 16, spread = 1.3) {
     const positions = new Float32Array(count * 3);
     const velocities = [];
     for (let i = 0; i < count; i++) {

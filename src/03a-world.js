@@ -23,6 +23,7 @@ function applyUiQuality(quality) {
 
 function applyCalmMode() {
   if (document.body) document.body.dataset.calm = SETTINGS.calmMode ? 'true' : 'false';
+  if (typeof GAME !== 'undefined' && GAME.particles) GAME.particles.setEnabled(!SETTINGS.calmMode);
 }
 
 function streetLightCountForQuality(quality) {
@@ -70,7 +71,8 @@ function createRenderer() {
   renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = SETTINGS.quality === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  // سطوع متوازن بين القديمة والحالية: تعريض أقل حتى لا تنفجر الإنارة الدافئة بيضاء
+  renderer.toneMappingExposure = 0.82;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   return renderer;
 }
@@ -78,8 +80,8 @@ function createRenderer() {
 /* ------------------------------- السماء والقمر ------------------------------- */
 function buildEnvironment(scene, renderer) {
   scene.background = new THREE.Color(0x02040a);
-  // ضباب أخف من السابق (0.0145 كان يحجب المباني كليًا على مسافات المدينة)
-  scene.fog = new THREE.FogExp2(0x0a1620, 0.0062);
+  // AAA: ضباب سينمائي أخف من النسخة الأساسية حتى تبقى المباني مقروءة
+  scene.fog = new THREE.FogExp2(0x0b1620, 0.0072);
 
   // بيئة انعكاسات PBR: سماء ليلية مع توهج مدينة عند الأفق
   const envCanvas = document.createElement('canvas');
@@ -249,7 +251,7 @@ function buildEnvironment(scene, renderer) {
   moonDisc.scale.set(24, 24, 1);
   scene.add(moonDisc);
 
-  const moonLight = new THREE.DirectionalLight(0x9fb9e3, 1.9);
+  const moonLight = new THREE.DirectionalLight(0x9fb9e3, 1.12);
   moonLight.position.copy(moonDir.clone().multiplyScalar(130));
   moonLight.castShadow = SETTINGS.quality !== 'low';
   moonLight.shadow.mapSize.set(SETTINGS.quality === 'high' ? 2048 : 1024, SETTINGS.quality === 'high' ? 2048 : 1024);
@@ -266,11 +268,11 @@ function buildEnvironment(scene, renderer) {
   moonLight.target = moonTarget;
   scene.add(moonLight);
 
-  const fill = new THREE.DirectionalLight(0x3a5f86, 0.34);
+  const fill = new THREE.DirectionalLight(0x3a5f86, 0.15);
   fill.position.set(60, 40, 70);
   scene.add(fill);
 
-  const hemi = new THREE.HemisphereLight(0x3d5f88, 0x0a0d14, 0.72);
+  const hemi = new THREE.HemisphereLight(0x3d5f88, 0x0a0d14, 0.4);
   scene.add(hemi);
 
   GAME.sky = sky;
@@ -398,6 +400,74 @@ function poolAuxiliaryPointLights() {
 }
 
 /* ------------------------------- ما بعد المعالجة ------------------------------- */
+// تمرير سينمائي أخير (بعد OutputPass، أي على ألوان الشاشة): تدرّج لوني بارد/دافئ،
+// منحنى تباين خفيف، فينيت حول الحواف، حبيبات فيلم، وانحراف لوني نابض عند الإصابة.
+const CinematicGradeShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uTime: { value: 0 },
+    uRes: { value: new THREE.Vector2(1, 1) },
+    uGrain: { value: 0.03 },
+    uVignette: { value: 0.3 },
+    uAberration: { value: 0.004 },
+    uHurt: { value: 0 }
+  },
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse;
+    uniform float uTime, uGrain, uVignette, uAberration, uHurt;
+    uniform vec2 uRes;
+    varying vec2 vUv;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+    void main() {
+      vec2 uv = vUv;
+      vec2 centered = uv - 0.5;
+      float dist = length(centered);
+      float ca = uAberration * (0.35 + dist * 1.8) + uHurt * 0.006 * dist;
+      vec2 off = centered * ca;
+      vec3 col;
+      col.r = texture2D(tDiffuse, uv + off).r;
+      col.g = texture2D(tDiffuse, uv).g;
+      col.b = texture2D(tDiffuse, uv - off).b;
+      float luma = dot(col, vec3(0.299, 0.587, 0.114));
+      // تدرّج مقسوم: ظلال مزرقّة باردة وإضاءات دافئة خفيفة
+      col *= mix(vec3(0.94, 1.03, 1.10), vec3(1.05, 1.0, 0.93), smoothstep(0.05, 0.85, luma));
+      // منحنى S خفيف للتباين السينمائي
+      vec3 soft = col * col * (3.0 - 2.0 * col);
+      col = mix(col, soft, 0.16);
+      // نبضة إصابة: صبغة حمراء عند الحواف تتلاشى مع hurtFlash
+      col = mix(col, col * vec3(1.25, 0.72, 0.68), uHurt * smoothstep(0.25, 0.75, dist) * 0.7);
+      // فينيت
+      float vig = smoothstep(1.05, 0.35, dist * 1.35);
+      col *= mix(1.0 - uVignette, 1.0, vig);
+      // حبيبات فيلم أقوى في الظلال
+      if (uGrain > 0.0001) {
+        float g = hash(uv * uRes * 0.5 + fract(uTime) * 371.0) - 0.5;
+        col += g * uGrain * (0.35 + 0.65 * (1.0 - luma));
+      }
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  `
+};
+
+// يُستدعى كل إطار قبل رسم الكومبوزر: وقت الحبيبات ونبضة الإصابة ووضع التهدئة
+function updatePostProcessing(dt) {
+  const grade = GAME.gradePass;
+  if (!grade) return;
+  GAME.postTime = (GAME.postTime || 0) + (dt || 0);
+  const u = grade.uniforms;
+  u.uTime.value = GAME.postTime;
+  const hurt = GAME.player && GAME.player.hurtFlash ? Math.max(0, GAME.player.hurtFlash) : 0;
+  u.uHurt.value = SETTINGS.calmMode ? hurt * 0.35 : hurt;
+  u.uGrain.value = SETTINGS.calmMode ? 0 : (grade.grainBase ?? 0.03);
+}
+
 function setupPostProcessing() {
   const renderer = GAME.renderer;
   const scene = GAME.scene;
@@ -414,6 +484,8 @@ function setupPostProcessing() {
   if (SETTINGS.quality === 'low') {
     GAME.composer = null;
     GAME.bloomPass = null;
+    GAME.gradePass = null;
+    GAME.fxaaPass = null;
     GAME.ssaoPass = null;
     return;
   }
@@ -429,7 +501,9 @@ function setupPostProcessing() {
   composer.addPass(new RenderPass(scene, camera));
   GAME.ssaoPass = null;
 
-  const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.46, 0.55, 0.9);
+  // بلوم متوازن: توهج خفيف حول المصابيح فقط دون بياض منفجر
+  const bloomStrength = SETTINGS.quality === 'high' ? 0.28 : 0.22;
+  const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), bloomStrength, 0.35, 0.92);
   if (SETTINGS.quality === 'balanced') {
     // بلوم بنصف تقريباً من الدقة: نفس التوهج بتكلفة تعبئة أقل بكثير
     const bloomSetSize = bloom.setSize.bind(bloom);
@@ -442,6 +516,25 @@ function setupPostProcessing() {
   GAME.bloomPass = bloom;
 
   composer.addPass(new OutputPass());
+
+  // تنعيم الحواف FXAA بعد التحويل لفضاء الشاشة (رخيص وآمن على كل التعريفات)
+  const pr = renderer.getPixelRatio();
+  const fxaa = new ShaderPass(FXAAShader);
+  fxaa.uniforms.resolution.value.set(1 / (w * pr), 1 / (h * pr));
+  composer.addPass(fxaa);
+  GAME.fxaaPass = fxaa;
+
+  // التمرير السينمائي الأخير: تدرّج لوني + فينيت + حبيبات + انحراف لوني
+  const grade = new ShaderPass(CinematicGradeShader);
+  const isHigh = SETTINGS.quality === 'high';
+  grade.uniforms.uRes.value.set(w * pr, h * pr);
+  grade.uniforms.uVignette.value = isHigh ? 0.3 : 0.26;
+  grade.uniforms.uAberration.value = isHigh ? 0.004 : 0.0025;
+  grade.grainBase = isHigh ? 0.032 : 0.02;
+  grade.uniforms.uGrain.value = SETTINGS.calmMode ? 0 : grade.grainBase;
+  composer.addPass(grade);
+  GAME.gradePass = grade;
+
   GAME.composer = composer;
 }
 
@@ -453,13 +546,150 @@ function resizeRenderer() {
   if (GAME.composer) {
     GAME.composer.setSize(window.innerWidth, window.innerHeight);
   }
+  // ShaderPass لا يحدّث دقة FXAA تلقائيًا — نضبطها ودقة الحبيبات يدويًا
+  const pr = GAME.renderer.getPixelRatio();
+  if (GAME.fxaaPass) {
+    GAME.fxaaPass.uniforms.resolution.value.set(
+      1 / (window.innerWidth * pr), 1 / (window.innerHeight * pr));
+  }
+  if (GAME.gradePass) {
+    GAME.gradePass.uniforms.uRes.value.set(window.innerWidth * pr, window.innerHeight * pr);
+  }
 }
 
 /* ------------------------------- الطقس: مطر، برق، بخار ------------------------------- */
+/* ------------------------------- نظام الجسيمات AAA -------------------------------
+   مطر حجمي + ضباب أرضي متحرك + غبار عائم مضيء — محدّث كل إطار حول اللاعب. */
+class ParticleSystem {
+  constructor(scene) {
+    this.scene = scene;
+    this.enabled = !SETTINGS.calmMode;
+    this.buildRain();
+    this.buildGroundFog();
+    this.buildDust();
+  }
+
+  buildRain() {
+    const count = SETTINGS.quality === 'low' ? 1600 : SETTINGS.quality === 'high' ? 5200 : 3400;
+    this.rainCount = count;
+    this.rainVel = new Float32Array(count);
+    this.rainPos = new Float32Array(count * 3);
+    this.rainSpeeds = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      this.rainPos[i * 3] = rand(-36, 36);
+      this.rainPos[i * 3 + 1] = rand(0, 34);
+      this.rainPos[i * 3 + 2] = rand(-36, 36);
+      this.rainSpeeds[i] = rand(17, 27);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(this.rainPos, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0xa9c6dc, size: 0.09, map: makeGlowTexture('rgba(200,230,255,1)', 'rgba(120,180,230,0)'),
+      transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+    });
+    this.rainPts = new THREE.Points(geo, mat);
+    this.rainPts.frustumCulled = false;
+    this.rainPts.renderOrder = 4;
+    this.scene.add(this.rainPts);
+  }
+
+  buildGroundFog() {
+    const count = SETTINGS.quality === 'low' ? 40 : SETTINGS.quality === 'high' ? 130 : 85;
+    this.fogCount = count;
+    this.fogSprites = [];
+    const tex = makeSmokeTexture();
+    for (let i = 0; i < count; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: tex, color: 0x51687c, transparent: true, opacity: 0,
+        depthWrite: false, rotation: rand(0, Math.PI * 2)
+      });
+      const s = new THREE.Sprite(mat);
+      s.position.set(rand(-30, 30), rand(0.25, 1.1), rand(-30, 30));
+      const sc = rand(3.5, 9);
+      s.scale.set(sc, sc * 0.38, 1);
+      s.userData = { ox: s.position.x, oz: s.position.z, ph: rand(0, Math.PI * 2), sp: rand(0.25, 0.7), baseO: rand(0.012, 0.038) };
+      this.scene.add(s);
+      this.fogSprites.push(s);
+    }
+  }
+
+  buildDust() {
+    const count = SETTINGS.quality === 'low' ? 220 : SETTINGS.quality === 'high' ? 700 : 420;
+    this.dustCount = count;
+    this.dustPos = new Float32Array(count * 3);
+    this.dustPhase = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      this.dustPos[i * 3] = rand(-26, 26);
+      this.dustPos[i * 3 + 1] = rand(0.3, 7);
+      this.dustPos[i * 3 + 2] = rand(-26, 26);
+      this.dustPhase[i] = rand(0, Math.PI * 2);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(this.dustPos, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0xffd9a0, size: 0.07, map: makeGlowTexture('rgba(255,225,180,1)', 'rgba(255,180,90,0)'),
+      transparent: true, opacity: 0.17, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+    });
+    this.dustPts = new THREE.Points(geo, mat);
+    this.dustPts.frustumCulled = false;
+    this.dustPts.renderOrder = 4;
+    this.scene.add(this.dustPts);
+  }
+
+  setEnabled(on) {
+    this.enabled = !!on;
+    if (this.rainPts) this.rainPts.visible = on;
+    if (this.dustPts) this.dustPts.visible = on;
+    for (const s of this.fogSprites || []) s.visible = on;
+  }
+
+  update(dt, playerPos, time) {
+    if (!this.enabled || this.rainPts.visible === false && this.dustPts.visible === false) {
+      // still allow enabling check below when toggled on externally
+      if (!this.enabled) return;
+    }
+    // المطر حول اللاعب
+    if (this.rainPts && this.rainPts.visible) {
+      const p = this.rainPos;
+      for (let i = 0; i < this.rainCount; i++) {
+        let y = p[i * 3 + 1] - this.rainSpeeds[i] * dt;
+        let x = p[i * 3] + 1.9 * dt;
+        if (y < 0) { y = rand(22, 34); x = rand(-36, 36); p[i * 3 + 2] = rand(-36, 36); }
+        if (x > 37) x -= 74;
+        p[i * 3] = x; p[i * 3 + 1] = y;
+      }
+      this.rainPts.position.set(playerPos.x, 0, playerPos.z);
+      this.rainPts.geometry.attributes.position.needsUpdate = true;
+    }
+    // ضباب أرضي منزلق
+    for (const s of this.fogSprites || []) {
+      if (!s.visible) continue;
+      const u = s.userData;
+      const drift = time * u.sp + u.ph;
+      s.position.set(playerPos.x + Math.sin(drift) * 22 + Math.cos(u.ph) * 8, 0.45 + Math.sin(time * 0.4 + u.ph) * 0.22, playerPos.z + Math.cos(drift * 0.8) * 22 + Math.sin(u.ph) * 8);
+      s.material.opacity = u.baseO * (0.65 + 0.35 * Math.sin(time * 0.5 + u.ph * 2));
+      s.material.rotation += dt * 0.02;
+    }
+    // غبار عائم مضيء
+    if (this.dustPts && this.dustPts.visible) {
+      const p = this.dustPos;
+      for (let i = 0; i < this.dustCount; i++) {
+        p[i * 3] += Math.sin(time * 0.6 + this.dustPhase[i]) * dt * 0.7;
+        p[i * 3 + 1] += Math.cos(time * 0.4 + this.dustPhase[i] * 1.7) * dt * 0.25;
+        p[i * 3 + 2] += Math.cos(time * 0.5 + this.dustPhase[i]) * dt * 0.7;
+        if (p[i * 3 + 1] < 0.25) p[i * 3 + 1] = 0.4;
+        if (p[i * 3 + 1] > 7.5) p[i * 3 + 1] = 7;
+      }
+      this.dustPts.position.set(playerPos.x, 0, playerPos.z);
+      this.dustPts.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+}
+
 class WeatherSystem {
   constructor(scene) {
     this.scene = scene;
-    this.count = SETTINGS.quality === 'low' ? 420 : SETTINGS.quality === 'high' ? 1200 : 700;
+    this.count = SETTINGS.quality === 'low' ? 700 : SETTINGS.quality === 'high' ? 2000 : 1200;
     this.drops = [];
     this.flash = 0;
     this.timer = rand(12, 28);
@@ -535,7 +765,7 @@ class WeatherSystem {
     if (SETTINGS.calmMode) this.flash = Math.min(this.flash, 0.16);
     if (this.flash < 0.003) this.flash = 0;
     if (GAME.skyUniforms) GAME.skyUniforms.uFlash.value = this.flash * 0.9;
-    if (GAME.moonLight) GAME.moonLight.intensity = 1.15 + this.flash * (SETTINGS.calmMode ? 0.5 : 3.2);
+    if (GAME.moonLight) GAME.moonLight.intensity = 1.35 + this.flash * (SETTINGS.calmMode ? 0.4 : 2.4);
     if (GAME.skyUniforms) GAME.skyUniforms.uTime.value = time;
     this.lightningEl.style.opacity = String(this.flash * (SETTINGS.calmMode ? 0.08 : 0.6));
 
@@ -559,6 +789,12 @@ class WeatherSystem {
       p[idx + 3] = d.x + 0.06; p[idx + 4] = d.y - d.len; p[idx + 5] = d.z;
     }
     this.rain.geometry.attributes.position.needsUpdate = true;
+
+    // نظام الجسيمات AAA: مطر حجمي + ضباب أرضي + غبار مضيء حول اللاعب
+    if (GAME.particles) {
+      GAME.particles.setEnabled(!SETTINGS.calmMode);
+      GAME.particles.update(dt, playerPos, time);
+    }
 
     for (const s of this.steam) {
       s.phase += dt * 0.55;

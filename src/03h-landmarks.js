@@ -256,7 +256,8 @@ Object.assign(CityBuilder.prototype, {
       map: signTex,
       transparent: true,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      // AAA: أحادية الوجه باتجاه الخارج — النص لا ينعكس أبدًا عند رؤيته من الداخل
+      side: THREE.FrontSide,
       toneMapped: false
     });
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 1.9), signMat);
@@ -271,7 +272,7 @@ Object.assign(CityBuilder.prototype, {
       glow: def.accent
     });
     const subSign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.52), new THREE.MeshBasicMaterial({
-      map: subTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, opacity: 0.8
+      map: subTex, transparent: true, depthWrite: false, side: THREE.FrontSide, toneMapped: false, opacity: 0.8
     }));
     subSign.position.set(0, 5.25, D / 2 + 0.73);
     group.add(subSign);
@@ -522,7 +523,8 @@ Object.assign(CityBuilder.prototype, {
       toneMapped: false
     }));
     sealLabel.position.set(0, 3.1, -5.1);
-    sealLabel.rotation.y = 0;
+    // مواجهة مدخل الموقع (الجنوب) دائمًا حتى لا يظهر النص مقلوبًا من الخلف
+    sealLabel.rotation.y = Math.PI;
     group.add(sealLabel);
 
     /* ------------------------------ بيانات الموقع ------------------------------ */

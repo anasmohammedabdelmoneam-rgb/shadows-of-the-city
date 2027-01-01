@@ -792,7 +792,7 @@ body.cinema .cinema-top,body.cinema .cinema-bottom{height:38px}
   .start-footer{padding-top:8px}
 }
 
-/* Built 2026-12-31T14:34:25.573Z — 29 source modules */
+/* Built 2027-01-01T22:26:23.530Z — 29 source modules */
 </style>
 <script type="importmap">
 {
@@ -1304,6 +1304,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ------------------------------- أدوات مساعدة ------------------------------- */
@@ -1647,6 +1649,9 @@ const GAME = {
   camera: null,
   composer: null,
   bloomPass: null,
+  gradePass: null,
+  fxaaPass: null,
+  postTime: 0,
   ssaoPass: null,
   clock: null,
   physics: null,
@@ -3420,6 +3425,7 @@ function applyUiQuality(quality) {
 
 function applyCalmMode() {
   if (document.body) document.body.dataset.calm = SETTINGS.calmMode ? 'true' : 'false';
+  if (typeof GAME !== 'undefined' && GAME.particles) GAME.particles.setEnabled(!SETTINGS.calmMode);
 }
 
 function streetLightCountForQuality(quality) {
@@ -3467,7 +3473,8 @@ function createRenderer() {
   renderer.shadowMap.needsUpdate = true;
   renderer.shadowMap.type = SETTINGS.quality === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  // سطوع متوازن بين القديمة والحالية: تعريض أقل حتى لا تنفجر الإنارة الدافئة بيضاء
+  renderer.toneMappingExposure = 0.82;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   return renderer;
 }
@@ -3475,8 +3482,8 @@ function createRenderer() {
 /* ------------------------------- السماء والقمر ------------------------------- */
 function buildEnvironment(scene, renderer) {
   scene.background = new THREE.Color(0x02040a);
-  // ضباب أخف من السابق (0.0145 كان يحجب المباني كليًا على مسافات المدينة)
-  scene.fog = new THREE.FogExp2(0x0a1620, 0.0062);
+  // AAA: ضباب سينمائي أخف من النسخة الأساسية حتى تبقى المباني مقروءة
+  scene.fog = new THREE.FogExp2(0x0b1620, 0.0072);
 
   // بيئة انعكاسات PBR: سماء ليلية مع توهج مدينة عند الأفق
   const envCanvas = document.createElement('canvas');
@@ -3646,7 +3653,7 @@ function buildEnvironment(scene, renderer) {
   moonDisc.scale.set(24, 24, 1);
   scene.add(moonDisc);
 
-  const moonLight = new THREE.DirectionalLight(0x9fb9e3, 1.9);
+  const moonLight = new THREE.DirectionalLight(0x9fb9e3, 1.12);
   moonLight.position.copy(moonDir.clone().multiplyScalar(130));
   moonLight.castShadow = SETTINGS.quality !== 'low';
   moonLight.shadow.mapSize.set(SETTINGS.quality === 'high' ? 2048 : 1024, SETTINGS.quality === 'high' ? 2048 : 1024);
@@ -3663,11 +3670,11 @@ function buildEnvironment(scene, renderer) {
   moonLight.target = moonTarget;
   scene.add(moonLight);
 
-  const fill = new THREE.DirectionalLight(0x3a5f86, 0.34);
+  const fill = new THREE.DirectionalLight(0x3a5f86, 0.15);
   fill.position.set(60, 40, 70);
   scene.add(fill);
 
-  const hemi = new THREE.HemisphereLight(0x3d5f88, 0x0a0d14, 0.72);
+  const hemi = new THREE.HemisphereLight(0x3d5f88, 0x0a0d14, 0.4);
   scene.add(hemi);
 
   GAME.sky = sky;
@@ -3795,6 +3802,74 @@ function poolAuxiliaryPointLights() {
 }
 
 /* ------------------------------- ما بعد المعالجة ------------------------------- */
+// تمرير سينمائي أخير (بعد OutputPass، أي على ألوان الشاشة): تدرّج لوني بارد/دافئ،
+// منحنى تباين خفيف، فينيت حول الحواف، حبيبات فيلم، وانحراف لوني نابض عند الإصابة.
+const CinematicGradeShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uTime: { value: 0 },
+    uRes: { value: new THREE.Vector2(1, 1) },
+    uGrain: { value: 0.03 },
+    uVignette: { value: 0.3 },
+    uAberration: { value: 0.004 },
+    uHurt: { value: 0 }
+  },
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse;
+    uniform float uTime, uGrain, uVignette, uAberration, uHurt;
+    uniform vec2 uRes;
+    varying vec2 vUv;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+    void main() {
+      vec2 uv = vUv;
+      vec2 centered = uv - 0.5;
+      float dist = length(centered);
+      float ca = uAberration * (0.35 + dist * 1.8) + uHurt * 0.006 * dist;
+      vec2 off = centered * ca;
+      vec3 col;
+      col.r = texture2D(tDiffuse, uv + off).r;
+      col.g = texture2D(tDiffuse, uv).g;
+      col.b = texture2D(tDiffuse, uv - off).b;
+      float luma = dot(col, vec3(0.299, 0.587, 0.114));
+      // تدرّج مقسوم: ظلال مزرقّة باردة وإضاءات دافئة خفيفة
+      col *= mix(vec3(0.94, 1.03, 1.10), vec3(1.05, 1.0, 0.93), smoothstep(0.05, 0.85, luma));
+      // منحنى S خفيف للتباين السينمائي
+      vec3 soft = col * col * (3.0 - 2.0 * col);
+      col = mix(col, soft, 0.16);
+      // نبضة إصابة: صبغة حمراء عند الحواف تتلاشى مع hurtFlash
+      col = mix(col, col * vec3(1.25, 0.72, 0.68), uHurt * smoothstep(0.25, 0.75, dist) * 0.7);
+      // فينيت
+      float vig = smoothstep(1.05, 0.35, dist * 1.35);
+      col *= mix(1.0 - uVignette, 1.0, vig);
+      // حبيبات فيلم أقوى في الظلال
+      if (uGrain > 0.0001) {
+        float g = hash(uv * uRes * 0.5 + fract(uTime) * 371.0) - 0.5;
+        col += g * uGrain * (0.35 + 0.65 * (1.0 - luma));
+      }
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  `
+};
+
+// يُستدعى كل إطار قبل رسم الكومبوزر: وقت الحبيبات ونبضة الإصابة ووضع التهدئة
+function updatePostProcessing(dt) {
+  const grade = GAME.gradePass;
+  if (!grade) return;
+  GAME.postTime = (GAME.postTime || 0) + (dt || 0);
+  const u = grade.uniforms;
+  u.uTime.value = GAME.postTime;
+  const hurt = GAME.player && GAME.player.hurtFlash ? Math.max(0, GAME.player.hurtFlash) : 0;
+  u.uHurt.value = SETTINGS.calmMode ? hurt * 0.35 : hurt;
+  u.uGrain.value = SETTINGS.calmMode ? 0 : (grade.grainBase ?? 0.03);
+}
+
 function setupPostProcessing() {
   const renderer = GAME.renderer;
   const scene = GAME.scene;
@@ -3811,6 +3886,8 @@ function setupPostProcessing() {
   if (SETTINGS.quality === 'low') {
     GAME.composer = null;
     GAME.bloomPass = null;
+    GAME.gradePass = null;
+    GAME.fxaaPass = null;
     GAME.ssaoPass = null;
     return;
   }
@@ -3826,7 +3903,9 @@ function setupPostProcessing() {
   composer.addPass(new RenderPass(scene, camera));
   GAME.ssaoPass = null;
 
-  const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), 0.46, 0.55, 0.9);
+  // بلوم متوازن: توهج خفيف حول المصابيح فقط دون بياض منفجر
+  const bloomStrength = SETTINGS.quality === 'high' ? 0.28 : 0.22;
+  const bloom = new UnrealBloomPass(new THREE.Vector2(w, h), bloomStrength, 0.35, 0.92);
   if (SETTINGS.quality === 'balanced') {
     // بلوم بنصف تقريباً من الدقة: نفس التوهج بتكلفة تعبئة أقل بكثير
     const bloomSetSize = bloom.setSize.bind(bloom);
@@ -3839,6 +3918,25 @@ function setupPostProcessing() {
   GAME.bloomPass = bloom;
 
   composer.addPass(new OutputPass());
+
+  // تنعيم الحواف FXAA بعد التحويل لفضاء الشاشة (رخيص وآمن على كل التعريفات)
+  const pr = renderer.getPixelRatio();
+  const fxaa = new ShaderPass(FXAAShader);
+  fxaa.uniforms.resolution.value.set(1 / (w * pr), 1 / (h * pr));
+  composer.addPass(fxaa);
+  GAME.fxaaPass = fxaa;
+
+  // التمرير السينمائي الأخير: تدرّج لوني + فينيت + حبيبات + انحراف لوني
+  const grade = new ShaderPass(CinematicGradeShader);
+  const isHigh = SETTINGS.quality === 'high';
+  grade.uniforms.uRes.value.set(w * pr, h * pr);
+  grade.uniforms.uVignette.value = isHigh ? 0.3 : 0.26;
+  grade.uniforms.uAberration.value = isHigh ? 0.004 : 0.0025;
+  grade.grainBase = isHigh ? 0.032 : 0.02;
+  grade.uniforms.uGrain.value = SETTINGS.calmMode ? 0 : grade.grainBase;
+  composer.addPass(grade);
+  GAME.gradePass = grade;
+
   GAME.composer = composer;
 }
 
@@ -3850,13 +3948,150 @@ function resizeRenderer() {
   if (GAME.composer) {
     GAME.composer.setSize(window.innerWidth, window.innerHeight);
   }
+  // ShaderPass لا يحدّث دقة FXAA تلقائيًا — نضبطها ودقة الحبيبات يدويًا
+  const pr = GAME.renderer.getPixelRatio();
+  if (GAME.fxaaPass) {
+    GAME.fxaaPass.uniforms.resolution.value.set(
+      1 / (window.innerWidth * pr), 1 / (window.innerHeight * pr));
+  }
+  if (GAME.gradePass) {
+    GAME.gradePass.uniforms.uRes.value.set(window.innerWidth * pr, window.innerHeight * pr);
+  }
 }
 
 /* ------------------------------- الطقس: مطر، برق، بخار ------------------------------- */
+/* ------------------------------- نظام الجسيمات AAA -------------------------------
+   مطر حجمي + ضباب أرضي متحرك + غبار عائم مضيء — محدّث كل إطار حول اللاعب. */
+class ParticleSystem {
+  constructor(scene) {
+    this.scene = scene;
+    this.enabled = !SETTINGS.calmMode;
+    this.buildRain();
+    this.buildGroundFog();
+    this.buildDust();
+  }
+
+  buildRain() {
+    const count = SETTINGS.quality === 'low' ? 1600 : SETTINGS.quality === 'high' ? 5200 : 3400;
+    this.rainCount = count;
+    this.rainVel = new Float32Array(count);
+    this.rainPos = new Float32Array(count * 3);
+    this.rainSpeeds = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      this.rainPos[i * 3] = rand(-36, 36);
+      this.rainPos[i * 3 + 1] = rand(0, 34);
+      this.rainPos[i * 3 + 2] = rand(-36, 36);
+      this.rainSpeeds[i] = rand(17, 27);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(this.rainPos, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0xa9c6dc, size: 0.09, map: makeGlowTexture('rgba(200,230,255,1)', 'rgba(120,180,230,0)'),
+      transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+    });
+    this.rainPts = new THREE.Points(geo, mat);
+    this.rainPts.frustumCulled = false;
+    this.rainPts.renderOrder = 4;
+    this.scene.add(this.rainPts);
+  }
+
+  buildGroundFog() {
+    const count = SETTINGS.quality === 'low' ? 40 : SETTINGS.quality === 'high' ? 130 : 85;
+    this.fogCount = count;
+    this.fogSprites = [];
+    const tex = makeSmokeTexture();
+    for (let i = 0; i < count; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: tex, color: 0x51687c, transparent: true, opacity: 0,
+        depthWrite: false, rotation: rand(0, Math.PI * 2)
+      });
+      const s = new THREE.Sprite(mat);
+      s.position.set(rand(-30, 30), rand(0.25, 1.1), rand(-30, 30));
+      const sc = rand(3.5, 9);
+      s.scale.set(sc, sc * 0.38, 1);
+      s.userData = { ox: s.position.x, oz: s.position.z, ph: rand(0, Math.PI * 2), sp: rand(0.25, 0.7), baseO: rand(0.012, 0.038) };
+      this.scene.add(s);
+      this.fogSprites.push(s);
+    }
+  }
+
+  buildDust() {
+    const count = SETTINGS.quality === 'low' ? 220 : SETTINGS.quality === 'high' ? 700 : 420;
+    this.dustCount = count;
+    this.dustPos = new Float32Array(count * 3);
+    this.dustPhase = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      this.dustPos[i * 3] = rand(-26, 26);
+      this.dustPos[i * 3 + 1] = rand(0.3, 7);
+      this.dustPos[i * 3 + 2] = rand(-26, 26);
+      this.dustPhase[i] = rand(0, Math.PI * 2);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(this.dustPos, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0xffd9a0, size: 0.07, map: makeGlowTexture('rgba(255,225,180,1)', 'rgba(255,180,90,0)'),
+      transparent: true, opacity: 0.17, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+    });
+    this.dustPts = new THREE.Points(geo, mat);
+    this.dustPts.frustumCulled = false;
+    this.dustPts.renderOrder = 4;
+    this.scene.add(this.dustPts);
+  }
+
+  setEnabled(on) {
+    this.enabled = !!on;
+    if (this.rainPts) this.rainPts.visible = on;
+    if (this.dustPts) this.dustPts.visible = on;
+    for (const s of this.fogSprites || []) s.visible = on;
+  }
+
+  update(dt, playerPos, time) {
+    if (!this.enabled || this.rainPts.visible === false && this.dustPts.visible === false) {
+      // still allow enabling check below when toggled on externally
+      if (!this.enabled) return;
+    }
+    // المطر حول اللاعب
+    if (this.rainPts && this.rainPts.visible) {
+      const p = this.rainPos;
+      for (let i = 0; i < this.rainCount; i++) {
+        let y = p[i * 3 + 1] - this.rainSpeeds[i] * dt;
+        let x = p[i * 3] + 1.9 * dt;
+        if (y < 0) { y = rand(22, 34); x = rand(-36, 36); p[i * 3 + 2] = rand(-36, 36); }
+        if (x > 37) x -= 74;
+        p[i * 3] = x; p[i * 3 + 1] = y;
+      }
+      this.rainPts.position.set(playerPos.x, 0, playerPos.z);
+      this.rainPts.geometry.attributes.position.needsUpdate = true;
+    }
+    // ضباب أرضي منزلق
+    for (const s of this.fogSprites || []) {
+      if (!s.visible) continue;
+      const u = s.userData;
+      const drift = time * u.sp + u.ph;
+      s.position.set(playerPos.x + Math.sin(drift) * 22 + Math.cos(u.ph) * 8, 0.45 + Math.sin(time * 0.4 + u.ph) * 0.22, playerPos.z + Math.cos(drift * 0.8) * 22 + Math.sin(u.ph) * 8);
+      s.material.opacity = u.baseO * (0.65 + 0.35 * Math.sin(time * 0.5 + u.ph * 2));
+      s.material.rotation += dt * 0.02;
+    }
+    // غبار عائم مضيء
+    if (this.dustPts && this.dustPts.visible) {
+      const p = this.dustPos;
+      for (let i = 0; i < this.dustCount; i++) {
+        p[i * 3] += Math.sin(time * 0.6 + this.dustPhase[i]) * dt * 0.7;
+        p[i * 3 + 1] += Math.cos(time * 0.4 + this.dustPhase[i] * 1.7) * dt * 0.25;
+        p[i * 3 + 2] += Math.cos(time * 0.5 + this.dustPhase[i]) * dt * 0.7;
+        if (p[i * 3 + 1] < 0.25) p[i * 3 + 1] = 0.4;
+        if (p[i * 3 + 1] > 7.5) p[i * 3 + 1] = 7;
+      }
+      this.dustPts.position.set(playerPos.x, 0, playerPos.z);
+      this.dustPts.geometry.attributes.position.needsUpdate = true;
+    }
+  }
+}
+
 class WeatherSystem {
   constructor(scene) {
     this.scene = scene;
-    this.count = SETTINGS.quality === 'low' ? 420 : SETTINGS.quality === 'high' ? 1200 : 700;
+    this.count = SETTINGS.quality === 'low' ? 700 : SETTINGS.quality === 'high' ? 2000 : 1200;
     this.drops = [];
     this.flash = 0;
     this.timer = rand(12, 28);
@@ -3932,7 +4167,7 @@ class WeatherSystem {
     if (SETTINGS.calmMode) this.flash = Math.min(this.flash, 0.16);
     if (this.flash < 0.003) this.flash = 0;
     if (GAME.skyUniforms) GAME.skyUniforms.uFlash.value = this.flash * 0.9;
-    if (GAME.moonLight) GAME.moonLight.intensity = 1.15 + this.flash * (SETTINGS.calmMode ? 0.5 : 3.2);
+    if (GAME.moonLight) GAME.moonLight.intensity = 1.35 + this.flash * (SETTINGS.calmMode ? 0.4 : 2.4);
     if (GAME.skyUniforms) GAME.skyUniforms.uTime.value = time;
     this.lightningEl.style.opacity = String(this.flash * (SETTINGS.calmMode ? 0.08 : 0.6));
 
@@ -3956,6 +4191,12 @@ class WeatherSystem {
       p[idx + 3] = d.x + 0.06; p[idx + 4] = d.y - d.len; p[idx + 5] = d.z;
     }
     this.rain.geometry.attributes.position.needsUpdate = true;
+
+    // نظام الجسيمات AAA: مطر حجمي + ضباب أرضي + غبار مضيء حول اللاعب
+    if (GAME.particles) {
+      GAME.particles.setEnabled(!SETTINGS.calmMode);
+      GAME.particles.update(dt, playerPos, time);
+    }
 
     for (const s of this.steam) {
       s.phase += dt * 0.55;
@@ -4008,10 +4249,10 @@ function createFacadeTextures(seed, band) {
   const rows = band === 'low' ? 6 : band === 'mid' ? 10 : 16;
   const cols = 6;
   const styles = [
-    { base: '#3a4450', dark: '#232b34', slab: '#4a545e', brick: false },
-    { base: '#453a34', dark: '#2c2420', slab: '#574a42', brick: true },
-    { base: '#31424e', dark: '#1e2b34', slab: '#42525e', brick: false },
-    { base: '#4a4239', dark: '#2f2924', slab: '#5e554c', brick: true }
+    { base: '#46525e', dark: '#2b333c', slab: '#57626e', brick: false },
+    { base: '#54463d', dark: '#382e28', slab: '#66564b', brick: true },
+    { base: '#3d515f', dark: '#263540', slab: '#4e626f', brick: false },
+    { base: '#584e43', dark: '#3a332c', slab: '#6d6256', brick: true }
   ];
   const style = styles[seed % styles.length];
   const grad = ctx.createLinearGradient(0, 0, W, H);
@@ -4130,48 +4371,153 @@ function createFacadeTextures(seed, band) {
   return { map, emissive };
 }
 
-function makeAsphaltTexture(seed = 3) {
-  const rnd = mulberry32(seed);
-  return makeCanvasTexture(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = '#0c1116';
-    ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 15000; i++) {
-      const v = Math.floor(15 + rnd() * 40);
-      ctx.fillStyle = `rgba(${v},${v + rnd() * 8},${v + rnd() * 12},${0.08 + rnd() * 0.22})`;
-      ctx.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 3);
+// أسفلت PBR حقيقي الطابع: حقل ارتفاع واحد (ضجيج متعدد الطبقات قابل للبلاط) يُشتق منه
+// الألبيدو (بيتومين داكن محايد + حبيبات ركام مكشوفة)، الخشونة العالية الدقيقة الحبيبات،
+// خريطة النورمال (Sobel من الارتفاع)، والمعدنية صفر دائمًا كما في الأسفلت الحقيقي.
+function makeGroundPbrSet(seed = 11, size = 512, repeat = 44) {
+  const rnd = mulberry32(seed * 97 + 13);
+  const grids = new Map();
+  function noise(period, x, y) {
+    let grid = grids.get(period);
+    if (!grid) {
+      grid = new Float32Array(period * period);
+      for (let i = 0; i < grid.length; i++) grid[i] = rnd();
+      grids.set(period, grid);
     }
-    for (let i = 0; i < 30; i++) {
-      ctx.strokeStyle = `rgba(0,0,0,${0.1 + rnd() * 0.25})`;
-      ctx.lineWidth = 0.8 + rnd() * 2;
-      ctx.beginPath();
-      let x = rnd() * w;
-      let y = rnd() * h;
-      ctx.moveTo(x, y);
-      for (let j = 0; j < 4; j++) {
-        x += (rnd() - 0.5) * 90;
-        y += (rnd() - 0.5) * 90;
-        ctx.lineTo(x, y);
+    const gx = (x / size) * period;
+    const gy = (y / size) * period;
+    const x0 = Math.floor(gx);
+    const y0 = Math.floor(gy);
+    const fx = gx - x0;
+    const fy = gy - y0;
+    const sx = fx * fx * (3 - 2 * fx);
+    const sy = fy * fy * (3 - 2 * fy);
+    const w = period;
+    const v00 = grid[(y0 % w) * w + (x0 % w)];
+    const v10 = grid[(y0 % w) * w + ((x0 + 1) % w)];
+    const v01 = grid[((y0 + 1) % w) * w + (x0 % w)];
+    const v11 = grid[((y0 + 1) % w) * w + ((x0 + 1) % w)];
+    return (v00 * (1 - sx) + v10 * sx) * (1 - sy) + (v01 * (1 - sx) + v11 * sx) * sy;
+  }
+
+  const alb = document.createElement('canvas'); alb.width = alb.height = size;
+  const rgh = document.createElement('canvas'); rgh.width = rgh.height = size;
+  const nrm = document.createElement('canvas'); nrm.width = nrm.height = size;
+  const actx = alb.getContext('2d');
+  const rctx = rgh.getContext('2d');
+  const nctx = nrm.getContext('2d');
+  const aImg = actx.createImageData(size, size);
+  const rImg = rctx.createImageData(size, size);
+  const nImg = nctx.createImageData(size, size);
+  const height = new Float32Array(size * size);
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const idx = y * size + x;
+      const n4 = noise(4, x, y);
+      const n16 = noise(16, x, y);
+      const n64 = noise(64, x, y);
+      const n256 = noise(256, x, y);
+      const h = n4 * 0.15 + n16 * 0.2 + n64 * 0.32 + n256 * 0.5 + rnd() * 0.16;
+      height[idx] = h;
+
+      // الألبيدو: بيتومين محايد داكن، ركام مكشوف أفتح في بقع دقيقة، كوارتز نادر لامع
+      const roll = rnd();
+      let r, g, b, rough;
+      if (roll < 0.16) {
+        const v = 118 + rnd() * 72;
+        if (rnd() < 0.18) { r = v * 1.06; g = v * 0.98; b = v * 0.84; }
+        else { r = v * 0.94; g = v * 0.98; b = v * 1.04; }
+        rough = 230 + rnd() * 24;
+      } else if (roll < 0.175) {
+        const v = 178 + rnd() * 40;
+        r = g = b = v;
+        rough = 205 + rnd() * 25;
+      } else {
+        const v = 44 + rnd() * 20 + n256 * 14;
+        r = v * 0.96; g = v; b = v * 1.06;
+        rough = 198 + rnd() * 40 - n4 * 10;
+        if (rnd() < 0.02) { r *= 0.5; g *= 0.5; b *= 0.5; }
       }
-      ctx.stroke();
+      const tone = 0.86 + n4 * 0.22 + n16 * 0.08;
+      const shade = 0.78 + clamp01(h) * 0.42;
+      const o = idx * 4;
+      aImg.data[o] = clamp01((r / 255) * tone * shade) * 255;
+      aImg.data[o + 1] = clamp01((g / 255) * tone * shade) * 255;
+      aImg.data[o + 2] = clamp01((b / 255) * tone * shade) * 255;
+      aImg.data[o + 3] = 255;
+      const rv = Math.max(0, Math.min(255, Math.round(rough)));
+      rImg.data[o] = rImg.data[o + 1] = rImg.data[o + 2] = rv;
+      rImg.data[o + 3] = 255;
     }
-    for (let i = 0; i < 18; i++) {
-      const x = rnd() * w;
-      const y = rnd() * h;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, rnd() * 40 + 12);
-      g.addColorStop(0, `rgba(30,50,60,${0.08 + rnd() * 0.12})`);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, w, h);
+  }
+
+  // النورمال من الارتفاع بـ Sobel مع لفّ الحواف (بلاط سلس)
+  const strength = 2.4;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const xm = (x - 1 + size) % size;
+      const xp = (x + 1) % size;
+      const ym = (y - 1 + size) % size;
+      const yp = (y + 1) % size;
+      const dx = (height[y * size + xp] - height[y * size + xm]) * strength;
+      const dy = (height[yp * size + x] - height[ym * size + x]) * strength;
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1);
+      const o = (y * size + x) * 4;
+      nImg.data[o] = (-dx * inv * 0.5 + 0.5) * 255;
+      nImg.data[o + 1] = (dy * inv * 0.5 + 0.5) * 255;
+      nImg.data[o + 2] = (inv * 0.5 + 0.5) * 255;
+      nImg.data[o + 3] = 255;
     }
-  });
+  }
+  actx.putImageData(aImg, 0, 0);
+  rctx.putImageData(rImg, 0, 0);
+  nctx.putImageData(nImg, 0, 0);
+
+  // شقوق شعرية داكنة رفيعة فوق الألبيدو فقط
+  for (let i = 0; i < 10; i++) {
+    actx.strokeStyle = 'rgba(8,9,10,.4)';
+    actx.lineWidth = 1;
+    actx.beginPath();
+    let cx = rnd() * size;
+    let cy = rnd() * size;
+    actx.moveTo(cx, cy);
+    for (let j = 0; j < 5; j++) {
+      cx += (rnd() - 0.5) * 70;
+      cy += (rnd() - 0.5) * 70;
+      actx.lineTo(cx, cy);
+    }
+    actx.stroke();
+  }
+
+  const mk = (cv, srgb) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeat, repeat);
+    t.anisotropy = 8;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const metal = document.createElement('canvas');
+  metal.width = metal.height = size;
+  const mctx = metal.getContext('2d');
+  mctx.fillStyle = '#000000';
+  mctx.fillRect(0, 0, size, size);
+  return {
+    map: mk(alb, true),
+    roughnessMap: mk(rgh, false),
+    metalnessMap: mk(metal, false),
+    normalMap: mk(nrm, false)
+  };
 }
 
 function makeSidewalkTexture() {
   return makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#252a2e';
+    ctx.fillStyle = '#3d4349';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 4000; i++) {
-      const v = randInt(20, 62);
+      const v = randInt(48, 108);
       ctx.fillStyle = `rgba(${v},${v},${v},${rand(0.05, 0.2)})`;
       ctx.fillRect(rand(0, w), rand(0, h), rand(1, 3), rand(1, 3));
     }
@@ -4197,10 +4543,10 @@ function makeSidewalkTexture() {
 
 function makeConcreteTexture() {
   return makeCanvasTexture(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#0e1216';
+    ctx.fillStyle = '#434a51';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 5000; i++) {
-      const v = randInt(10, 40);
+      const v = randInt(52, 118);
       ctx.fillStyle = `rgba(${v},${v},${v + 3},${rand(0.08, 0.22)})`;
       ctx.fillRect(rand(0, w), rand(0, h), rand(1, 4), rand(1, 4));
     }
@@ -4245,6 +4591,7 @@ class CityBuilder {
   build() {
     this.createMaterials();
     this.createGround();
+    this.createReferenceStreet();
     this.createBlocks();
     this.decorateBuildings();
     this.createStreetFurniture();
@@ -4260,41 +4607,55 @@ class CityBuilder {
 
   createMaterials() {
     this.materials = {};
-    this.materials.asphaltMap = makeAsphaltTexture(11);
-    this.materials.asphaltMap.wrapS = THREE.RepeatWrapping;
-    this.materials.asphaltMap.wrapT = THREE.RepeatWrapping;
-    this.materials.asphaltMap.repeat.set(24, 24);
+    // أسفلت: مجموعة PBR خاصة به (تكرار 44 على طريق 310م ← حبيبات بمقياسaggregate حقيقي تقريبًا)
+    this.materials.asphaltPbr = makeGroundPbrSet(11, 512, 44);
     this.materials.asphalt = new THREE.MeshPhysicalMaterial({
-      color: 0x6f7b84,
-      map: this.materials.asphaltMap,
-      metalness: 0.22,
-      roughness: 0.5,
-      clearcoat: 0.55,
-      clearcoatRoughness: 0.36,
-      envMapIntensity: 0.8
+      color: 0xb9bfc6,
+      map: this.materials.asphaltPbr.map,
+      roughnessMap: this.materials.asphaltPbr.roughnessMap,
+      metalnessMap: this.materials.asphaltPbr.metalnessMap,
+      normalMap: this.materials.asphaltPbr.normalMap,
+      normalScale: new THREE.Vector2(0.65, 0.65),
+      metalness: 0,
+      roughness: 1,
+      clearcoat: 0.38,
+      clearcoatRoughness: 0.3,
+      envMapIntensity: 0.5
     });
 
+    // أرصفة: مجموعتها الخاصة بتكرار يوافق بلاطاتها
+    this.materials.walkPbr = makeGroundPbrSet(23, 512, 7);
     this.materials.sidewalkMap = makeSidewalkTexture();
     this.materials.sidewalk = new THREE.MeshStandardMaterial({
-      color: 0x7f868a,
+      color: 0xb4babe,
       map: this.materials.sidewalkMap,
-      metalness: 0.1,
-      roughness: 0.74,
-      envMapIntensity: 0.45
+      roughnessMap: this.materials.walkPbr.roughnessMap,
+      metalnessMap: this.materials.walkPbr.metalnessMap,
+      normalMap: this.materials.walkPbr.normalMap,
+      normalScale: new THREE.Vector2(0.4, 0.4),
+      metalness: 0,
+      roughness: 1,
+      envMapIntensity: 0.3
     });
 
+    // خرسانة: مجموعة ثالثة أنعم بتكرار أوسع
+    this.materials.concretePbr = makeGroundPbrSet(37, 512, 3);
     this.materials.concreteMap = makeConcreteTexture();
     this.materials.base = new THREE.MeshStandardMaterial({
-      color: 0x30343a,
+      color: 0x9aa1a7,
       map: this.materials.concreteMap,
-      roughness: 0.82,
-      metalness: 0.16,
-      envMapIntensity: 0.35
+      roughnessMap: this.materials.concretePbr.roughnessMap,
+      metalnessMap: this.materials.concretePbr.metalnessMap,
+      normalMap: this.materials.concretePbr.normalMap,
+      normalScale: new THREE.Vector2(0.3, 0.3),
+      roughness: 1,
+      metalness: 0.02,
+      envMapIntensity: 0.3
     });
     this.materials.roof = new THREE.MeshStandardMaterial({ color: 0x0a0d11, roughness: 0.94, metalness: 0.18 });
     this.materials.darkMetal = new THREE.MeshStandardMaterial({ color: 0x11171c, roughness: 0.55, metalness: 0.7, envMapIntensity: 0.5 });
     this.materials.rust = new THREE.MeshStandardMaterial({ color: 0x2d1b13, roughness: 0.88, metalness: 0.25 });
-    this.materials.glass = new THREE.MeshPhysicalMaterial({ color: 0x071219, roughness: 0.08, metalness: 0.7, clearcoat: 1, envMapIntensity: 1.2 });
+    this.materials.glass = new THREE.MeshPhysicalMaterial({ color: 0x071219, roughness: 0.08, metalness: 0.7, clearcoat: 1, envMapIntensity: 0.85 });
 
     this.facadeBands = { low: [], mid: [], tall: [] };
     const bands = [
@@ -4308,24 +4669,25 @@ class CityBuilder {
           map,
           emissiveMap: emissive,
           emissive: 0xffffff,
-          emissiveIntensity: 2.4,
-          roughness: 0.86,
-          metalness: 0.12,
-          envMapIntensity: 0.38
+          emissiveIntensity: 1.35,
+          roughness: 0.85,
+          metalness: 0.05,
+          envMapIntensity: 0.3
         });
         this.facadeBands[band].push(mat);
       }
     });
 
+    // الماء عازل كهربائي ناعم: معدنية صفر وخشونة منتظمة منخفضة = مرآة حقيقية للإنارة
     this.materials.puddle = new THREE.MeshPhysicalMaterial({
-      color: 0x081118,
-      metalness: 0.96,
+      color: 0x0d1620,
+      metalness: 0,
       roughness: 0.06,
       clearcoat: 1,
       clearcoatRoughness: 0.04,
       transparent: true,
-      opacity: 0.88,
-      envMapIntensity: 1.6,
+      opacity: 0.85,
+      envMapIntensity: 1.1,
       depthWrite: false
     });
   }
@@ -4365,9 +4727,9 @@ class CityBuilder {
     this.world.addBody(groundBody);
     this.groundBody = groundBody;
 
-    // خطوطوط رطبة عريضة تعكس الأضواء
+    // خطوط رطبة عريضة تعكس الأضواء (AAA: برك أكثر وأكبر كما في الصورة المرجعية)
     const puddleGeo = new THREE.CircleGeometry(1, 22);
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 85; i++) {
       const onVertical = chance(0.5);
       const line = choice(CITY_LINES);
       const along = rand(-118, 118);
@@ -4380,11 +4742,47 @@ class CityBuilder {
       puddle.rotation.x = -Math.PI / 2;
       puddle.rotation.z = rand(0, Math.PI * 2);
       puddle.position.set(x, 0.012 + i * 0.00002, z);
-      puddle.scale.set(rand(1.1, 3.6), rand(0.6, 1.9), 1);
+      puddle.scale.set(rand(1.8, 5.2), rand(1.0, 2.8), 1);
       puddle.receiveShadow = true;
       puddle.renderOrder = 1;
       this.scene.add(puddle);
       this.puddles.push(puddle);
+    }
+  }
+
+  // AAA: مقطع شارع البداية مطابق لمرجع الصورة المولّدة — برج داكن مركزي،
+  // برج مضيء يمينًا، نقطة مهمة سماوية، مع بقاء بقية المدينة كما هي.
+  createReferenceStreet() {
+    const startZ = 116;
+    const brightMat = this.facadeBands.tall[0].clone();
+    brightMat.emissiveIntensity = 1.35;
+    brightMat.roughnessMap = this.materials.asphaltPbr.roughnessMap;
+    brightMat.metalnessMap = this.materials.asphaltPbr.metalnessMap;
+    brightMat.normalMap = this.materials.asphaltPbr.normalMap;
+    brightMat.normalScale = new THREE.Vector2(0.3, 0.3);
+    this.facadeBands.tall.unshift(brightMat);
+    const centerTower = this.addBuilding(-2, startZ - 78, 17, 14, 42, { buildings: [] });
+    if (centerTower && centerTower.mesh) centerTower.mesh.material = brightMat;
+    const rightTower = this.addBuilding(26, startZ - 92, 15, 14, 48, { buildings: [] });
+    if (rightTower && rightTower.mesh) rightTower.mesh.material = brightMat;
+    const leftTower = this.addBuilding(-30, startZ - 104, 13, 12, 30, { buildings: [] });
+    this.referenceBuildings = [centerTower, rightTower, leftTower];
+
+    // برك انعكاس إضافية على مقطع البداية
+    const trail = [
+      [0, 104, 5.5, 2.6], [-4, 94, 4.2, 2.0], [5, 84, 4.8, 2.2],
+      [-3, 74, 3.6, 1.8], [4, 64, 4.4, 2.0], [0, 54, 3.2, 1.6]
+    ];
+    for (const [x, z, sx, sz] of trail) {
+      const p = new THREE.Mesh(new THREE.CircleGeometry(1, 26), this.materials.puddle);
+      p.rotation.x = -Math.PI / 2;
+      p.rotation.z = rand(0, Math.PI * 2);
+      p.position.set(x, 0.02, z);
+      p.scale.set(sx, sz, 1);
+      p.receiveShadow = true;
+      p.renderOrder = 2;
+      this.scene.add(p);
+      this.puddles.push(p);
     }
   }
 
@@ -4651,7 +5049,8 @@ Object.assign(CityBuilder.prototype, {
           opacity: 0.92,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
-          side: THREE.DoubleSide,
+          // AAA: أحادية الوجه باتجاه الشارع حتى لا تنعكس الكتابة أبدًا
+          side: THREE.FrontSide,
           toneMapped: false
         })
       );
@@ -4974,8 +5373,8 @@ Object.assign(CityBuilder.prototype, {
       this.lampCandidates.push({
         position: new THREE.Vector3(hx, 5.2, hz),
         color: 0xffb46a,
-        intensity: 50,
-        distance: 25
+        intensity: 42,
+        distance: 26
       });
     });
 
@@ -4996,7 +5395,7 @@ Object.assign(CityBuilder.prototype, {
       size: 1.35,
       map: makeGlowTexture('rgba(255,220,170,1)', 'rgba(255,150,60,0)'),
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.16,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true
@@ -5010,7 +5409,7 @@ Object.assign(CityBuilder.prototype, {
       map: makeGlowTexture('rgba(255,205,140,.3)', 'rgba(255,145,50,0)'),
       color: 0xffb36a,
       transparent: true,
-      opacity: 0.1,
+      opacity: 0.09,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       toneMapped: false
@@ -5307,7 +5706,7 @@ Object.assign(CityBuilder.prototype, {
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
-        side: THREE.DoubleSide,
+        side: THREE.FrontSide,
         toneMapped: false
       })
     );
@@ -6961,7 +7360,8 @@ Object.assign(CityBuilder.prototype, {
       map: signTex,
       transparent: true,
       depthWrite: false,
-      side: THREE.DoubleSide,
+      // AAA: أحادية الوجه باتجاه الخارج — النص لا ينعكس أبدًا عند رؤيته من الداخل
+      side: THREE.FrontSide,
       toneMapped: false
     });
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 1.9), signMat);
@@ -6976,7 +7376,7 @@ Object.assign(CityBuilder.prototype, {
       glow: def.accent
     });
     const subSign = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.52), new THREE.MeshBasicMaterial({
-      map: subTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, opacity: 0.8
+      map: subTex, transparent: true, depthWrite: false, side: THREE.FrontSide, toneMapped: false, opacity: 0.8
     }));
     subSign.position.set(0, 5.25, D / 2 + 0.73);
     group.add(subSign);
@@ -7227,7 +7627,8 @@ Object.assign(CityBuilder.prototype, {
       toneMapped: false
     }));
     sealLabel.position.set(0, 3.1, -5.1);
-    sealLabel.rotation.y = 0;
+    // مواجهة مدخل الموقع (الجنوب) دائمًا حتى لا يظهر النص مقلوبًا من الخلف
+    sealLabel.rotation.y = Math.PI;
     group.add(sealLabel);
 
     /* ------------------------------ بيانات الموقع ------------------------------ */
@@ -7709,7 +8110,7 @@ class Character {
           envMapIntensity: 0.45
         });
 
-    const tankBase = isFemale ? '#ded7c8' : '#3d4a3e';
+    const tankBase = isFemale ? '#ded7c8' : '#55634c';
     const tankTex = createFabricTexture(tankBase, isFemale ? 141 : 142, 'weave');
     this.mats.tank = new THREE.MeshPhysicalMaterial({
       map: tankTex,
@@ -7790,7 +8191,7 @@ class Character {
     this.mats.sockRed = new THREE.MeshStandardMaterial({ color: 0xb42b32, roughness: 0.86 });
     this.mats.sockBlue = new THREE.MeshStandardMaterial({ color: 0x2a4f8c, roughness: 0.86 });
     this.mats.shoeBlue = new THREE.MeshPhysicalMaterial({
-      color: 0x24446e,
+      color: 0x2e5da3,
       roughness: 0.72,
       metalness: 0.02,
       clearcoat: 0.15,
@@ -7799,7 +8200,7 @@ class Character {
     this.mats.shoeSole = new THREE.MeshStandardMaterial({ color: 0xdedad0, roughness: 0.82 });
 
     // قبعة حمراء/بيضاء ممزقة
-    this.mats.capRed = new THREE.MeshStandardMaterial({ color: 0xa8242c, roughness: 0.88, metalness: 0.02 });
+    this.mats.capRed = new THREE.MeshStandardMaterial({ color: 0xc22e35, roughness: 0.82, metalness: 0.02 });
     this.mats.capWhite = new THREE.MeshStandardMaterial({ color: 0xe6ddcb, roughness: 0.9, metalness: 0.01 });
     this.mats.capDark = new THREE.MeshStandardMaterial({ color: 0x2a1618, roughness: 0.94 });
 
@@ -11000,19 +11401,44 @@ class EffectsSystem {
   }
 
   muzzleSmoke(position) {
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: this.glow,
-      color: 0x9aa6ad,
-      transparent: true,
-      opacity: 0.16,
-      depthWrite: false
+    // AAA: سحابة دخان فوهة من جسيمات متعددة تتمدد وتتلاشى
+    const count = 7;
+    const positions = new Float32Array(count * 3);
+    const velocities = [];
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] = position.x + rand(-0.05, 0.05);
+      positions[i * 3 + 1] = position.y + rand(-0.03, 0.08);
+      positions[i * 3 + 2] = position.z + rand(-0.05, 0.05);
+      velocities.push(new THREE.Vector3(rand(-0.25, 0.45), rand(0.25, 0.65), rand(-0.25, 0.25)));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0xb9c4cb, size: 0.16, map: this.glow, transparent: true, opacity: 0.32, depthWrite: false
+    });
+    const pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    this.add(pts, 0.85, (t, dt) => {
+      const arr = geo.attributes.position.array;
+      for (let i = 0; i < count; i++) {
+        arr[i * 3] += velocities[i].x * dt;
+        arr[i * 3 + 1] += velocities[i].y * dt;
+        arr[i * 3 + 2] += velocities[i].z * dt;
+      }
+      geo.attributes.position.needsUpdate = true;
+      mat.opacity = (1 - t) * 0.32;
+      mat.size = 0.16 + t * 0.55;
+    });
+    // وميض فوهة سريع إضافي
+    const flash = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: this.glowWarm, color: 0xffd9a0, transparent: true, opacity: 0.9,
+      depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
     }));
-    sprite.position.copy(position);
-    sprite.scale.set(0.35, 0.35, 1);
-    this.add(sprite, 0.4, (t) => {
-      sprite.material.opacity = (1 - t) * 0.16;
-      sprite.scale.setScalar(0.35 + t * 0.8);
-      sprite.position.y += 0.006;
+    flash.position.copy(position);
+    flash.scale.set(0.4, 0.4, 1);
+    this.add(flash, 0.09, (t) => {
+      flash.material.opacity = (1 - t) * 0.9;
+      flash.scale.setScalar(0.4 + t * 0.5);
     });
   }
 
@@ -11031,10 +11457,10 @@ class EffectsSystem {
       flash.material.opacity = 1 - t;
       flash.scale.setScalar(0.32 + t * 0.25);
     });
-    this.sparks(point, color, 7, 0.9);
+    this.sparks(point, color, 16, 1.3);
   }
 
-  sparks(point, color = 0xffc47a, count = 7, spread = 1) {
+  sparks(point, color = 0xffc47a, count = 16, spread = 1.3) {
     const positions = new Float32Array(count * 3);
     const velocities = [];
     for (let i = 0; i < count; i++) {
@@ -12834,13 +13260,13 @@ class CivilianSystem {
       anchors.push([rand(-110, 110), rand(-110, 110)]);
     }
 
+    //AAA: ظلّيات داكنة نحيفة كما في الصورة المرجعية (أسود/رمادي غامق بالكامل)
     const clothes = [
-      0x495a70, 0x6b4a3d, 0x3d5646, 0x6f6049, 0x50445f, 0x2f4658,
-      0x5a3b42, 0x3a3f45, 0x77584b, 0x445c62, 0x5c5140, 0x2c3b4d,
-      0x6a5a52, 0x384f43, 0x55455e, 0x4d5b55, 0x5b4b3a, 0x33424f
+      0x22262b, 0x1b1e22, 0x2a2f36, 0x1e2126, 0x252a30, 0x191c20,
+      0x232830, 0x20242a, 0x2b3038, 0x1d2126, 0x262b31, 0x1a1d21
     ];
-    const skins = [0xe8bd98, 0xd6a67c, 0xb98358, 0x96603f, 0x74452e, 0xf0c9a7];
-    const hairs = [0x17110d, 0x25180f, 0x3a2918, 0x0d0c0b, 0x4a3320, 0x2a2a2a, 0x5a4128];
+    const skins = [0x3a3f45, 0x32373d, 0x2b3036, 0x383e45, 0x2e3339, 0x353b42];
+    const hairs = [0x111214, 0x17181a, 0x0d0e10, 0x1c1d20];
 
     const used = [];
     for (let i = 0; i < this.total; i++) {
@@ -17018,6 +17444,7 @@ function animate() {
 
   updateShadowSchedule();
 
+  updatePostProcessing(dt);
   if (GAME.composer) GAME.composer.render();
   else if (GAME.renderer && GAME.scene && GAME.camera) GAME.renderer.render(GAME.scene, GAME.camera);
 }
@@ -17064,6 +17491,7 @@ async function boot() {
       streetLightCountForQuality(SETTINGS.quality)
     );
     GAME.weather = new WeatherSystem(GAME.scene);
+    GAME.particles = new ParticleSystem(GAME.scene);
     await yieldFrame();
 
     setLoading('تركيب المحطات الهولوجرامية والألغاز...', 50);

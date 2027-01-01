@@ -272,7 +272,7 @@ Object.assign(CityBuilder.prototype, {
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
-        side: THREE.DoubleSide,
+        side: THREE.FrontSide,
         toneMapped: false
       })
     );

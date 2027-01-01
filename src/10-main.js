@@ -288,6 +288,7 @@ function animate() {
 
   updateShadowSchedule();
 
+  updatePostProcessing(dt);
   if (GAME.composer) GAME.composer.render();
   else if (GAME.renderer && GAME.scene && GAME.camera) GAME.renderer.render(GAME.scene, GAME.camera);
 }
@@ -334,6 +335,7 @@ async function boot() {
       streetLightCountForQuality(SETTINGS.quality)
     );
     GAME.weather = new WeatherSystem(GAME.scene);
+    GAME.particles = new ParticleSystem(GAME.scene);
     await yieldFrame();
 
     setLoading('تركيب المحطات الهولوجرامية والألغاز...', 50);

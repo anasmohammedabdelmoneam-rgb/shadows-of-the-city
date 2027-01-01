@@ -377,7 +377,7 @@ class Character {
           envMapIntensity: 0.45
         });
 
-    const tankBase = isFemale ? '#ded7c8' : '#3d4a3e';
+    const tankBase = isFemale ? '#ded7c8' : '#55634c';
     const tankTex = createFabricTexture(tankBase, isFemale ? 141 : 142, 'weave');
     this.mats.tank = new THREE.MeshPhysicalMaterial({
       map: tankTex,
@@ -458,7 +458,7 @@ class Character {
     this.mats.sockRed = new THREE.MeshStandardMaterial({ color: 0xb42b32, roughness: 0.86 });
     this.mats.sockBlue = new THREE.MeshStandardMaterial({ color: 0x2a4f8c, roughness: 0.86 });
     this.mats.shoeBlue = new THREE.MeshPhysicalMaterial({
-      color: 0x24446e,
+      color: 0x2e5da3,
       roughness: 0.72,
       metalness: 0.02,
       clearcoat: 0.15,
@@ -467,7 +467,7 @@ class Character {
     this.mats.shoeSole = new THREE.MeshStandardMaterial({ color: 0xdedad0, roughness: 0.82 });
 
     // قبعة حمراء/بيضاء ممزقة
-    this.mats.capRed = new THREE.MeshStandardMaterial({ color: 0xa8242c, roughness: 0.88, metalness: 0.02 });
+    this.mats.capRed = new THREE.MeshStandardMaterial({ color: 0xc22e35, roughness: 0.82, metalness: 0.02 });
     this.mats.capWhite = new THREE.MeshStandardMaterial({ color: 0xe6ddcb, roughness: 0.9, metalness: 0.01 });
     this.mats.capDark = new THREE.MeshStandardMaterial({ color: 0x2a1618, roughness: 0.94 });
 
